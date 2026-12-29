@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GeoLab.Engine/GeoLab.Engine.csproj" />
+    <Project Path="src/GeoLab.Game/GeoLab.Game.csproj" />
+    <Project Path="src/GeoLab.Headless/GeoLab.Headless.csproj" />
+    <Project Path="src/GeoLab.Simulation/GeoLab.Simulation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GeoLab.Engine.Tests/GeoLab.Engine.Tests.csproj" />
+    <Project Path="tests/GeoLab.Simulation.Tests/GeoLab.Simulation.Tests.csproj" />
+  </Folder>
+</Solution>

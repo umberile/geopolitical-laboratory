@@ -1,0 +1,214 @@
+using System.Diagnostics;
+using System.Numerics;
+using GeoLab.Engine.Core;
+using GeoLab.Engine.Graphics;
+using SDL;
+using static SDL.SDL3;
+
+namespace GeoLab.Engine.Platform;
+
+/// <summary>What a game supplies to the engine.</summary>
+public interface IGame
+{
+    /// <summary>
+    /// Runs a fixed number of times per second, whatever the frame rate. Use it for anything that
+    /// moves with time, reading only held keys: a frame may contain several updates or none.
+    /// </summary>
+    void Update(float seconds, Input input);
+    /// <summary>Runs once per frame. Clicks, key presses and wheel movement are handled here.</summary>
+    void Draw(Canvas canvas, Input input);
+}
+
+/// <summary>Owns the window and the main loop.</summary>
+public sealed unsafe class GameWindow : IDisposable
+{
+    public const int UpdatesPerSecond = 60;
+
+    private readonly SDL_Window* _window;
+    private readonly SDL_Renderer* _renderer;
+    private readonly FixedStepClock _clock = new(1.0 / UpdatesPerSecond);
+    private string? _screenshotPath;
+    private bool _open = true;
+
+    public GameWindow(string title, int width, int height)
+    {
+        if (!SDL_Init(SDL_InitFlags.SDL_INIT_VIDEO)) throw Failure("SDL could not start");
+        _window = SDL_CreateWindow(title, width, height, SDL_WindowFlags.SDL_WINDOW_RESIZABLE | SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY);
+        if (_window == null) throw Failure("The window could not be opened");
+        SDL_SetWindowMinimumSize(_window, 1024, 640);
+        _renderer = SDL_CreateRenderer(_window, (byte*)null);
+        if (_renderer == null) throw Failure("No renderer is available");
+        SDL_SetRenderVSync(_renderer, 1);
+        SDL_SetRenderDrawBlendMode(_renderer, SDL_BlendMode.SDL_BLENDMODE_BLEND);
+        Canvas = new Canvas(_renderer);
+        MeasureWindow();
+        Log.Info($"Window {Canvas.Size.X}x{Canvas.Size.Y} at scale {Canvas.Scale}, renderer {SDL_GetRendererName(_renderer)}");
+    }
+
+    public Canvas Canvas { get; }
+    public Input Input { get; } = new();
+    public FrameStats FrameTimes { get; } = new();
+    public long Frames { get; private set; }
+
+    public void Close() => _open = false;
+
+    /// <summary>Saves the next completed frame as a PNG file.</summary>
+    public void SaveScreenshot(string path) => _screenshotPath = path;
+
+    public void ToggleFullscreen()
+    {
+        bool full = (SDL_GetWindowFlags(_window) & SDL_WindowFlags.SDL_WINDOW_FULLSCREEN) != 0;
+        SDL_SetWindowFullscreen(_window, !full);
+    }
+
+    public void Run(IGame game)
+    {
+        long last = Stopwatch.GetTimestamp();
+        while (_open)
+        {
+            long now = Stopwatch.GetTimestamp();
+            double elapsed = Stopwatch.GetElapsedTime(last, now).TotalSeconds;
+            last = now;
+
+            Input.BeginFrame();
+            PumpEvents();
+            MeasureWindow();
+            int steps = _clock.Advance(elapsed);
+            for (int i = 0; i < steps; i++) game.Update((float)_clock.StepSeconds, Input);
+
+            Canvas.Begin();
+            game.Draw(Canvas, Input);
+            Canvas.Flush();
+            FrameTimes.Add(Stopwatch.GetElapsedTime(now).TotalMilliseconds);
+            if (_screenshotPath is not null) Capture();
+            SDL_RenderPresent(_renderer);
+            Frames++;
+        }
+    }
+
+    private void MeasureWindow()
+    {
+        int width, height;
+        SDL_GetRenderOutputSize(_renderer, &width, &height);
+        float scale = SDL_GetWindowDisplayScale(_window);
+        Canvas.Scale = scale > 0 ? scale : 1;
+        Canvas.Size = new Vector2(width, height) / Canvas.Scale;
+    }
+
+    private Vector2 ToLogical(float x, float y) => new Vector2(x, y) * SDL_GetWindowPixelDensity(_window) / Canvas.Scale;
+
+    private void PumpEvents()
+    {
+        SDL_Event e;
+        while (SDL_PollEvent(&e))
+        {
+            switch (e.Type)
+            {
+                case SDL_EventType.SDL_EVENT_QUIT:
+                    Close();
+                    break;
+                case SDL_EventType.SDL_EVENT_WINDOW_FOCUS_LOST:
+                    Input.Reset();
+                    break;
+                case SDL_EventType.SDL_EVENT_KEY_DOWN:
+                    if (!e.key.repeat) Input.KeyDown(Translate(e.key.scancode));
+                    break;
+                case SDL_EventType.SDL_EVENT_KEY_UP:
+                    Input.KeyUp(Translate(e.key.scancode));
+                    break;
+                case SDL_EventType.SDL_EVENT_MOUSE_MOTION:
+                    Input.MoveTo(ToLogical(e.motion.x, e.motion.y));
+                    break;
+                case SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN:
+                case SDL_EventType.SDL_EVENT_MOUSE_BUTTON_UP:
+                    Input.MoveTo(ToLogical(e.button.x, e.button.y));
+                    if (e.button.button is >= 1 and <= 3) Input.Button((MouseButton)(e.button.button - 1), e.button.down);
+                    break;
+                case SDL_EventType.SDL_EVENT_MOUSE_WHEEL:
+                    Input.Scroll(e.wheel.y);
+                    break;
+            }
+        }
+    }
+
+    private static Key Translate(SDL_Scancode code) => code switch
+    {
+        SDL_Scancode.SDL_SCANCODE_SPACE => Key.Space,
+        SDL_Scancode.SDL_SCANCODE_ESCAPE => Key.Escape,
+        SDL_Scancode.SDL_SCANCODE_RETURN => Key.Enter,
+        SDL_Scancode.SDL_SCANCODE_TAB => Key.Tab,
+        SDL_Scancode.SDL_SCANCODE_LEFT => Key.Left,
+        SDL_Scancode.SDL_SCANCODE_RIGHT => Key.Right,
+        SDL_Scancode.SDL_SCANCODE_UP => Key.Up,
+        SDL_Scancode.SDL_SCANCODE_DOWN => Key.Down,
+        SDL_Scancode.SDL_SCANCODE_HOME => Key.Home,
+        SDL_Scancode.SDL_SCANCODE_PAGEUP => Key.PageUp,
+        SDL_Scancode.SDL_SCANCODE_PAGEDOWN => Key.PageDown,
+        SDL_Scancode.SDL_SCANCODE_EQUALS or SDL_Scancode.SDL_SCANCODE_KP_PLUS => Key.Plus,
+        SDL_Scancode.SDL_SCANCODE_MINUS or SDL_Scancode.SDL_SCANCODE_KP_MINUS => Key.Minus,
+        SDL_Scancode.SDL_SCANCODE_A => Key.A,
+        SDL_Scancode.SDL_SCANCODE_D => Key.D,
+        SDL_Scancode.SDL_SCANCODE_S => Key.S,
+        SDL_Scancode.SDL_SCANCODE_W => Key.W,
+        SDL_Scancode.SDL_SCANCODE_R => Key.R,
+        SDL_Scancode.SDL_SCANCODE_1 => Key.N1,
+        SDL_Scancode.SDL_SCANCODE_2 => Key.N2,
+        SDL_Scancode.SDL_SCANCODE_3 => Key.N3,
+        SDL_Scancode.SDL_SCANCODE_4 => Key.N4,
+        SDL_Scancode.SDL_SCANCODE_5 => Key.N5,
+        SDL_Scancode.SDL_SCANCODE_F3 => Key.F3,
+        SDL_Scancode.SDL_SCANCODE_F11 => Key.F11,
+        SDL_Scancode.SDL_SCANCODE_F12 => Key.F12,
+        _ => Key.Unknown,
+    };
+
+    private void Capture()
+    {
+        string path = _screenshotPath!;
+        _screenshotPath = null;
+        var surface = SDL_RenderReadPixels(_renderer, null);
+        if (surface == null)
+        {
+            Log.Warn($"Screenshot failed: {SDL_GetError()}");
+            return;
+        }
+        var converted = SDL_ConvertSurface(surface, SDL_PixelFormat.SDL_PIXELFORMAT_RGB24);
+        SDL_DestroySurface(surface);
+        if (converted == null)
+        {
+            Log.Warn($"Screenshot failed: {SDL_GetError()}");
+            return;
+        }
+        int width = converted->w, height = converted->h;
+        var rgb = new byte[width * height * 3];
+        for (int y = 0; y < height; y++)
+        {
+            new ReadOnlySpan<byte>((byte*)converted->pixels + y * converted->pitch, width * 3).CopyTo(rgb.AsSpan(y * width * 3));
+        }
+        SDL_DestroySurface(converted);
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+            PngWriter.Write(path, width, height, rgb);
+            Log.Info($"Screenshot saved to {path}");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Warn($"Screenshot failed: {e.Message}");
+        }
+    }
+
+    private static InvalidOperationException Failure(string what) => new($"{what}: {SDL_GetError()}");
+
+    /// <summary>Tells the player about a failure when there may be no console to read.</summary>
+    public static void ShowError(string title, string message) =>
+        SDL_ShowSimpleMessageBox(SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR, title, message, null);
+
+    public void Dispose()
+    {
+        Canvas.Dispose();
+        SDL_DestroyRenderer(_renderer);
+        SDL_DestroyWindow(_window);
+        SDL_Quit();
+    }
+}

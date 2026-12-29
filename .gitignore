@@ -1,0 +1,9 @@
+# Project-local toolchain, caches and outputs
+.tools/
+artifacts/
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+.idea/
