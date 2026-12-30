@@ -43,7 +43,7 @@ reproducible, explained results.
 | Damaged saves are refused and explained | `DamagedSavesAreRefusedWithoutCrashing` |
 | The screens work with a real mouse and keyboard | Manual check in the game window |
 
-## 4. The inner-German front, 1985 (next)
+## 4. The inner-German front, 1985 (done)
 
 - 60 to 80 regions covering both Germanys, the Low Countries, Denmark, western Poland and
   Czechoslovakia, with sources noted for the force data.
@@ -51,13 +51,29 @@ reproducible, explained results.
 - Headquarters, so formations have commanders below the national level.
 - A profile at 120 regions and 200 formations.
 
-Accepted when no 1985 name or rule appears in the simulation or engine, and a year simulates in under
-a minute.
+| Accepted when | Checked by |
+| --- | --- |
+| 60 to 80 regions and 100 or more formations | `TheTheaterHasTheSizeItPromises`: 79 regions, 116 formations, 13 countries |
+| No 1985 name or rule appears in the program | `TheProgramKnowsNoNameFromThisScenario` and `TheProgramNamesNoEra` |
+| A year simulates in under a minute | About 5 seconds for a year of war in 1985. 1.5 seconds with 120 regions and 200 formations |
+| The start at peace stays quiet | `PeaceLastsUntilSomeoneChangesSomething` |
+| The war is not decided in advance | `TheWarHasNoFixedEnding` |
+| Headquarters plan for themselves | `CommandTests` |
 
-## 5. A world beyond the battlefield
+Limits that remain:
+
+- Strengths are partly estimated. About 200 of 300 pages were read, the others seen only as search excerpts.
+  Many Western figures describe 1989, and readiness is a judgement everywhere.
+  [Sources for 1985](sources-1985.md) shows what was found for each formation.
+- Reserve divisions stand filled even at peace. Calling people up needs a rule for mobilization.
+- The Warsaw Pact starts much stronger on the ground, and without air power nothing offsets that.
+
+## 5. A world beyond the battlefield (next)
 
 Government stability, trade, treaties, sanctions, mobilization, alliances that can hold or break,
 decisions for war and peace, simplified air operations, and nuclear escalation as a political decision.
+
+The 1985 start at peace is quiet today only because nobody can decide to go to war.
 
 Accepted when the 1985 scenario can start at peace and stay at peace for understandable reasons.
 
@@ -74,8 +90,10 @@ The full scenario editor, repeated experiments from inside the game, and tools t
 - Path finding and command planning that only consider the relevant part of the map. The current
   versions search every region, which suits a theater but not a planet.
 
-Before milestone 4 fixes the 1985 map data, a generated map of about 3,000 regions and 200 countries is
-profiled headless, so that limits on scale are found early.
+A generated world of 3,000 regions, 200 countries, 1,500 formations and 12 wars already runs without a
+window. A year takes about 17 seconds, and the slowest single hour 0.14 seconds. Remembering an hour for
+time travel takes 0.1 seconds and 170 KB. The window opens it too, but counters and lists are far too
+crowded, which is work for this milestone.
 
 Accepted when a present-day world runs at a watchable speed and the 1985 front loads as one part of a
 larger map.
@@ -89,7 +107,7 @@ present. The player then watches or intervenes, as in any other simulation.
 - **Advanced, a specific year:** starts from the nearest snapshots and dated records of borders and rulers.
 - Records are uneven, so each start says how much is documented, estimated or unknown.
 - Equipment, unit types and supplies are defined by the scenario, so that an ancient army needs grain and
-  not fuel. This is done before the 1985 data is built, so that data does not have to be redone.
+  not fuel. This part is done, and `EraTests` runs a small war with grain and javelins.
 - Long eras need a coarser step than one hour when nothing urgent is happening.
 
 Dates before the year 1 already work, because the save format depends on them.

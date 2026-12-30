@@ -217,13 +217,23 @@ internal sealed partial class Hud
     private void ShowHeadquarters(Command h)
     {
         Title(h.Name, _countries[h.Country], $"Headquarters, {w.Countries[h.Country].Name}");
-        if (EditSection("headquarters", h.Def.Id)) return;
+        var own = w.Formations.Where(f => f.Command == h.Index).ToList();
+        var below = w.Commands.Where(o => o.Superior == h.Index).ToList();
+        bool commands = own.Exists(f => !f.Destroyed);
+        if (commands && EditSection("headquarters", h.Def.Id)) return;
         CountryRow("Country", h.Country);
         if (h.Superior >= 0) HeadquartersRow("Under", w.Commands[h.Superior]);
-        MeterRow("Aggression", h.Aggression, _t.Muted, "How thinly this commander is willing to cover the line to gather an attack.");
-        Row("Odds wanted", $"{Fx.Times(h.AttackThreshold)} to 1");
+        if (commands)
+        {
+            MeterRow("Aggression", h.Aggression, _t.Muted, "How thinly this commander is willing to cover the line to gather an attack.");
+            Row("Odds wanted", $"{Fx.Times(h.AttackThreshold)} to 1");
+        }
+        else
+        {
+            Paragraph((own.Count > 0 ? "All its formations have been lost, so it plans nothing." : "It has no formations of its own, so it plans nothing.")
+                + (below.Count > 0 ? " The commands below it work better together." : ""), _t.Muted);
+        }
 
-        var below = w.Commands.Where(o => o.Superior == h.Index).ToList();
         if (below.Count > 0) Heading("Commands");
         foreach (var o in below) HeadquartersRow(null, o);
         if (h.Objectives.Count > 0) Heading("Objectives if ordered to attack");
@@ -231,7 +241,6 @@ internal sealed partial class Hud
         if (h.Sector.Count > 0) Heading("Sector");
         foreach (int r in h.Sector) RegionRow(null, r);
 
-        var own = w.Formations.Where(f => f.Command == h.Index).ToList();
         if (own.Count > 0) Heading("Formations");
         foreach (var f in own) FormationRow(f);
         History(e => e.Kind == EventKind.AttackOrdered && e.Formations.Any(f => w.Formations[f].Command == h.Index));

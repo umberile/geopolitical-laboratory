@@ -68,7 +68,8 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         float y = r.Y + 10;
         if (ui.Button(new Rect(r.X + 10, y, 60, 32), "Menu", tooltip: "Save, open or leave (Esc)")) MenuWanted = true;
         _c.Text(_t.Strong, _t.Strong.Truncate(w.Scenario.Name, 18, r.Center.X - 210 - r.X - 94), new(r.X + 82, y - 3), 18, _t.Ink);
-        _c.Text(_t.Text, w.Scenario.Presentation.Banner, new(r.X + 82, y + 19), 11, _t.Accent, tracking: 0.8f);
+        string banner = w.Scenario.Presentation.Banner;
+        _c.Text(_t.Text, _t.Text.Truncate(banner, 11, r.Center.X - 210 - r.X - 94 - banner.Length * 0.8f), new(r.X + 82, y + 19), 11, _t.Accent, tracking: 0.8f);
 
         float x = r.Center.X - 210;
         if (ui.Button(new Rect(x, y, 74, 32), driver.Paused ? "Run" : "Pause", active: driver.Paused, tooltip: "Space")) driver.Paused = !driver.Paused;
@@ -108,18 +109,19 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
     private void DrawPerspective(Rect top)
     {
         var area = MapArea(_c.Size);
-        float chip = Math.Clamp((area.Width - 90) / w.Countries.Length - 4, 20, 58);
-        float width = w.Countries.Length * (chip + 4) + 90;
-        var r = new Rect(area.Center.X - width / 2, top.Bottom + Gap, width, 38);
+        // As many rows as it takes to keep the country codes readable.
+        int inRow = Math.Clamp((int)((area.Width - 90) / 36), 1, w.Countries.Length), rows = (w.Countries.Length + inRow - 1) / inRow;
+        inRow = (w.Countries.Length + rows - 1) / rows;
+        float chip = Math.Clamp((area.Width - 90) / inRow - 4, 32, 58);
+        float width = inRow * (chip + 4) + 90;
+        var r = new Rect(area.Center.X - width / 2, top.Bottom + Gap, width, 8 + rows * 30);
         ui.Panel(r);
         _c.Text(_t.Text, "As seen by", new(r.X + 12, r.Y + 10), Small, _t.Muted);
-        float x = r.X + 80;
         foreach (var country in w.Countries)
         {
-            var b = new Rect(x, r.Y + 6, chip, 26);
+            var b = new Rect(r.X + 80 + country.Index % inRow * (chip + 4), r.Y + 6 + country.Index / inRow * 30, chip, 26);
             if (ui.Button(b, country.Def.Code, map.Perspective == country.Index, country.Name, Small)) map.Perspective = country.Index;
             _c.FillRect(new Rect(b.X, b.Bottom - 3, b.Width, 3), _countries[country.Index]);
-            x += chip + 4;
         }
     }
 

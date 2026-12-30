@@ -98,18 +98,29 @@ Audio and a scenario editor interface do not exist yet. They will be added when 
 ## Scenarios
 
 A scenario is one JSON file with a `formatVersion`. It holds the start date, countries, alliances,
-wars, regions, connections, formation types, formations, styling, and optional overrides for any rule.
-The loader rejects unknown fields and reports every problem it finds at once.
+wars, regions, connections, equipment, supplies, formation types, headquarters, formations, styling,
+sources, and optional overrides for any rule. The program names no weapon, supply, country or date of its
+own, and tests check that. The loader rejects unknown fields and reports every problem it finds at once.
 
 `scenarios/test-theater.json` is written by `tools/generate_test_theater.py`. Edit the script, not the
 file, or your changes will be lost the next time it runs.
+
+The 1985 scenarios are built in two steps, and should not be edited by hand either:
+
+1. `tools/build_map.py` turns Natural Earth's borders, rivers and coasts into regions and connections. It
+   is not tied to one place. `data/central-europe` names the regions and the provinces that form them.
+   Provinces are drawn on a grid of 1 km cells first, so neighbours always share exactly the same border.
+2. `tools/build_1985.py` adds `forces.json` (collected figures) and `theater.json` (the author's
+   judgements), and writes both scenarios and [the list of sources](sources-1985.md).
+
+The map tool needs Python with NumPy, and three GeoJSON files from Natural Earth, named at the top of the script, that are not kept here.
 
 ## Risks and tradeoffs
 
 | Risk | Response |
 | --- | --- |
 | Integer maths is less convenient than floating point | Accepted. Exact replays are a core promise |
-| Command AI costs more as regions and countries multiply | Unmeasured beyond 38 regions. A generated world map is profiled before the 1985 map data is built |
+| Command AI costs more as regions and countries multiply | Measured on generated worlds with `measure`. See the [roadmap](roadmap.md#7-the-whole-world) |
 | Combat values are estimates | They live in `RulesDef`, can be overridden per scenario, and are described as estimates |
 | Replaying from the start is slow for long runs | Checkpoints rebuild any hour quickly. Only the headless `check` command starts from the beginning |
 | A save made up on purpose can pass the checks and stop the game later | Accepted. Damage is refused, and the game closes with a message and a recovery save instead of continuing wrongly |

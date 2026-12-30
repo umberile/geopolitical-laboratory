@@ -3,7 +3,8 @@
 
     python3 -I tools/build_map.py data/<theater> <folder with Natural Earth GeoJSON> <output.json>
 
-The theater folder holds map.json (projection, frame and extras) and regions.txt. Land is painted
+The theater folder holds map.json (projection, frame and extras) and regions.txt. Regions that share a
+province divide it by the nearest town, and moreTowns gives a region further towns for that. Land is painted
 on a grid, one square kilometre a cell by default, and shared borders are traced once, so
 neighbours always have identical outlines. Natural Earth is in the public domain. The files used are
 ne_10m_admin_1_states_provinces, ne_10m_land and ne_10m_rivers_lake_centerlines, from
@@ -94,6 +95,8 @@ for line in (THEATER / "regions.txt").read_text(encoding="utf-8").splitlines():
     region = dict(id=f[0], name=f[1], owner=f[3], terrain=f[4], infrastructure=int(f[5]) * 100, population=int(f[6]) * 1000, industry=int(f[7]),
                   depotCapacity=int(f[8]), fortification=int(f[9]) * 100, capital=f[10] == "yes")
     region["town"] = project([(lon, lat)])[0]
+    more = MAP.get("moreTowns", {}).get(region["id"], [])
+    region["towns"] = [region["town"], *(project([(o, a) for a, o in more]) if more else [])]
     for province in f[11].split(","):
         wanted[plain(province)].append(len(regions))
     regions.append(region)
@@ -105,7 +108,7 @@ for feature in features("ne_10m_land"):
 
 
 def share(cells, candidates):
-    distances = np.stack([(cells[1] + 0.5 - regions[i]["town"][0]) ** 2 + (cells[0] + 0.5 - regions[i]["town"][1]) ** 2 for i in candidates])
+    distances = np.stack([np.min([(cells[1] + 0.5 - x) ** 2 + (cells[0] + 0.5 - y) ** 2 for x, y in regions[i]["towns"]], axis=0) for i in candidates])
     grid[cells] = np.array(candidates)[distances.argmin(axis=0)] + 2
 
 
@@ -190,7 +193,7 @@ for label in range(len(regions) + 2):
 # A lagoon or lake that lies wholly inside one region belongs to it. An outline cannot have a hole.
 for piece in pieces(grid == SEA)[1:]:
     values = np.unique(neighbours(piece))
-    if len(values) == 1:
+    if len(values) == 1 and values[0] > OTHER:
         grid[piece[:, 0], piece[:, 1]] = values[0]
 
 
@@ -458,6 +461,7 @@ for i, region in enumerate(regions):
     region["center"] = [int(round((c + left + 0.5) * CELL * 10)), int(round((r + top + 0.5) * CELL * 10))]
     region["areaKm2"] = int(mask.sum() * CELL ** 2)
     region["townAt"] = [int(round(v * CELL * 10)) for v in region.pop("town")]
+    del region["towns"]
 
 # Rivers missing from the map data, and crossings by ferry or bridge between islands.
 crossings = [sorted(pair, key=[r["id"] for r in regions].index) for pair in MAP.get("riverBorders", [])]

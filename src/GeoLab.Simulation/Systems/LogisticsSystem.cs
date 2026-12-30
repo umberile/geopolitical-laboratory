@@ -33,21 +33,37 @@ internal static class LogisticsSystem
             roads[c.Index] = Fx.Mul(c.Def.Capacity * 1000L / DeliveriesPerDay, condition);
         }
 
-        // Rotate who draws on shared roads first, so no country is always favoured.
         int n = w.Countries.Length;
         int first = (int)(w.Tick / DeliveryInterval % n);
         var depotLeft = new long[w.Regions.Length];
         foreach (var r in w.Depots) depotLeft[r.Index] = Fx.Mul(r.Def.DepotCapacity * 1000L / DeliveriesPerDay, r.Infrastructure);
-        var armies = w.Formations.Where(f => !f.Destroyed).ToLookup(f => f.Country);
-        for (int i = 0; i < n; i++) DeliverFor(w, w.Countries[(first + i) % n], armies[(first + i) % n], roads, depotLeft);
+        var routes = w.Countries.Select(c => UpdateReach(w, c)).ToArray();
+        // Everyone waits in one line, because allies share roads and depots. The emptiest formations are
+        // served first, and countries take turns at going first among equals.
+        foreach (var f in w.Formations.Where(f => !f.Destroyed).OrderBy(f => f.ScarcestDays).ThenBy(f => (f.Country - first + n) % n).ThenBy(f => f.Index))
+        {
+            var country = w.Countries[f.Country];
+            // A formation withdrawing from lost ground is served where it is heading.
+            int at = w.CanEnterFreely(f.Country, f.Location) || f.NextRegion < 0 ? f.Location : f.NextRegion;
+            f.Connected = country.SupplyReach[at] > 0;
+            if (f.Connected) DeliverTo(w, country, f, at, routes[f.Country], roads, depotLeft);
+            else
+            {
+                f.LastDelivery = 0;
+                f.SupplyConstraint = "No friendly route led back to a depot.";
+            }
+            UpdateStatus(w, f);
+        }
     }
+
+    /// <summary>True if the region has a depot in its owner's hands that this country may use.</summary>
+    internal static bool CanDraw(World w, int country, Region r) =>
+        r.Def.DepotCapacity > 0 && r.Controller == r.Owner && r.DepotUsers.Contains(country) && w.Friendly(country, r.Owner);
 
     /// <summary>Recomputes how far the country's depots reach. Returns the route tree.</summary>
     public static int[] UpdateReach(World w, Country country)
     {
-        var depots = w.Depots
-            .Where(r => r.Controller == r.Owner && r.DepotUsers.Contains(country.Index) && w.Friendly(country.Index, r.Owner))
-            .Select(r => r.Index);
+        var depots = w.Depots.Where(r => CanDraw(w, country.Index, r)).Select(r => r.Index);
         var (distance, previous) = PathFinder.Explore(w, depots, (from, link) =>
         {
             if (!w.CanEnterFreely(country.Index, link.Region)) return -1;
@@ -60,27 +76,6 @@ internal static class LogisticsSystem
             country.SupplyReach[r] = distance[r] == PathFinder.Unreachable ? 0 : Fx.Clamp(Fx.One - distance[r], 500);
         }
         return previous;
-    }
-
-    private static void DeliverFor(World w, Country country, IEnumerable<Formation> army, long[] roads, long[] depotLeft)
-    {
-        int[] previous = UpdateReach(w, country);
-        // The emptiest formations are served first.
-        var queue = army
-            .OrderBy(f => f.ScarcestDays).ThenBy(f => f.Index);
-        foreach (var f in queue)
-        {
-            // A formation withdrawing from lost ground is served where it is heading.
-            int at = w.CanEnterFreely(f.Country, f.Location) || f.NextRegion < 0 ? f.Location : f.NextRegion;
-            f.Connected = country.SupplyReach[at] > 0;
-            if (f.Connected) DeliverTo(w, country, f, at, previous, roads, depotLeft);
-            else
-            {
-                f.LastDelivery = 0;
-                f.SupplyConstraint = "No friendly route led back to a depot.";
-            }
-            UpdateStatus(w, f);
-        }
     }
 
     private static void DeliverTo(World w, Country country, Formation f, int location, int[] previous, long[] roads, long[] depotLeft)

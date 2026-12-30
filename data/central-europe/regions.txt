@@ -68,7 +68,7 @@ south-jutland | South Jutland | 55.45, 9.10 | dnk | plains | 80 | 1150 | 10 | 40
 zealand | Zealand | 55.55, 11.95 | dnk | plains | 88 | 2350 | 22 | 5000 | 8 | yes | DNK:Hovedstaden,DNK:Sjaælland
 
 # France
-artois | Picardy | 50.20, 2.80 | fra | plains | 90 | 5700 | 48 | 6000 | 0 | | FRA:Nord,FRA:Pas-de-Calais,FRA:Somme
+artois | Lille and Amiens | 50.20, 2.80 | fra | plains | 90 | 4500 | 48 | 6000 | 0 | | FRA:Nord,FRA:Pas-de-Calais,FRA:Somme
 paris | Paris | 48.90, 2.45 | fra | urban | 97 | 10800 | 130 | 12000 | 0 | yes | FRA:Paris,FRA:Hauts-de-Seine,FRA:Seine-Saint-Denis,FRA:Val-de-Marne,FRA:Val-d'Oise,FRA:Yvelines,FRA:Essonne,FRA:Seien-et-Marne,FRA:Oise
 champagne | Champagne | 49.10, 4.20 | fra | plains | 84 | 1670 | 14 | 5000 | 0 | | FRA:Aisne,FRA:Ardennes,FRA:Marne,FRA:Aube
 lorraine | Lorraine | 48.90, 6.10 | fra | hills | 88 | 1900 | 34 | 9000 | 0 | | FRA:Moselle,FRA:Meuse,FRA:Meurthe-et-Moselle

@@ -4,10 +4,13 @@ An observation simulation of nations, their armies and the wars between them. Yo
 conditions, start the clock and watch what happens. Nothing about the outcome is scripted, and
 every major event can tell you why it happened.
 
-So far there is one starting point, a fictional test theater in which divisions move, fight, run short
-of supplies and change the map on their own. You can rewind, change conditions at any hour, branch into
-new timelines and compare them. Real history, politics and diplomacy come later. See the
-[roadmap](docs/roadmap.md).
+There are three starting points: Central Europe in 1985 at peace, the same with a hypothetical war, and a
+small fictional theater. Divisions move, fight, run short of supplies and change the map on their own.
+You can rewind, change conditions at any hour, branch into new timelines and compare them. Politics,
+diplomacy, more eras and the rest of the world come later. See the [roadmap](docs/roadmap.md).
+
+The 1985 forces are partly estimated, and there is no air power yet. See
+[where the numbers come from](docs/sources-1985.md).
 
 ## Run it
 
@@ -42,7 +45,7 @@ off .NET telemetry. Plain `dotnet` commands work too.
 | --- | --- |
 | Space, 1 to 4 | Pause, set speed |
 | Drag, wheel, arrows or WASD | Move and zoom the map |
-| Click | Inspect a region, formation or dispatch |
+| Click | Inspect a region, formation, headquarters or dispatch |
 | Home | Show the whole theater |
 | Esc | Clear the selection, or open the menu |
 | R | New run with other luck, keeping earlier ones |
@@ -65,9 +68,9 @@ the 20 newest are kept. F5 updates the save you opened or last wrote, and asks f
 ```
 
 `run` prints a history with causes. `verify` checks that a run repeats exactly, even when saved and
-reloaded on the way. `check` does the same for every timeline in a save file. `sweep` repeats an
-experiment over many seeds. Sweep results are frequencies in this model, not probabilities of
-real events.
+reloaded on the way. `check` does the same for every timeline in a save file. `sweep` repeats an experiment
+over many seeds. Sweep results are frequencies in this model, not probabilities of real events.
+`measure` reports how fast a scenario runs and where the time goes.
 
 ## Test it
 
@@ -84,11 +87,13 @@ real events.
 | `src/GeoLab.Game` | The main menu, and the map and panels that show the simulation |
 | `src/GeoLab.Headless` | Command-line experiments |
 | `scenarios` | Scenario files |
-| `docs` | [Architecture](docs/architecture.md), [simulation model](docs/simulation.md), [roadmap](docs/roadmap.md) |
+| `data`, `tools` | What the scenarios are built from, and the scripts that build them |
+| `docs` | [Architecture](docs/architecture.md), [simulation model](docs/simulation.md), [roadmap](docs/roadmap.md), [sources for 1985](docs/sources-1985.md) |
 
 ## Third-party parts
 
 - [SDL3](https://libsdl.org) through [ppy.SDL3-CS](https://github.com/ppy/SDL3-CS): window, input and graphics device.
 - [StbTrueTypeSharp](https://github.com/StbSharp/StbTrueTypeSharp): font decoding.
 - [IBM Plex Sans Condensed](https://github.com/IBM/plex): interface font, under the [SIL Open Font License](assets/fonts/OFL.txt).
+- [Natural Earth](https://www.naturalearthdata.com): borders, coasts and rivers, in the public domain.
 - [xUnit](https://xunit.net): tests only.

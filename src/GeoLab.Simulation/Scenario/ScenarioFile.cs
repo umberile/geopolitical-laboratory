@@ -150,8 +150,9 @@ public sealed record RegionDef
     /// <summary>Allied countries whose own stocks may also be issued here, such as those of forces stationed abroad.</summary>
     public List<string> DepotSharedWith { get; init; } = [];
     public bool Capital { get; init; }
+    /// <summary>Where names are drawn and roads meet, as x, y. One unit is meant to be about 100 m.</summary>
     public required int[] Center { get; init; }
-    /// <summary>Boundary as x, y pairs. Neighbours must share identical vertices.</summary>
+    /// <summary>Boundary as x, y pairs in the same units. Neighbours must share identical vertices.</summary>
     public required int[] Polygon { get; init; }
     /// <summary>Outlines of islands that belong to the region. They are drawn, but nobody can stand on them.</summary>
     public List<int[]> Islands { get; init; } = [];

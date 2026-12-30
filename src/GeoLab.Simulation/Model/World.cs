@@ -194,7 +194,6 @@ public sealed class Battle(int factors)
     internal List<int> OutcomeEvents { get; } = [];
     /// <summary>Why attackers gave up, one entry per formation that did.</summary>
     internal List<EventCause> AttackerQuits { get; } = [];
-    internal int LastAttackerCountry { get; set; } = -1;
 }
 
 /// <summary>The complete state of a running world. Systems mutate it; presentation only reads it.</summary>
@@ -230,6 +229,15 @@ public sealed class World
     public bool Friendly(int a, int b) => a == b || Allied[a, b];
     public bool Hostile(int a, int b) => AtWar[a, b];
 
+    /// <summary>True for the country itself, and for allies who are fighting one of its enemies.</summary>
+    public bool FightsBeside(int country, int other)
+    {
+        if (country == other) return true;
+        if (!Allied[country, other]) return false;
+        for (int e = 0; e < Countries.Length; e++) if (AtWar[country, e] && AtWar[other, e]) return true;
+        return false;
+    }
+
     /// <summary>The country, and everyone bound to go to war and make peace together with it.</summary>
     public IReadOnlyList<int> Bloc(int country)
     {
@@ -249,6 +257,14 @@ public sealed class World
                 if (x != y && !Allied[x, y]) AtWar[x, y] = AtWar[y, x] = war;
             }
         }
+    }
+
+    /// <summary>Everyone who starts or ends a war along with these two, because an alliance binds them.</summary>
+    internal int[] DrawnInto(int a, int b)
+    {
+        var (first, second) = (Bloc(a), Bloc(b));
+        bool Opposes(int x, IReadOnlyList<int> side) => side.Any(y => x != y && !Allied[x, y]);
+        return [.. first.Where(x => Opposes(x, second)).Concat(second.Where(x => Opposes(x, first))).Distinct().Where(x => x != a && x != b).Order()];
     }
 
     public bool IsAtWar(int country)

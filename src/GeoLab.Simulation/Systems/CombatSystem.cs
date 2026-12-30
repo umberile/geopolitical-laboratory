@@ -82,7 +82,6 @@ internal static class CombatSystem
         var rules = w.Rules;
         foreach (var f in attackers) f.InBattle = true;
         foreach (var f in defenders) f.InBattle = true;
-        b.LastAttackerCountry = attackers[0].Country;
 
         var attack = Line(w, attackers, b.Region, attacking: true);
         var defense = Line(w, defenders, b.Region, attacking: false);
@@ -124,15 +123,17 @@ internal static class CombatSystem
         region.Infrastructure = Math.Max(Math.Min(region.Infrastructure, 2500), region.Infrastructure - rules.BattleInfrastructureDamage);
         region.Fortification = Math.Max(0, region.Fortification - rules.BattleInfrastructureDamage / 2);
 
-        foreach (var f in defenders) if (!Shattered(w, b, f)) ConsiderRetreat(w, b, f);
-        foreach (var f in attackers) if (!Shattered(w, b, f)) ConsiderAbandoning(w, b, f);
+        foreach (var f in defenders) if (!Shattered(w, b, f, attacking: false)) ConsiderRetreat(w, b, f);
+        foreach (var f in attackers) if (!Shattered(w, b, f, attacking: true)) ConsiderAbandoning(w, b, f);
     }
 
     /// <summary>Below a twentieth of its strength a formation no longer exists as one.</summary>
-    private static bool Shattered(World w, Battle b, Formation f)
+    private static bool Shattered(World w, Battle b, Formation f, bool attacking)
     {
         if (f.Manning >= 500) return false;
         var cause = new EventCause("Losses", $"Only {Fx.Number(f.Personnel)} of {Fx.Number(f.Template.Personnel)} people were left.", 20_000);
+        if (attacking) b.AttackerLosses += f.Personnel;
+        else b.DefenderLosses += f.Personnel;
         b.OutcomeEvents.Add(WithdrawalSystem.Destroy(w, f, "is wiped out", [cause], [b.StartEvent]));
         return true;
     }
@@ -199,6 +200,7 @@ internal static class CombatSystem
             if (f.Organization > 400) return;
             var trapped = CombatModel.ExplainHour(w, b);
             trapped.Insert(0, new EventCause("Encircled", "No neighbouring region was in friendly hands.", 20_000));
+            b.DefenderLosses += f.Personnel;
             b.OutcomeEvents.Add(WithdrawalSystem.Destroy(w, f, "surrenders", trapped, [b.StartEvent]));
             return;
         }
@@ -272,11 +274,12 @@ internal static class CombatSystem
         if (causes.Count == 0) causes.Add(new EventCause("Attackers called away", "No attacking formation was left to continue. They were destroyed, driven back or given other orders.", Fx.One));
         else foreach (int i in b.AllAttackers) w.Countries[w.Formations[i].Country].SetbackTick[b.Region] = w.Tick;
         causes.AddRange(CombatModel.ExplainBattle(w, b, attackerLost: true).Take(5 - causes.Count));
+        var sent = b.AllAttackers.Select(i => w.Formations[i]).ToList();
         w.Events.Add(new SimEvent
         {
             Id = w.Events.NextId, Tick = w.Tick, Kind = EventKind.AttackAbandoned, Importance = 2,
-            Headline = $"{w.Countries[b.LastAttackerCountry].Name} breaks off the attack on {w.Regions[b.Region].Name}",
-            Countries = CountriesOf(involved.Select(i => w.Formations[i])).Prepend(b.LastAttackerCountry).Distinct().ToArray(), Regions = [b.Region], Formations = involved,
+            Headline = $"{Names(w, sent)} {(CountriesOf(sent).Length == 1 ? "breaks" : "break")} off the attack on {w.Regions[b.Region].Name}",
+            Countries = CountriesOf(involved.Select(i => w.Formations[i])), Regions = [b.Region], Formations = involved,
             Causes = causes, Changes = Losses(b), CausedBy = [b.StartEvent],
         });
     }
@@ -293,8 +296,11 @@ internal static class CombatSystem
     private static int[] CountriesOf(IEnumerable<Formation> formations) =>
         formations.Select(f => f.Country).Distinct().ToArray();
 
-    private static string Names(World w, List<Formation> side) =>
-        string.Join(" and ", CountriesOf(side).Select(c => w.Countries[c].Name));
+    private static string Names(World w, List<Formation> side)
+    {
+        string[] names = [.. CountriesOf(side).Select(c => w.Countries[c].Name)];
+        return names.Length < 2 ? string.Concat(names) : $"{string.Join(", ", names[..^1])} and {names[^1]}";
+    }
 
     private static string Count(int n) => n == 1 ? "1 formation" : $"{n} formations";
     private static int Hours(int days) => days * 24 / Fx.One;

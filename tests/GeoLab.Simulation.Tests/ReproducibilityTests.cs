@@ -28,7 +28,7 @@ public class ReproducibilityTests
     {
         var sim = new Simulator(TestWorlds.Theater, 1);
         sim.Run(90 * 24);
-        Assert.Equal("84E768401E10B1EF", sim.StateHash().ToString("X16"));
+        Assert.Equal("994600B90D07DAD0", sim.StateHash().ToString("X16"));
     }
 
     [Fact]

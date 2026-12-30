@@ -45,14 +45,22 @@ internal sealed class OperationalAi
             var own = group.ToList();
             new OperationalAi(w, c, command, own, Area(w, c.Index, command, own)).Run();
         }
-        // Gaps that no headquarters looks after, an ally's included, are the nation's concern.
+        // Gaps that no headquarters looks after, those of allies in this war included, are the nation's concern.
+        var beside = w.Countries.Select(o => w.FightsBeside(c.Index, o.Index)).ToArray();
         var covered = new bool[w.Regions.Length];
-        foreach (var group in w.Formations.Where(f => !f.Destroyed && w.Friendly(c.Index, f.Country)).GroupBy(f => (f.Country, f.Command)))
+        var coveredByOwn = new bool[w.Regions.Length];
+        foreach (var group in w.Formations.Where(f => !f.Destroyed && beside[f.Country]).GroupBy(f => (f.Country, f.Command)))
         {
             var area = Area(w, group.Key.Country, group.Key.Command < 0 ? null : w.Commands[group.Key.Command], group.ToList());
-            for (int r = 0; r < covered.Length; r++) covered[r] |= area[r];
+            for (int r = 0; r < covered.Length; r++)
+            {
+                covered[r] |= area[r];
+                coveredByOwn[r] |= area[r] && group.Key.Country == c.Index;
+            }
         }
-        new OperationalAi(w, c, null, army, null).CoverThreatenedSectors(r => !covered[r]);
+        // Allies help at the front, but nobody guards another country's capital or depots behind it.
+        var nation = new OperationalAi(w, c, null, army, null);
+        nation.CoverThreatenedSectors(r => nation._need[r] == RearGuard ? !coveredByOwn[r] : !covered[r]);
     }
 
     /// <summary>
@@ -93,9 +101,10 @@ internal sealed class OperationalAi
         _held = new long[w.Regions.Length];
         _need = new long[w.Regions.Length];
         _stack = new int[w.Regions.Length];
+        var beside = _w.Countries.Select(o => _w.FightsBeside(_c.Index, o.Index)).ToArray();
         foreach (var f in _w.Formations)
         {
-            if (f.Destroyed || !_w.Friendly(_c.Index, f.Country)) continue;
+            if (f.Destroyed || !beside[f.Country]) continue;
             int region = f.Order.Kind is OrderKind.Move or OrderKind.Retreat ? f.Order.Target : f.Location;
             _held[region] += CombatModel.PlanningPower(_w, f, attacking: false);
             if (f.Country == _c.Index) _stack[region]++;
@@ -135,9 +144,10 @@ internal sealed class OperationalAi
         if (!_w.CanEnterFreely(_c.Index, r)) return 0;
         if (!_w.IsFrontFor(r, _c.Index))
         {
-            // Losing a depot can starve a whole army, so one just behind the front keeps a guard.
-            bool vital = region.Controller == _c.Index && region.Owner == _c.Index && (region.Def.DepotCapacity > 0 || region.Def.Capital);
-            return vital && region.Links.Any(l => _w.IsFrontFor(l.Region, _c.Index)) ? RearGuard : 0;
+            if (region.Controller != _c.Index || region.Owner != _c.Index) return 0;
+            // A capital keeps a guard. Losing a depot can starve a whole army, so one just behind
+            // the front does too.
+            return region.Def.Capital || region.Def.DepotCapacity > 0 && region.Links.Any(l => _w.IsFrontFor(l.Region, _c.Index)) ? RearGuard : 0;
         }
         long threat = 0;
         foreach (var link in region.Links) threat += ThreatShare(link.Region);
@@ -206,7 +216,7 @@ internal sealed class OperationalAi
         {
             int r = link.Region;
             if (!_w.CanEnterFreely(_c.Index, r) || _w.IsFrontFor(r, _c.Index) || _stack[r] >= _w.Rules.StackLimit) continue;
-            if (_c.SupplyReach[r] == 0) continue;
+            if (_c.SupplyReach[r] == 0 || Starving(f) && _c.SupplyReach[r] < _c.SupplyReach[f.Location]) continue;
             // A formation can recover and guard a depot at the same time.
             int score = _c.SupplyReach[r] + (_need[r] > 0 ? 3000 : 0);
             if (score <= bestScore) continue;
@@ -247,7 +257,9 @@ internal sealed class OperationalAi
         {
             Stance.Offensive => _attackThreshold,
             Stance.Limited => _attackThreshold * 12 / 10,
-            _ when homeland || allied => _attackThreshold * 13 / 10,
+            _ when homeland => _attackThreshold * 13 / 10,
+            // How far a country on the defensive goes for an ally depends on its commitment.
+            _ when allied && _c.AllianceCommitment > 0 => Math.Min(1_000_000, Fx.Ratio(_attackThreshold * 13L / 10, _c.AllianceCommitment)),
             _ => 0,
         };
         if (threshold == 0) return null;
@@ -319,7 +331,29 @@ internal sealed class OperationalAi
         defense = Fx.Mul(defense, Fx.One + region.Fortification);
         long hours = _w.LastControlTick[target] < 0 ? long.MaxValue / Fx.One : _w.Tick - _w.LastControlTick[target];
         int dugIn = (int)Math.Min(_w.Rules.MaxEntrenchment, Math.Min(hours, 10_000) * _w.Rules.EntrenchmentPerHour);
-        return Math.Max(1500, Fx.Mul(defense, Fx.One + dugIn));
+        return Math.Max(1500, Fx.Mul(Fx.Mul(defense, Fx.One + dugIn), Isolation(region)));
+    }
+
+    /// <summary>
+    /// What is left of a defence that has been cut off, as anyone with a map can work out. It falls by 3%
+    /// a day since the last way out of the pocket closed. A pocket with a depot inside can hold out.
+    /// </summary>
+    private int Isolation(Region region)
+    {
+        int holder = region.Controller;
+        var inside = new HashSet<int> { region.Index };
+        var open = new Queue<int>(inside);
+        long closed = 0;
+        while (open.TryDequeue(out int r))
+        {
+            if (LogisticsSystem.CanDraw(_w, holder, _w.Regions[r])) return Fx.One;
+            foreach (var link in _w.Regions[r].Links)
+            {
+                if (!_w.CanEnterFreely(holder, link.Region)) closed = Math.Max(closed, _w.LastControlTick[link.Region]);
+                else if (inside.Add(link.Region)) open.Enqueue(link.Region);
+            }
+        }
+        return (int)Math.Max(1500, Fx.One - (_w.Tick - closed) / 24 * 300);
     }
 
     private bool FitToAttack(Formation f)
@@ -429,6 +463,7 @@ internal sealed class OperationalAi
             foreach (var f in _own)
             {
                 long power = DefensePlan(f);
+                if (_need[f.Location] == RearGuard) continue; // Two guards would otherwise take turns forever.
                 if (!CanMarch(f, r) || power < RearGuard || power * 3 > DefensePlan(guard) * 2) continue;
                 if (distance[f.Location] == PathFinder.Unreachable || _held[f.Location] - power < _need[f.Location]) continue;
                 if (relief is null || distance[f.Location] < distance[relief.Location]) relief = f;
@@ -474,7 +509,7 @@ internal sealed class OperationalAi
         {
             int at = f.Location;
             if (!CanMarch(f, destination) || distance[at] == PathFinder.Unreachable) continue;
-            if (alreadyThere is not null && alreadyThere.Contains(at)) continue;
+            if (alreadyThere is not null && (alreadyThere.Contains(at) || f.Order.Kind == OrderKind.Rest)) continue;
             if (_need[at] > 0 && _held[at] - DefensePlan(f) < _need[at]) continue;
             if (best is null || distance[at] < distance[best.Location]) best = f;
         }

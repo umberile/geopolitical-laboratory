@@ -79,6 +79,39 @@ public class CentralEuropeTests
         Assert.Equal(4, maps.Distinct().Count());
     }
 
+    [Fact]
+    public void AMonthOfWarDrainsTheStocks()
+    {
+        var sim = new Simulator(Load("1985-war"), 1);
+        var before = sim.World.Countries.Select(c => c.Supplies.ToArray()).ToList();
+        sim.Run(30 * 24);
+        Assert.Contains(sim.World.Countries, c => c.Supplies.Zip(before[c.Index]).Any(p => p.Second > 0 && p.First < p.Second * 9 / 10));
+    }
+
+    /// <summary>Hungry divisions may march to better supply, never into worse, and guards do not trade places forever.</summary>
+    [Fact]
+    public void NobodyStarvingIsSentWhereSupplyIsWorse()
+    {
+        var sim = new Simulator(Load("1985-war"), 3);
+        var guards = new Dictionary<(int, int), int>();
+        while (sim.World.Tick < 40 * 24)
+        {
+            var w = sim.World;
+            var starving = w.Formations.Where(f => !f.Destroyed && f.Supply >= SupplyStatus.Critical).Select(f => f.Index).ToHashSet();
+            sim.Step();
+            foreach (var f in w.Formations.Where(f => !f.Destroyed && f.Order.Kind == OrderKind.Move && f.Order.IssuedTick == w.Tick))
+            {
+                if (starving.Contains(f.Index) && f.Supply >= SupplyStatus.Critical)
+                {
+                    int[] reach = [.. w.Countries[f.Country].SupplyReach];
+                    Assert.True(reach[f.Order.Target] >= reach[f.Location], $"{f.Def.Id} hour {w.Tick}: {f.Order.Reason}");
+                }
+                if (f.Order.Reason.StartsWith("Taking over the guard", StringComparison.Ordinal)) guards[(f.Index, f.Order.Target)] = guards.GetValueOrDefault((f.Index, f.Order.Target)) + 1;
+            }
+        }
+        Assert.All(guards, g => Assert.InRange(g.Value, 1, 3));
+    }
+
     /// <summary>Nothing named in these files may be known to the program.</summary>
     [Theory]
     [InlineData("GeoLab.Simulation")]

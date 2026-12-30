@@ -106,7 +106,7 @@ public static class Interventions
         if (i.Kind == "relation")
         {
             var (a, b) = Pair(w, i.Target);
-            int[] others = [.. w.Bloc(a).Concat(w.Bloc(b)).Except(countries).Order()];
+            int[] others = w.DrawnInto(a, b);
             if (others.Length > 0)
             {
                 causes.Add(new("Mutual defence", $"Alliances bind {string.Join(", ", others.Select(o => w.Countries[o].Name))} to do the same.", 8000));

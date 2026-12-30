@@ -89,11 +89,14 @@ public static class CombatModel
 
     /// <summary>
     /// How well a side works together. Commands under the same superior are used to each other. Others,
-    /// such as the armies of different allies, have to improvise.
+    /// such as the armies of different allies, have to improvise. Formations directly under a headquarters
+    /// belong with the commands below it.
     /// </summary>
     public static int Coordination(World w, IEnumerable<Formation> side)
     {
-        int separate = side.Select(f => f.Command < 0 ? -1 - f.Country : w.Commands[f.Command].Superior is >= 0 and var above ? above : f.Command).Distinct().Count();
+        var all = side.ToList();
+        var above = all.Select(f => f.Command < 0 ? -1 : w.Commands[f.Command].Superior).ToHashSet();
+        int separate = all.Select(f => f.Command < 0 ? -1 - f.Country : above.Contains(f.Command) || w.Commands[f.Command].Superior < 0 ? f.Command : w.Commands[f.Command].Superior).Distinct().Count();
         return Fx.One - Math.Clamp(separate - 1, 0, 3) * w.Rules.DividedCommandPenalty;
     }
 

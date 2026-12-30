@@ -120,7 +120,6 @@ internal static class WorldState
         b.DefensePower = s.Number(b.DefensePower);
         b.AttackerLosses = s.Int(b.AttackerLosses);
         b.DefenderLosses = s.Int(b.DefenderLosses);
-        b.LastAttackerCountry = s.Index(b.LastAttackerCountry, countries);
         b.AttackFactors = s.Numbers(b.AttackFactors);
         b.DefenseFactors = s.Numbers(b.DefenseFactors);
         b.Attackers = s.Indices(b.Attackers, formations);

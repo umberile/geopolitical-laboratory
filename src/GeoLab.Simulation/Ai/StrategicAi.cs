@@ -71,11 +71,11 @@ internal static class StrategicAi
         // Resuming takes a clear margin, so policy does not flicker around a threshold.
         int margin = c.Stance >= Stance.Limited ? 0 : 700;
         int offensiveMargin = c.Stance == Stance.Offensive ? 0 : 700;
-        Restrain(active == 0, Stance.Defensive, "No forces left", "Every formation has been lost.");
+        Restrain(active == 0, Stance.Defensive, c.InitialPersonnel == 0 ? "No army" : "No forces left", c.InitialPersonnel == 0 ? "It has no formations." : "Every formation has been lost.");
         Restrain(scarcest >= 0 && stockDays < 20_000 + margin * 10, Stance.Defensive, "National stocks low", scarcest < 0 ? "" : $"Reserves of {w.Scenario.Supplies[scarcest].Name.ToLowerInvariant()} would last {Fx.Times(stockDays)} days of full combat.");
         Restrain(c.WarSupport < 3000 + margin, Stance.Defensive, "Public support failing", $"War support is {Fx.Percent(c.WarSupport)}.");
         Restrain(c.WarSupport < 4500 + offensiveMargin, Stance.Limited, "Public support weak", $"War support is {Fx.Percent(c.WarSupport)}.");
-        Restrain(averageOrganization < 5000 + offensiveMargin, Stance.Limited, "Army worn down", $"Average organization is {Fx.Percent(averageOrganization)}.");
+        Restrain(active > 0 && averageOrganization < 5000 + offensiveMargin, Stance.Limited, "Army worn down", $"Average organization is {Fx.Percent(averageOrganization)}.");
 
         SetStance(w, c, stance, CombatModel.Strongest(causes, 4));
         ChooseObjective(w, c);

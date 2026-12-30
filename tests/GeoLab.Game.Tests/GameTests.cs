@@ -135,4 +135,36 @@ public class GameTests
         var pairs = new MapGeometry(w).Borders.Where(b => b.B >= 0).Select(b => (Math.Min(b.A, b.B), Math.Max(b.A, b.B))).ToHashSet();
         foreach (Connection c in w.Connections) Assert.Contains((Math.Min(c.A, c.B), Math.Max(c.A, c.B)), pairs);
     }
+
+    /// <summary>Beyond a certain size, a wider map gets larger signs instead of more of them.</summary>
+    [Fact]
+    public void LargeMapsAreNotDrownedInTerrainSigns()
+    {
+        int Signs(int scale)
+        {
+            int[] Grow(int[] points) => [.. points.Select(v => v * scale)];
+            var world = new Simulator(Scenario with { Regions = [.. Scenario.Regions.Select(r => r with { Center = Grow(r.Center), Polygon = Grow(r.Polygon), Islands = [.. r.Islands.Select(Grow)] })] }, 1).World;
+            return new MapGeometry(world).Regions.Sum(r => r.TerrainMarks.Length);
+        }
+        int large = Signs(10);
+        Assert.InRange(Signs(40), 1, large * 12 / 10);
+    }
+
+    /// <summary>The triangles of every shape on a map must fill it exactly, without gaps or overlaps.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void EveryShapeIsFilledCompletely(int entry)
+    {
+        var geometry = new MapGeometry(new Simulator(new Library("none", "none").Scenarios()[entry].Scenario!, 1).World);
+        var shapes = geometry.Regions.SelectMany(r => r.Islands.Append(new Patch(r.Ring, r.Triangles))).Concat(geometry.Backdrop).ToList();
+        Assert.All(shapes, s =>
+        {
+            double Twice(params int[] corners) => Enumerable.Range(0, corners.Length).Sum(i =>
+                (double)s.Ring[corners[i]].X * s.Ring[corners[(i + 1) % corners.Length]].Y - (double)s.Ring[corners[(i + 1) % corners.Length]].X * s.Ring[corners[i]].Y);
+            double filled = s.Triangles.Chunk(3).Sum(t => Math.Abs(Twice(t)));
+            Assert.Equal(Math.Abs(Twice([.. Enumerable.Range(0, s.Ring.Length)])), filled, 0.5);
+        });
+    }
 }

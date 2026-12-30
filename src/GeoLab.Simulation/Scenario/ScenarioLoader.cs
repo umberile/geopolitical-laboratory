@@ -123,6 +123,14 @@ public static class ScenarioLoader
             }
         }
 
+        var look = s.Presentation;
+        foreach (var (name, color) in new[] { ("water", look.Water), ("land", look.Land), ("ink", look.Ink), ("accent", look.Accent) })
+        {
+            Check(IsColor(color), $"presentation {name} '{color}' is not #RRGGBB.");
+        }
+        foreach (int[] land in look.Backdrop.Land) CheckOutline(land, 3, "A piece of backdrop land");
+        foreach (int[] river in look.Backdrop.Rivers) CheckOutline(river, 2, "A backdrop river");
+
         foreach (var a in s.Alliances)
         {
             foreach (string m in a.Members)
@@ -142,9 +150,13 @@ public static class ScenarioLoader
         {
             Check(countries.Contains(r.Owner), $"region '{r.Id}' has unknown owner '{r.Owner}'.");
             Check(r.Controller is null || countries.Contains(r.Controller), $"region '{r.Id}' has unknown controller '{r.Controller}'.");
-            Check(r.Polygon.Length >= 6 && r.Polygon.Length % 2 == 0, $"region '{r.Id}' polygon needs at least three x, y pairs.");
-            foreach (int[] island in r.Islands) Check(island is { Length: >= 6 } && island.Length % 2 == 0, $"region '{r.Id}' has an island without at least three x, y pairs.");
+            CheckOutline(r.Polygon, 3, $"region '{r.Id}' polygon");
+            foreach (int[] island in r.Islands) CheckOutline(island, 3, $"region '{r.Id}' island");
             Check(r.Center.Length == 2, $"region '{r.Id}' center must be x, y.");
+            if (r.Center.Length == 2 && r.Polygon.Length >= 6)
+            {
+                Check(Within(r.Center[0], r.Polygon.Where((_, i) => i % 2 == 0)) && Within(r.Center[1], r.Polygon.Where((_, i) => i % 2 == 1)), $"region '{r.Id}' center lies outside its polygon.");
+            }
             Check(Enum.IsDefined(r.Terrain), $"region '{r.Id}' has unknown terrain.");
             foreach (string guest in r.DepotSharedWith)
             {
@@ -191,11 +203,14 @@ public static class ScenarioLoader
             }
         }
 
+        var commandOf = s.Headquarters.DistinctBy(h => h.Id).ToDictionary(h => h.Id, h => h.Country, StringComparer.Ordinal);
         var superiors = s.Headquarters.DistinctBy(h => h.Id).ToDictionary(h => h.Id, h => h.Superior, StringComparer.Ordinal);
         foreach (var h in s.Headquarters)
         {
             Check(countries.Contains(h.Country), $"headquarters '{h.Id}' has unknown country '{h.Country}'.");
             Check(h.Superior is null || headquarters.Contains(h.Superior), $"headquarters '{h.Id}' has unknown superior '{h.Superior}'.");
+            Check(h.Superior is null || !commandOf.TryGetValue(h.Superior, out string? theirs) || theirs == h.Country || Allied(theirs, h.Country),
+                $"headquarters '{h.Id}' is under '{h.Superior}', which belongs to neither its country nor an ally.");
             string? above = h.Superior;
             for (int level = 0; above is not null && level <= superiors.Count; level++)
             {
@@ -215,13 +230,12 @@ public static class ScenarioLoader
             if (h.Aggression is { } bold) CheckFraction(bold, $"headquarters '{h.Id}' aggression");
             if (h.AttackThreshold is { } odds) CheckRange(odds, 1000, 100_000, $"headquarters '{h.Id}' attackThreshold");
         }
-        var commands = s.Headquarters.DistinctBy(h => h.Id).ToDictionary(h => h.Id, h => h.Country, StringComparer.Ordinal);
         var places = s.Regions.DistinctBy(r => r.Id).ToDictionary(r => r.Id, StringComparer.Ordinal);
         foreach (var f in s.Formations)
         {
             Check(countries.Contains(f.Country), $"formation '{f.Id}' has unknown country '{f.Country}'.");
             Check(regions.Contains(f.Region), $"formation '{f.Id}' starts in unknown region '{f.Region}'.");
-            Check(f.Headquarters is null || commands.GetValueOrDefault(f.Headquarters) == f.Country,
+            Check(f.Headquarters is null || commandOf.GetValueOrDefault(f.Headquarters) == f.Country,
                 $"formation '{f.Id}' is under '{f.Headquarters}', which is not a headquarters of its country.");
             Check(templates.Contains(f.Template), $"formation '{f.Id}' has unknown template '{f.Template}'.");
             CheckRange(f.Strength, 1000, Fx.One, $"formation '{f.Id}' strength");
@@ -243,6 +257,12 @@ public static class ScenarioLoader
         return problems;
 
         bool Allied(string a, string b) => s.Alliances.Any(x => x.Members.Contains(a) && x.Members.Contains(b));
+        static bool Within(int value, IEnumerable<int> range) => value >= range.Min() && value <= range.Max();
+        void CheckOutline(int[] pairs, int least, string what)
+        {
+            Check(pairs.Length >= least * 2 && pairs.Length % 2 == 0, $"{what} needs at least {(least == 2 ? "two" : "three")} x, y pairs.");
+            Check(pairs.All(v => v is >= -1_000_000 and <= 1_000_000), $"{what} has coordinates beyond 1,000,000. One unit is meant to be about 100 m.");
+        }
         void CheckFraction(int value, string what) => CheckRange(value, 0, Fx.One, what);
         void CheckAmounts(Dictionary<string, int> amounts, HashSet<string> known, long most, string what)
         {

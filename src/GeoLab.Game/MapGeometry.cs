@@ -26,7 +26,10 @@ internal sealed class MapGeometry
 
     public MapGeometry(World w)
     {
-        Regions = w.Regions.Select(r => Shape(r)).ToArray();
+        // Large theaters get sparser terrain symbols, so the total stays about the same.
+        double wide = Extent(w, 0), high = Extent(w, 1);
+        float spread = (float)Math.Max(1, Math.Sqrt(wide * high / 1.8e8));
+        Regions = w.Regions.Select(r => Shape(r, spread)).ToArray();
         Backdrop = [.. w.Scenario.Presentation.Backdrop.Land.Where(p => p.Length >= 6).Select(Cut)];
         Rivers = [.. w.Scenario.Presentation.Backdrop.Rivers.Where(p => p.Length >= 4).Select(Points)];
 
@@ -75,10 +78,16 @@ internal sealed class MapGeometry
         return -1;
     }
 
-    private static RegionShape Shape(Region r)
+    private static double Extent(World w, int axis)
+    {
+        var values = w.Regions.SelectMany(r => r.Def.Polygon.Where((_, i) => i % 2 == axis)).ToList();
+        return (double)values.Max() - values.Min();
+    }
+
+    private static RegionShape Shape(Region r, float spread)
     {
         var (ring, triangles) = Cut(r.Def.Polygon);
-        return new RegionShape(ring, triangles, new(r.Def.Center[0], r.Def.Center[1]), Marks(r, ring), [.. r.Def.Islands.Select(Cut)]);
+        return new RegionShape(ring, triangles, new(r.Def.Center[0], r.Def.Center[1]), Marks(r, ring, spread), [.. r.Def.Islands.Select(Cut)]);
     }
 
     private static Patch Cut(int[] outline)
@@ -96,10 +105,11 @@ internal sealed class MapGeometry
     }
 
     /// <summary>Scatters terrain symbols inside the region, always in the same places.</summary>
-    private static (Vector2, float)[] Marks(Region r, Vector2[] ring)
+    private static (Vector2, float)[] Marks(Region r, Vector2[] ring, float spread)
     {
         float spacing = r.Def.Terrain switch { Terrain.Plains => 0, Terrain.Urban => 105, Terrain.Mountains => 105, _ => 90 };
         if (spacing == 0) return [];
+        spacing *= spread;
         var random = new Random(r.Index * 7919 + 17);
         var marks = new List<(Vector2, float)>();
         float x0 = ring.Min(p => p.X), y0 = ring.Min(p => p.Y), x1 = ring.Max(p => p.X), y1 = ring.Max(p => p.Y);
@@ -109,7 +119,7 @@ internal sealed class MapGeometry
             {
                 var at = new Vector2(x + random.NextSingle() * spacing * 0.8f, y + random.NextSingle() * spacing * 0.8f);
                 float turn = random.NextSingle();
-                bool clear = ring.All(q => Vector2.Distance(q, at) > 45);
+                bool clear = ring.All(q => Vector2.Distance(q, at) > 45 * spread);
                 if (clear && Polygon.Contains(ring, at)) marks.Add((at, turn));
             }
         }

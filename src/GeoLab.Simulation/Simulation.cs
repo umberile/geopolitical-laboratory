@@ -15,7 +15,7 @@ namespace GeoLab.Simulation;
 public sealed class Simulator
 {
     /// <summary>Raise this whenever a change can alter outcomes: old replays then stop matching.</summary>
-    public const int Version = 2;
+    public const int Version = 3;
 
     private readonly List<Intervention> _interventions = [];
 
@@ -129,12 +129,15 @@ public sealed class Simulator
     {
         int a = World.Countries.First(c => c.Def.Id == war.Attacker).Index;
         int b = World.Countries.First(c => c.Def.Id == war.Defender).Index;
+        var causes = new List<EventCause> { new("Starting condition", "The scenario begins with this war under way.", Fx.One) };
+        int[] others = World.DrawnInto(a, b);
+        if (others.Length > 0) causes.Add(new("Mutual defence", $"Alliances bind {string.Join(", ", others.Select(o => World.Countries[o].Name))} to join in.", 8000));
         World.Events.Add(new SimEvent
         {
             Id = World.Events.NextId, Tick = 0, Kind = EventKind.WarBegan, Importance = 3,
             Headline = $"{World.Countries[a].Name} is at war with {World.Countries[b].Name}",
-            Countries = [a, b],
-            Causes = [new EventCause("Starting condition", "The scenario begins with this war under way.", Fx.One)],
+            Countries = [a, b, .. others],
+            Causes = causes,
         });
     }
 }
