@@ -27,20 +27,18 @@ public class IntegrityTests
                 }
                 Assert.All(new[] { f.Organization, f.Morale, f.Fatigue, f.Readiness, f.Experience, f.LastDelivery }, v => Assert.InRange(v, 0, Fx.One));
                 Assert.InRange(f.Personnel, 1, f.Template.Personnel);
-                Assert.InRange(f.Fuel, 0, f.FuelCapacity);
-                Assert.InRange(f.Ammo, 0, f.AmmoCapacity);
+                for (int i = 0; i < f.Supplies.Count; i++) Assert.InRange(f.Supplies[i], 0, f.Capacity(i));
                 Assert.True(w.CanEnterFreely(f.Country, f.Location) || f.Retreating,
                     $"{f.Name} is in enemy-held {w.Regions[f.Location].Name} with order {f.Order.Kind} at hour {hour}.");
                 Assert.True(!f.Retreating || f.NextRegion >= 0, $"{f.Name} is ordered to retreat but has nowhere to go at hour {hour}.");
-                int[] authorized = f.Template.Equipment.ToArray();
-                for (int i = 0; i < 3; i++)
+                for (int i = 0; i < f.Equipment.Count; i++)
                 {
-                    Assert.True(f.Equipment[i] >= 0 && f.Damaged[i] >= 0 && f.Equipment[i] + f.Damaged[i] <= authorized[i]);
+                    Assert.True(f.Equipment[i] >= 0 && f.Damaged[i] >= 0 && f.Equipment[i] + f.Damaged[i] <= f.Type.Equipment[i]);
                 }
             }
             foreach (var c in w.Countries)
             {
-                Assert.True(c.Fuel >= 0 && c.Ammo >= 0 && c.Manpower >= 0);
+                Assert.True(c.Supplies.All(s => s >= 0) && c.Manpower >= 0);
                 Assert.InRange(c.WarSupport, 0, Fx.One);
             }
             Assert.All(w.Regions, r => Assert.InRange(r.Infrastructure, 0, r.Def.Infrastructure));

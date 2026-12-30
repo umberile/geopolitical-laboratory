@@ -32,7 +32,7 @@ public class ScenarioTests
     [InlineData("{}")]
     [InlineData("not json")]
     [InlineData("null")]
-    [InlineData("""{ "formatVersion": 1, "id": "x", "unknownThing": 3 }""")]
+    [InlineData("""{ "formatVersion": 2, "id": "x", "unknownThing": 3 }""")]
     public void UnusableFilesAreRejectedClearly(string json) => Assert.Throws<ScenarioException>(() => ScenarioLoader.Parse(json));
 
     [Theory]
@@ -50,15 +50,15 @@ public class ScenarioTests
     [Fact]
     public void FilesFromANewerVersionSaySoEvenWithUnknownFields()
     {
-        var error = Assert.Throws<ScenarioException>(() => ScenarioLoader.Parse("""{ "formatVersion": 2, "weather": [] }"""));
-        Assert.Equal(["formatVersion is 2; this build reads 1."], error.Problems);
+        var error = Assert.Throws<ScenarioException>(() => ScenarioLoader.Parse("""{ "formatVersion": 3, "weather": [] }"""));
+        Assert.Equal(["formatVersion is 3; this build reads 2."], error.Problems);
     }
 
     [Fact]
     public void NewerFormatsAreRefused()
     {
         var problems = ScenarioLoader.Validate(TestWorlds.Duel() with { FormatVersion = 99 });
-        Assert.Equal(["formatVersion is 99; this build reads 1."], problems);
+        Assert.Equal(["formatVersion is 99; this build reads 2."], problems);
     }
 
     [Fact]

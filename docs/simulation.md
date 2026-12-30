@@ -12,7 +12,7 @@ design estimates in `RulesDef`. They are not calibrated against historical battl
 | Hourly | Withdrawal | Re-routes retreats whose destination has fallen |
 | Hourly | Combat | Resolves battles and decides who gives way |
 | Hourly | Movement | Moves formations and changes control |
-| Hourly, delivery every 6 hours | Logistics | Burns and delivers fuel and ammunition |
+| Hourly, delivery every 6 hours | Logistics | Uses up and delivers supplies |
 | Hourly, replacements daily | Recovery | Wear, rest, digging in, repair and replacements |
 
 ## Combat

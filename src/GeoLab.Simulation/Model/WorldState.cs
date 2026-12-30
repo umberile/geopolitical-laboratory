@@ -15,16 +15,10 @@ internal static class WorldState
         w.Seed = (ulong)s.Number((long)w.Seed);
         w.Tick = s.Number(w.Tick);
         w.NextBattleId = s.Int(w.NextBattleId);
-        s.Each(w.LastControlEvent);
-        s.Each(w.LastControlTick);
-        for (int a = 0; a < countries; a++)
-        {
-            for (int b = 0; b < countries; b++)
-            {
-                w.AtWar[a, b] = s.Flag(w.AtWar[a, b]);
-                w.Allied[a, b] = s.Flag(w.Allied[a, b]);
-            }
-        }
+        s.Runs(regions, r => w.LastControlEvent[r], (r, v) => w.LastControlEvent[r] = checked((int)v));
+        s.Runs(regions, r => w.LastControlTick[r], (r, v) => w.LastControlTick[r] = v);
+        Pass(w.AtWar, s, countries);
+        Pass(w.Allied, s, countries);
         foreach (var r in w.Regions)
         {
             r.Controller = Held(s.Index(r.Controller, countries));
@@ -41,11 +35,14 @@ internal static class WorldState
             var old = s.Loading ? null : w.Ongoing[i];
             int id = s.Int(old?.Id ?? 0), region = Held(s.Index(old?.Region ?? 0, regions));
             long start = s.Number(old?.StartTick ?? 0);
-            var battle = old ?? new Battle { Id = id, Region = region, StartTick = start };
+            var battle = old ?? new Battle(Systems.CombatModel.FactorCount(w)) { Id = id, Region = region, StartTick = start };
             Pass(battle, s, formations, countries);
             if (s.Loading) w.Ongoing.Add(battle);
         }
     }
+
+    private static void Pass(bool[,] relation, StateStream s, int n) =>
+        s.Runs(n * n, i => relation[i / n, i % n] ? 1 : 0, (i, v) => relation[i / n, i % n] = v != 0);
 
     private static int Held(int index) => index >= 0 ? index : throw new InvalidDataException("The saved state is missing a required reference.");
 
@@ -57,8 +54,7 @@ internal static class WorldState
         c.AttackThreshold = s.Int(c.AttackThreshold);
         c.IntelligenceReliability = s.Int(c.IntelligenceReliability);
         c.AllianceCommitment = s.Int(c.AllianceCommitment);
-        c.Fuel = s.Number(c.Fuel);
-        c.Ammo = s.Number(c.Ammo);
+        s.Each(c.Supplies);
         c.Manpower = s.Int(c.Manpower);
         s.Each(c.EquipmentStock);
         s.Each(c.EquipmentRemainder);
@@ -68,10 +64,10 @@ internal static class WorldState
         c.ObjectiveEvent = s.Int(c.ObjectiveEvent);
         c.Objective = s.Index(c.Objective, regions);
         c.PerceivedRatio = s.Int(c.PerceivedRatio);
-        s.Each(c.EnemyEstimate);
-        s.Each(c.EstimateTick);
-        s.Each(c.SetbackTick);
-        s.Each(c.SupplyReach);
+        s.Runs(c.EnemyEstimate);
+        s.Runs(c.EstimateTick);
+        s.Runs(c.SetbackTick);
+        s.Runs(c.SupplyReach);
         c.Casualties = s.Number(c.Casualties);
         c.CasualtiesYesterday = s.Number(c.CasualtiesYesterday);
         c.CasualtiesAtLastReview = s.Number(c.CasualtiesAtLastReview);
@@ -101,8 +97,7 @@ internal static class WorldState
         f.Experience = s.Int(f.Experience);
         f.Maintenance = s.Int(f.Maintenance);
         f.Entrenchment = s.Int(f.Entrenchment);
-        f.Fuel = s.Number(f.Fuel);
-        f.Ammo = s.Number(f.Ammo);
+        s.Each(f.Supplies);
         f.Supply = s.Enum(f.Supply);
         f.LastDelivery = s.Int(f.LastDelivery);
         f.Connected = s.Flag(f.Connected);

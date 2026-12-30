@@ -49,6 +49,28 @@ internal abstract class StateStream
         for (int i = 0; i < values.Length; i++) values[i] = Number(values[i]);
     }
 
+    /// <summary>
+    /// A list in which long stretches are usually equal, stored as stretches. What a country knows
+    /// about every region of a large map is mostly nothing, and should cost almost nothing.
+    /// </summary>
+    public void Runs(int count, Func<int, long> get, Action<int, long> set)
+    {
+        for (int i = 0; i < count;)
+        {
+            long value = Loading ? 0 : get(i);
+            int run = 1;
+            while (!Loading && i + run < count && get(i + run) == value) run++;
+            run = Int(run);
+            value = Number(value);
+            if (run < 1 || run > count - i) throw new InvalidDataException($"The saved state has a stretch of {run} where {count - i} items are left.");
+            for (; Loading && run > 0; run--) set(i++, value);
+            i += run;
+        }
+    }
+
+    public void Runs(Ledger<long> values) => Runs(values.Count, i => values[i], (i, v) => values[i] = v);
+    public void Runs(Ledger<int> values) => Runs(values.Count, i => values[i], (i, v) => values[i] = checked((int)v));
+
     /// <summary>A list whose length can change. Entries are indices into a list of the given size.</summary>
     public IReadOnlyList<int> Indices(IReadOnlyList<int> values, int count)
     {

@@ -28,7 +28,7 @@ public class ReproducibilityTests
     {
         var sim = new Simulator(TestWorlds.Theater, 1);
         sim.Run(90 * 24);
-        Assert.Equal("AB89C4DB7D353B9F", sim.StateHash().ToString("X16"));
+        Assert.Equal("2E6A50F97D66F050", sim.StateHash().ToString("X16"));
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class ReproducibilityTests
     {
         var original = new Simulator(TestWorlds.Theater, 3);
         original.Run(100);
-        original.Intervene(new Intervention(100, "country", "korvia", "fuel", 0));
+        original.Intervene(new Intervention(100, "country", "korvia", "supply:fuel", 0));
         original.Intervene(new Intervention(100, "formation", "1-arm", "organization", 2000));
         original.Run(150);
         original.Intervene(new Intervention(250, "relation", "varn/drosk", "war", 0));

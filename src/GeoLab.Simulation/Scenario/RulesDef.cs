@@ -6,9 +6,7 @@ namespace GeoLab.Simulation.Scenario;
 /// </summary>
 public sealed record RulesDef
 {
-    // Combat value per operational item, and per 100 personnel.
-    public int[] EquipmentAttack { get; init; } = [30, 7, 24];
-    public int[] EquipmentDefense { get; init; } = [22, 9, 26];
+    // Combat value of 100 personnel. The scenario gives each kind of equipment its own.
     public int PersonnelAttack { get; init; } = 8;
     public int PersonnelDefense { get; init; } = 20;
 

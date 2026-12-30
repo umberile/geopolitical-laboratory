@@ -29,7 +29,7 @@ public class TimelineTests
     {
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         // Fixed when the world is built from its scenario, so there is nothing to save.
-        string[] built = ["Region.Links", "Country.InitialIndustry", "Country.InitialPersonnel"];
+        string[] built = ["Region.Links", "World.Depots", "Country.InitialIndustry", "Country.InitialPersonnel", "Country.SupplyOutput", "Country.EquipmentOutput"];
         var sim = new Simulator(TestWorlds.Theater, 1);
         while (sim.World.Battles.Count == 0 || sim.World.Battles[0].Hours < 5) sim.Step();
         var w = sim.World;
@@ -118,13 +118,13 @@ public class TimelineTests
         var original = e.Current;
         ulong ending = e.Simulator.StateHash();
         e.GoTo(200);
-        var branch = e.Intervene("country", "korvia", "fuel", 0);
+        var branch = e.Intervene("country", "korvia", "supply:fuel", 0);
         Assert.NotNull(branch);
         Assert.Same(branch, e.Current);
         Assert.Equal((original.Id, 200L, 200L), (branch.Parent, branch.BranchTick, branch.End));
-        Assert.Null(e.Intervene("country", "korvia", "ammo", 0)); // The branch has no future yet.
+        Assert.Null(e.Intervene("country", "korvia", "supply:ammo", 0)); // The branch has no future yet.
         for (int i = 0; i < 400; i++) e.Step();
-        Intervention[] log = [new(200, "country", "korvia", "fuel", 0), new(200, "country", "korvia", "ammo", 0)];
+        Intervention[] log = [new(200, "country", "korvia", "supply:fuel", 0), new(200, "country", "korvia", "supply:ammo", 0)];
         Assert.Equal(log, branch.Interventions);
         Assert.Equal(Plain(3, 600, log), e.Simulator.StateHash());
 
@@ -143,7 +143,7 @@ public class TimelineTests
     public void ABranchDoesNotInheritItsParentsFuture()
     {
         var e = Watch(3, 400);
-        e.Intervene("country", "korvia", "fuel", 0);
+        e.Intervene("country", "korvia", "supply:fuel", 0);
         for (int i = 0; i < 200; i++) e.Step();
         e.GoTo(200);
         var branch = e.Branch();
@@ -211,8 +211,8 @@ public class TimelineTests
     {
         var e = Watch(1, 100);
         e.GoTo(50);
-        Assert.Throws<ArgumentException>(() => e.Intervene("country", "korvia", "fuel", -1));
-        Assert.Throws<ArgumentException>(() => e.Intervene("country", "nowhere", "fuel", 1));
+        Assert.Throws<ArgumentException>(() => e.Intervene("country", "korvia", "supply:fuel", -1));
+        Assert.Throws<ArgumentException>(() => e.Intervene("country", "nowhere", "supply:fuel", 1));
         Assert.Single(e.Timelines);
         Assert.Equal(Plain(1, 50), e.Simulator.StateHash());
     }
@@ -273,8 +273,8 @@ public class TimelineTests
         e.GoTo(120);
         var branch = e.Branch();
         Assert.Null(Comparison.With(e, original)!.FirstDifference);
-        e.Intervene("country", "korvia", "fuel", 0);
-        e.Intervene("country", "korvia", "ammo", 0);
+        e.Intervene("country", "korvia", "supply:fuel", 0);
+        e.Intervene("country", "korvia", "supply:ammo", 0);
         for (int i = 0; i < 120; i++) e.Step();
         Assert.Equal(120, Comparison.With(e, original)!.FirstDifference);
         for (int i = 0; i < 1760; i++) e.Step();

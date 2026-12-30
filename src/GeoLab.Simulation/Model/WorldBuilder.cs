@@ -14,9 +14,9 @@ public static class WorldBuilder
 
         var countryIndex = Index(s.Countries.Select(c => c.Id));
         var regionIndex = Index(s.Regions.Select(r => r.Id));
-        var templates = s.Templates.ToDictionary(t => t.Id, StringComparer.Ordinal);
+        var templates = s.Templates.ToDictionary(t => t.Id, t => new UnitType(t, s), StringComparer.Ordinal);
 
-        var countries = s.Countries.Select((c, i) => new Country(i, c, s.Regions.Count)).ToArray();
+        var countries = s.Countries.Select((c, i) => new Country(i, c, s)).ToArray();
         var regions = s.Regions.Select((r, i) => new Region(i, r)
         {
             Owner = countryIndex[r.Owner],
@@ -24,13 +24,10 @@ public static class WorldBuilder
         }).ToArray();
         var connections = s.Connections
             .Select((c, i) => new Connection(i, c, regionIndex[c.A], regionIndex[c.B])).ToArray();
+        var links = connections.SelectMany(c => new[] { (From: c.A, Link: new Link(c.B, c.Index)), (From: c.B, Link: new Link(c.A, c.Index)) }).ToLookup(x => x.From, x => x.Link);
         foreach (var region in regions)
         {
-            region.Links = connections
-                .Where(c => c.A == region.Index || c.B == region.Index)
-                .Select(c => new Link(c.A == region.Index ? c.B : c.A, c.Index))
-                .OrderBy(l => l.Region)
-                .ToImmutableArray();
+            region.Links = [.. links[region.Index].OrderBy(l => l.Region)];
             countries[region.Owner].InitialIndustry += region.Def.Industry;
         }
 
@@ -40,10 +37,8 @@ public static class WorldBuilder
         foreach (var f in formations)
         {
             f.Personnel = (int)Fx.Mul(f.Template.Personnel, f.Def.Strength);
-            int[] authorized = f.Template.Equipment.ToArray();
-            for (int i = 0; i < 3; i++) f.Equipment[i] = (int)Fx.Mul(authorized[i], f.Def.Strength);
-            f.Fuel = Fx.Mul(f.FuelCapacity, f.Def.Supply);
-            f.Ammo = Fx.Mul(f.AmmoCapacity, f.Def.Supply);
+            for (int i = 0; i < f.Equipment.Count; i++) f.Equipment[i] = (int)Fx.Mul(f.Type.Equipment[i], f.Def.Strength);
+            for (int i = 0; i < f.Supplies.Count; i++) f.Supplies[i] = Fx.Mul(f.Capacity(i), f.Def.Supply);
             countries[f.Country].InitialPersonnel += f.Personnel;
         }
 
@@ -72,6 +67,7 @@ public static class WorldBuilder
             Seed = seed,
             Countries = [.. countries],
             Regions = [.. regions],
+            Depots = [.. regions.Where(r => r.Def.DepotCapacity > 0)],
             Connections = [.. connections],
             Formations = [.. formations],
             AtWar = atWar,

@@ -139,32 +139,42 @@ for (a, b), cells in edges.items():
 
 COUNTRIES = [
     dict(id="varn", name="Varn", code="VAR", color="#5B8DB8", warSupport=7500, casualtyTolerance=5000, aggression=5500, attackThreshold=14500,
-         intelligenceReliability=7500, allianceCommitment=6500, fuelStock=95000, ammoStock=100000, fuelPerDay=2800, ammoPerDay=2900,
+         intelligenceReliability=7500, allianceCommitment=6500, supplyStock=dict(ammo=100000, fuel=95000), supplyPerDay=dict(ammo=2900, fuel=2800),
          manpowerStock=30000, manpowerPerDay=350, equipmentStock=dict(tanks=220, carriers=380, artillery=70),
          equipmentPer100Days=dict(tanks=350, carriers=600, artillery=120),
          objectives=[dict(region="korvingrad", priority=5000), dict(region="kamen-plain", priority=4000)]),
     dict(id="halden", name="Halden", code="HAL", color="#6FA8A0", warSupport=7000, casualtyTolerance=3500, aggression=2500, attackThreshold=17000,
-         intelligenceReliability=6500, allianceCommitment=4500, fuelStock=32000, ammoStock=36000, fuelPerDay=900, ammoPerDay=1000,
+         intelligenceReliability=6500, allianceCommitment=4500, supplyStock=dict(ammo=36000, fuel=32000), supplyPerDay=dict(ammo=1000, fuel=900),
          manpowerStock=9000, manpowerPerDay=110, equipmentStock=dict(tanks=50, carriers=90, artillery=20),
          equipmentPer100Days=dict(tanks=60, carriers=150, artillery=30), objectives=[dict(region="pelna", priority=3500)]),
     dict(id="korvia", name="Korvia", code="KOR", color="#B5564A", warSupport=6800, casualtyTolerance=6500, aggression=7500, attackThreshold=13000,
-         intelligenceReliability=6000, allianceCommitment=5500, fuelStock=85000, ammoStock=100000, fuelPerDay=2600, ammoPerDay=3000,
+         intelligenceReliability=6000, allianceCommitment=5500, supplyStock=dict(ammo=100000, fuel=85000), supplyPerDay=dict(ammo=3000, fuel=2600),
          manpowerStock=52000, manpowerPerDay=520, equipmentStock=dict(tanks=420, carriers=520, artillery=130),
          equipmentPer100Days=dict(tanks=520, carriers=700, artillery=180),
          objectives=[dict(region="varnholm", priority=9000), dict(region="brackwater-ridge", priority=6000), dict(region="haldenport", priority=4500)]),
     dict(id="drosk", name="Drosk", code="DRO", color="#C08A4E", warSupport=5200, casualtyTolerance=3500, aggression=5000, attackThreshold=16500,
-         intelligenceReliability=5500, allianceCommitment=3500, fuelStock=32000, ammoStock=38000, fuelPerDay=900, ammoPerDay=1000,
+         intelligenceReliability=5500, allianceCommitment=3500, supplyStock=dict(ammo=38000, fuel=32000), supplyPerDay=dict(ammo=1000, fuel=900),
          manpowerStock=15000, manpowerPerDay=180, equipmentStock=dict(tanks=90, carriers=130, artillery=30),
          equipmentPer100Days=dict(tanks=100, carriers=160, artillery=40), objectives=[dict(region="sorrel-heights", priority=5000)]),
-    dict(id="lethe", name="Lethe", code="LET", color="#8C8A7A", warSupport=3000, fuelStock=5000, ammoStock=5000, manpowerStock=5000),
+    dict(id="lethe", name="Lethe", code="LET", color="#8C8A7A", warSupport=3000, supplyStock=dict(ammo=5000, fuel=5000), manpowerStock=5000),
+]
+EQUIPMENT = [
+    dict(id="tanks", name="Tanks", attack=30, defense=22),
+    dict(id="carriers", name="Carriers", attack=7, defense=9),
+    dict(id="artillery", name="Artillery", attack=24, defense=26),
+]
+# Without ammunition nobody can fight. Without fuel attackers cannot manoeuvre, and defenders suffer less.
+SUPPLIES = [
+    dict(id="ammo", name="Ammunition", attackWithout=2000, defenseWithout=2000, enoughDays=10000, daysToAttack=12000, daysToAbandon=1500),
+    dict(id="fuel", name="Fuel", attackWithout=3500, defenseWithout=7500, enoughDays=5000, speedWithout=2000, daysToAttack=8000, daysToAbandon=700),
 ]
 TEMPLATES = [
-    dict(id="armored", name="Armored division", kind="armored", personnel=13500, equipment=dict(tanks=300, carriers=280, artillery=72),
-         speedKmPerDay=95, fuelIdle=70, fuelMoving=650, fuelCombat=800, ammoCombat=750, carriedDays=4),
-    dict(id="mechanized", name="Mechanized division", kind="mechanized", personnel=13800, equipment=dict(tanks=150, carriers=420, artillery=72),
-         speedKmPerDay=85, fuelIdle=55, fuelMoving=480, fuelCombat=600, ammoCombat=750, carriedDays=4),
-    dict(id="infantry", name="Infantry division", kind="infantry", personnel=13000, equipment=dict(tanks=40, carriers=90, artillery=72),
-         speedKmPerDay=55, fuelIdle=25, fuelMoving=200, fuelCombat=220, ammoCombat=600, carriedDays=5),
+    dict(id="armored", name="Armored division", symbol=["ellipse"], personnel=13500, equipment=dict(tanks=300, carriers=280, artillery=72),
+         speedKmPerDay=95, supplies=dict(ammo=dict(combat=750), fuel=dict(idle=70, moving=650, combat=800)), carriedDays=4),
+    dict(id="mechanized", name="Mechanized division", symbol=["cross", "ellipse"], personnel=13800, equipment=dict(tanks=150, carriers=420, artillery=72),
+         speedKmPerDay=85, supplies=dict(ammo=dict(combat=750), fuel=dict(idle=55, moving=480, combat=600)), carriedDays=4),
+    dict(id="infantry", name="Infantry division", symbol=["cross"], personnel=13000, equipment=dict(tanks=40, carriers=90, artillery=72),
+         speedKmPerDay=55, supplies=dict(ammo=dict(combat=600), fuel=dict(idle=25, moving=200, combat=220)), carriedDays=5),
 ]
 ORDER_OF_BATTLE = [
     ("varn", "armored", "1st Armored Division", "1 Arm", "ellern", {}), ("varn", "armored", "4th Armored Division", "4 Arm", "tarn-hills", {}),
@@ -188,14 +198,14 @@ ORDER_OF_BATTLE = [
     ("drosk", "infantry", "8th Droskan Division", "8 Dro", "droskau", dict(morale=5500, training=4500, readiness=5500)),
 ]
 scenario = {
-    "formatVersion": 1, "id": "test-theater", "name": "The Sarn Theater",
+    "formatVersion": 2, "id": "test-theater", "name": "The Sarn Theater",
     "description": "A fictional theater used to prove the simulation. Two loose alliances meet along the river Sarn, with a neutral state to the south.",
     "start": "2000-05-01T04:00:00",
     "presentation": {"banner": "TEST THEATER // FICTIONAL", "water": "#0D141A", "land": "#2C353A", "ink": "#E6E1D3", "accent": "#E0A83C"},
     "countries": COUNTRIES,
     "alliances": [{"name": "Western Compact", "members": ["varn", "halden"]}, {"name": "Eastern Pact", "members": ["korvia", "drosk"]}],
     "wars": [{"attacker": a, "defender": d} for a in ("korvia", "drosk") for d in ("varn", "halden")],
-    "regions": regions, "connections": connections, "templates": TEMPLATES,
+    "regions": regions, "connections": connections, "equipment": EQUIPMENT, "supplies": SUPPLIES, "templates": TEMPLATES,
     "formations": [dict(id=short.lower().replace(" ", "-"), name=name, shortName=short, country=country, template=template, region=region, **extra)
                    for country, template, name, short, region, extra in ORDER_OF_BATTLE],
 }

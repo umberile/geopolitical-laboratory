@@ -14,14 +14,17 @@ const string usage = """
       geolab-headless verify  <scenario.json> [--seed N] [--days N]
       geolab-headless check   <save.geolab>
       geolab-headless sweep   <scenario.json> [--seed N] [--days N] [--runs N]
+      geolab-headless measure <scenario.json> [--seed N] [--days N]
+      geolab-headless measure generated [--regions N] [--countries N] [--formations N] [--wars N] [--days N]
 
     run     prints the event history and the final situation
     verify  runs the same experiment three times, saving and reloading one, and compares every hour
     check   simulates every timeline in a save again from the start and compares the results
     sweep   repeats the experiment with consecutive seeds and counts the outcomes
+    measure times every system, for a scenario or for a generated world of any size
     """;
 
-if (args.Length < 2 || args[0] is not ("run" or "verify" or "sweep" or "check"))
+if (args.Length < 2 || args[0] is not ("run" or "verify" or "sweep" or "check" or "measure"))
 {
     Console.Error.WriteLine(usage);
     return 2;
@@ -31,11 +34,13 @@ try
 {
     if (args[0] == "check") return Check(args[1]);
     var options = Options.Parse(args.AsSpan(2));
+    if (args[0] == "measure" && args[1] == "generated") return Measure(StressWorld.Build(options.Regions, options.Countries, options.Formations, options.Wars, options.Seed), options);
     var scenario = ScenarioLoader.LoadFile(args[1]);
     return args[0] switch
     {
         "run" => Run(scenario, options),
         "verify" => Verify(scenario, options),
+        "measure" => Measure(scenario, options),
         _ => Sweep(scenario, options),
     };
 }
@@ -62,12 +67,12 @@ static int Run(ScenarioFile scenario, Options o)
     }
     Console.WriteLine();
     Console.WriteLine($"{scenario.Name} after {o.Days} days, seed {o.Seed}");
-    Console.WriteLine($"{"",-10}{"Regions",8}{"Formations",12}{"Losses",10}{"Support",9}{"Fuel t",10}{"Ammo t",10}  Stance");
+    Console.WriteLine($"{"",-10}{"Regions",8}{"Formations",12}{"Losses",10}{"Support",9}{string.Concat(scenario.Supplies.Select(s => $"{s.Name + " t",14}"))}  Stance");
     foreach (var c in w.Countries)
     {
         int regions = w.Regions.Count(r => r.Controller == c.Index);
         int formations = w.Formations.Count(f => f.Country == c.Index && !f.Destroyed);
-        Console.WriteLine($"{c.Name,-10}{regions,8}{formations,12}{c.Casualties,10:N0}{Fx.Percent(c.WarSupport),9}{c.Fuel / 1000,10:N0}{c.Ammo / 1000,10:N0}  {c.Stance}");
+        Console.WriteLine($"{c.Name,-10}{regions,8}{formations,12}{c.Casualties,10:N0}{Fx.Percent(c.WarSupport),9}{string.Concat(c.Supplies.Select(s => $"{s / 1000,14:N0}"))}  {c.Stance}");
     }
     if (o.Forces)
     {
@@ -154,7 +159,42 @@ static int Sweep(ScenarioFile scenario, Options o)
     return 0;
 }
 
-internal sealed record Options(ulong Seed, int Days, int Runs, int Importance, bool Why, bool Forces)
+/// <summary>Reports where the time goes, and what remembering and saving a world of this size costs.</summary>
+static int Measure(ScenarioFile scenario, Options o)
+{
+    var clock = Stopwatch.StartNew();
+    var sim = new Simulator(scenario, o.Seed);
+    var w = sim.World;
+    Console.WriteLine($"{scenario.Name}: {w.Regions.Length:N0} regions, {w.Countries.Length:N0} countries, {w.Formations.Length:N0} formations, {scenario.Wars.Count:N0} wars. Built in {clock.ElapsedMilliseconds:N0} ms.");
+    var spent = new Dictionary<string, long>();
+    string stage = "";
+    long since = 0, slowest = 0;
+    sim.Entering = next =>
+    {
+        long now = Stopwatch.GetTimestamp();
+        if (stage != "") spent[stage] = spent.GetValueOrDefault(stage) + now - since;
+        (stage, since) = (next, now);
+    };
+    clock.Restart();
+    for (int hour = 0; hour < o.Days * 24; hour++)
+    {
+        long before = Stopwatch.GetTimestamp();
+        sim.Step();
+        slowest = Math.Max(slowest, Stopwatch.GetTimestamp() - before);
+    }
+    double total = clock.Elapsed.TotalMilliseconds;
+    foreach (var (name, ticks) in spent.OrderByDescending(p => p.Value)) Console.WriteLine($"  {name,-16}{Stopwatch.GetElapsedTime(0, ticks).TotalMilliseconds,10:N0} ms");
+    Console.WriteLine($"{o.Days} days took {total:N0} ms: {total / o.Days / 24:F2} ms an hour on average, {Stopwatch.GetElapsedTime(0, slowest).TotalMilliseconds:F1} ms at most. A year would take {total / o.Days * 365 / 1000:N1} s.");
+    clock.Restart();
+    var checkpoint = sim.Capture();
+    double capture = clock.Elapsed.TotalMilliseconds;
+    clock.Restart();
+    sim.Restore(checkpoint, [.. w.Events.All], []);
+    Console.WriteLine($"Remembering an hour takes {capture:F1} ms and {checkpoint.Size / 1024:N0} KB, returning to it {clock.Elapsed.TotalMilliseconds:F1} ms. {w.Events.All.Count:N0} events, {w.Regions.Count(r => r.Controller != r.Owner):N0} regions occupied. State {sim.StateHash():X16}.");
+    return 0;
+}
+
+internal sealed record Options(ulong Seed, int Days, int Runs, int Importance, bool Why, bool Forces, int Regions = 3000, int Countries = 200, int Formations = 1500, int Wars = 12)
 {
     public static Options Parse(ReadOnlySpan<string> args)
     {
@@ -183,7 +223,11 @@ internal sealed record Options(ulong Seed, int Days, int Runs, int Importance, b
                 "--days" when value is >= 1 and <= 36_500 => o with { Days = (int)value },
                 "--runs" when value is >= 1 and <= 100_000 => o with { Runs = (int)value },
                 "--importance" when value is >= 1 and <= 3 => o with { Importance = (int)value },
-                "--days" or "--runs" or "--importance" => throw new ArgumentException($"{name} {value} is out of range."),
+                "--regions" when value is >= 4 and <= 20_000 => o with { Regions = (int)value },
+                "--countries" when value is >= 2 and <= 1000 => o with { Countries = (int)value },
+                "--formations" when value is <= 20_000 => o with { Formations = (int)value },
+                "--wars" when value is <= 1000 => o with { Wars = (int)value },
+                "--days" or "--runs" or "--importance" or "--regions" or "--countries" or "--formations" or "--wars" => throw new ArgumentException($"{name} {value} is out of range."),
                 _ => throw new ArgumentException($"Unknown option {name}."),
             };
         }

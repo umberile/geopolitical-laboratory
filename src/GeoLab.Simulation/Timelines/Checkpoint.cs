@@ -9,6 +9,9 @@ public sealed class Checkpoint
     internal Checkpoint(long tick, ulong hash, int events, int interventions, byte[] state) =>
         (Tick, Hash, Events, Interventions, State) = (tick, hash, events, interventions, state);
 
+    /// <summary>Bytes this checkpoint occupies, apart from the shared history.</summary>
+    public int Size => State.Length;
+
     public long Tick { get; }
     /// <summary>The world's fingerprint, checked whenever the checkpoint is used.</summary>
     public ulong Hash { get; }

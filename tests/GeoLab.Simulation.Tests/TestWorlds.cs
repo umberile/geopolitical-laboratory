@@ -13,9 +13,9 @@ internal static class TestWorlds
     /// Four regions in a row: red-home, red-front, blue-front, blue-home. Red has three armoured
     /// divisions on the front against one blue infantry division, so red should attack and win.
     /// </summary>
-    public static ScenarioFile Duel(long redStock = 100_000, bool war = true) => new()
+    public static ScenarioFile Duel(int redStock = 100_000, bool war = true) => new()
     {
-        FormatVersion = 1, Id = "duel", Name = "Duel", Start = new SimDate(2000, 1, 1),
+        FormatVersion = ScenarioFile.CurrentFormat, Id = "duel", Name = "Duel", Start = new SimDate(2000, 1, 1),
         Countries =
         [
             Country("red", redStock) with { Aggression = 9000, AttackThreshold = 12_000, Objectives = [new() { Region = "blue-home", Priority = 9000 }] },
@@ -24,17 +24,18 @@ internal static class TestWorlds
         Wars = war ? [new() { Attacker = "red", Defender = "blue" }] : [],
         Regions = [Region("red-home", "red", 0, 20_000), Region("red-front", "red", 1, 0), Region("blue-front", "blue", 2, 0), Region("blue-home", "blue", 3, 20_000)],
         Connections = [Road("red-home", "red-front"), Road("red-front", "blue-front"), Road("blue-front", "blue-home")],
+        Equipment = Theater.Equipment, Supplies = Theater.Supplies,
         Templates =
         [
             new()
             {
-                Id = "armored", Name = "Armored", Kind = FormationKind.Armored, Personnel = 13_000, Equipment = new() { Tanks = 300, Carriers = 280, Artillery = 72 },
-                SpeedKmPerDay = 90, FuelIdle = 70, FuelMoving = 650, FuelCombat = 800, AmmoCombat = 750, CarriedDays = 3,
+                Id = "armored", Name = "Armored", Personnel = 13_000, Equipment = Items(300, 280, 72),
+                SpeedKmPerDay = 90, Supplies = Uses(750, 70, 650, 800), CarriedDays = 3,
             },
             new()
             {
-                Id = "infantry", Name = "Infantry", Kind = FormationKind.Infantry, Personnel = 13_000, Equipment = new() { Tanks = 40, Carriers = 90, Artillery = 72 },
-                SpeedKmPerDay = 55, FuelIdle = 25, FuelMoving = 200, FuelCombat = 220, AmmoCombat = 600, CarriedDays = 5,
+                Id = "infantry", Name = "Infantry", Personnel = 13_000, Equipment = Items(40, 90, 72),
+                SpeedKmPerDay = 55, Supplies = Uses(600, 25, 200, 220), CarriedDays = 5,
             },
         ],
         Formations =
@@ -44,7 +45,16 @@ internal static class TestWorlds
         ],
     };
 
-    private static CountryDef Country(string id, long stock) => new() { Id = id, Name = id, Code = id, FuelStock = stock, AmmoStock = stock };
+    /// <summary>Positions in the supply list of the test theater, which the duel shares.</summary>
+    public const int Ammo = 0, Fuel = 1;
+
+    public static Dictionary<string, int> Items(int tanks, int carriers, int artillery) => new() { ["tanks"] = tanks, ["carriers"] = carriers, ["artillery"] = artillery };
+
+    private static Dictionary<string, SupplyUseDef> Uses(int ammo, int idle, int moving, int combat) =>
+        new() { ["ammo"] = new() { Combat = ammo }, ["fuel"] = new() { Idle = idle, Moving = moving, Combat = combat } };
+
+    private static CountryDef Country(string id, int stock) =>
+        new() { Id = id, Name = id, Code = id, SupplyStock = new() { ["ammo"] = stock, ["fuel"] = stock } };
 
     private static RegionDef Region(string id, string owner, int column, int depot) => new()
     {

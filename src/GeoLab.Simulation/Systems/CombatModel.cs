@@ -4,10 +4,13 @@ using GeoLab.Simulation.Model;
 
 namespace GeoLab.Simulation.Systems;
 
-/// <summary>Everything that scales a formation's fighting power up or down.</summary>
+/// <summary>
+/// Everything that scales a formation's fighting power up or down, apart from its supplies. Each
+/// of the scenario's supplies has a factor of its own after these.
+/// </summary>
 public enum CombatFactor
 {
-    Organization, Morale, Fatigue, Readiness, Skill, Ammunition, Fuel,
+    Organization, Morale, Fatigue, Readiness, Skill,
     Terrain, Fortification, Entrenchment, River, Distraction, Flanking,
 }
 
@@ -17,19 +20,22 @@ public enum CombatFactor
 /// </summary>
 public static class CombatModel
 {
-    public static readonly int FactorCount = Enum.GetValues<CombatFactor>().Length;
+    private const int Fixed = (int)CombatFactor.Flanking + 1, FirstOutside = (int)CombatFactor.Terrain;
+
+    public static int FactorCount(World w) => Fixed + w.Scenario.Supplies.Count;
+    public static string FactorName(World w, int factor) => factor < Fixed ? ((CombatFactor)factor).ToString() : w.Scenario.Supplies[factor - Fixed].Name;
 
     /// <summary>Material strength before any conditions are applied.</summary>
     public static long BasePower(World w, Formation f, bool attacking)
     {
-        int[] weights = attacking ? w.Rules.EquipmentAttack : w.Rules.EquipmentDefense;
+        var kinds = w.Scenario.Equipment;
         long power = (long)f.Personnel * (attacking ? w.Rules.PersonnelAttack : w.Rules.PersonnelDefense) / 100;
-        for (int i = 0; i < 3; i++) power += (long)f.Equipment[i] * weights[i];
+        for (int i = 0; i < kinds.Count; i++) power += (long)f.Equipment[i] * (attacking ? kinds[i].Attack : kinds[i].Defense);
         return Fx.Mul(power, f.Template.Quality);
     }
 
     /// <summary>Modifiers from the formation's own condition.</summary>
-    public static void ConditionFactors(Formation f, bool attacking, int[] factors)
+    public static void ConditionFactors(World w, Formation f, bool attacking, int[] factors)
     {
         Array.Fill(factors, Fx.One);
         factors[(int)CombatFactor.Organization] = Fx.Lerp(3000, 10_000, f.Organization);
@@ -37,28 +43,33 @@ public static class CombatModel
         factors[(int)CombatFactor.Fatigue] = Fx.Lerp(10_000, 6000, f.Fatigue);
         factors[(int)CombatFactor.Readiness] = Fx.Lerp(5000, 10_000, f.Readiness);
         factors[(int)CombatFactor.Skill] = Fx.Lerp(7500, 13_000, Math.Min(Fx.One, f.Training * 6 / 10 + f.Experience * 4 / 10));
-        factors[(int)CombatFactor.Ammunition] = Fx.Lerp(2000, 10_000, Math.Min(Fx.One, f.AmmoDays));
-        // Attackers need fuel to manoeuvre. Defenders suffer less from an empty tank.
-        factors[(int)CombatFactor.Fuel] = Fx.Lerp(attacking ? 3500 : 7500, 10_000, Math.Min(Fx.One, f.FuelDays * 2));
+        for (int i = 0; i < w.Scenario.Supplies.Count; i++)
+        {
+            var s = w.Scenario.Supplies[i];
+            factors[Fixed + i] = Fx.Lerp(attacking ? s.AttackWithout : s.DefenseWithout, 10_000, Math.Min(Fx.One, Fx.Ratio(f.SupplyDays(i), s.EnoughDays)));
+        }
     }
 
     public static long Apply(long power, int[] factors)
     {
-        foreach (int factor in factors) power = Fx.Mul(power, factor);
+        // The formation's own condition, then its supplies, then its surroundings. Rounding makes the order part of the result.
+        for (int i = 0; i < FirstOutside; i++) power = Fx.Mul(power, factors[i]);
+        for (int i = Fixed; i < factors.Length; i++) power = Fx.Mul(power, factors[i]);
+        for (int i = FirstOutside; i < Fixed; i++) power = Fx.Mul(power, factors[i]);
         return power;
     }
 
     /// <summary>Power a command credits its own formation with, before terrain.</summary>
     public static long PlanningPower(World w, Formation f, bool attacking)
     {
-        var factors = new int[FactorCount];
-        ConditionFactors(f, attacking, factors);
+        var factors = new int[FactorCount(w)];
+        ConditionFactors(w, f, attacking, factors);
         return Apply(BasePower(w, f, attacking), factors);
     }
 
     public static long AttackPower(World w, Formation f, int target, int[] factors)
     {
-        ConditionFactors(f, attacking: true, factors);
+        ConditionFactors(w, f, attacking: true, factors);
         var connection = w.ConnectionBetween(f.Location, target);
         if (connection is { Def.River: true }) factors[(int)CombatFactor.River] = w.Rules.RiverPenalty;
         if (w.BattleIn(f.Location) is not null) factors[(int)CombatFactor.Distraction] = 7000;
@@ -67,7 +78,7 @@ public static class CombatModel
 
     public static long DefensePower(World w, Formation f, int[] factors)
     {
-        ConditionFactors(f, attacking: false, factors);
+        ConditionFactors(w, f, attacking: false, factors);
         var region = w.Regions[f.Location];
         factors[(int)CombatFactor.Terrain] = w.Rules.TerrainDefense[(int)region.Def.Terrain];
         factors[(int)CombatFactor.Fortification] = Fx.One + region.Fortification;
@@ -77,23 +88,23 @@ public static class CombatModel
     }
 
     /// <summary>Explains why one formation gave way, from the conditions in that hour.</summary>
-    public static List<EventCause> ExplainHour(Battle b) =>
-        Explain(b.AttackPower, b.DefensePower, b.DefenseFactors, b.AttackFactors, attackerLost: false, "In that hour");
+    public static List<EventCause> ExplainHour(World w, Battle b) =>
+        Explain(w, b.AttackPower, b.DefensePower, b.DefenseFactors, b.AttackFactors, attackerLost: false, "In that hour");
 
     /// <summary>
     /// Explains how a battle ended, from its average over every hour. The last hour alone would
     /// mostly describe the collapse, not what led to it.
     /// </summary>
-    public static List<EventCause> ExplainBattle(Battle b, bool attackerLost)
+    public static List<EventCause> ExplainBattle(World w, Battle b, bool attackerLost)
     {
         int[] attack = [.. b.AttackFactorSum.Select(s => (int)(s / b.Hours))];
         int[] defense = [.. b.DefenseFactorSum.Select(s => (int)(s / b.Hours))];
         return attackerLost
-            ? Explain(b.DefensePowerSum, b.AttackPowerSum, attack, defense, attackerLost, "Over the battle")
-            : Explain(b.AttackPowerSum, b.DefensePowerSum, defense, attack, attackerLost, "Over the battle");
+            ? Explain(w, b.DefensePowerSum, b.AttackPowerSum, attack, defense, attackerLost, "Over the battle")
+            : Explain(w, b.AttackPowerSum, b.DefensePowerSum, defense, attack, attackerLost, "Over the battle");
     }
 
-    private static List<EventCause> Explain(long enemyPower, long ownPower, IReadOnlyList<int> own, IReadOnlyList<int> enemy, bool attackerLost, string when)
+    private static List<EventCause> Explain(World w, long enemyPower, long ownPower, IReadOnlyList<int> own, IReadOnlyList<int> enemy, bool attackerLost, string when)
     {
         var (loser, winner) = attackerLost ? ("attackers", "defenders") : ("defenders", "attackers");
         var causes = new List<EventCause>();
@@ -104,8 +115,8 @@ public static class CombatModel
         }
         for (int i = 0; i < own.Count; i++)
         {
-            if (own[i] < 9200) causes.Add(new EventCause(Weakness((CombatFactor)i), $"Cut the {loser}' power to {Fx.Percent(own[i])}.", Fx.One - own[i]));
-            if (enemy[i] > 10_800) causes.Add(new EventCause(Advantage((CombatFactor)i), $"Raised the {winner}' power to {Fx.Percent(enemy[i])}.", enemy[i] - Fx.One));
+            if (own[i] < 9200) causes.Add(new EventCause(Weakness(w, i), $"Cut the {loser}' power to {Fx.Percent(own[i])}.", Fx.One - own[i]));
+            if (enemy[i] > 10_800) causes.Add(new EventCause(Advantage(w, i), $"Raised the {winner}' power to {Fx.Percent(enemy[i])}.", enemy[i] - Fx.One));
         }
         return Strongest(causes, 4);
     }
@@ -113,21 +124,19 @@ public static class CombatModel
     public static List<EventCause> Strongest(IEnumerable<EventCause> causes, int count) =>
         causes.OrderByDescending(c => c.Weight).ThenBy(c => c.Factor, StringComparer.Ordinal).Take(count).ToList();
 
-    private static string Weakness(CombatFactor f) => f switch
+    private static string Weakness(World w, int factor) => factor >= Fixed ? $"{FactorName(w, factor)} shortage" : (CombatFactor)factor switch
     {
         CombatFactor.Organization => "Low organization",
         CombatFactor.Morale => "Low morale",
         CombatFactor.Fatigue => "Fatigue",
         CombatFactor.Readiness => "Low readiness",
         CombatFactor.Skill => "Limited training",
-        CombatFactor.Ammunition => "Ammunition shortage",
-        CombatFactor.Fuel => "Fuel shortage",
         CombatFactor.River => "River crossing",
         CombatFactor.Distraction => "Fighting on two fronts",
-        _ => f.ToString(),
+        var f => f.ToString(),
     };
 
-    private static string Advantage(CombatFactor f) => f switch
+    private static string Advantage(World w, int factor) => (CombatFactor)factor switch
     {
         CombatFactor.Skill => "Skilled opponent",
         CombatFactor.Terrain => "Defensive terrain",
@@ -135,6 +144,6 @@ public static class CombatModel
         CombatFactor.Entrenchment => "Entrenched enemy",
         CombatFactor.Flanking => "Attacked from several sides",
         CombatFactor.Morale => "High enemy morale",
-        _ => $"Enemy {f.ToString().ToLowerInvariant()}",
+        _ => $"Enemy {FactorName(w, factor).ToLowerInvariant()}",
     };
 }

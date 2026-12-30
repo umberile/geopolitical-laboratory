@@ -264,8 +264,12 @@ internal sealed class OperationalAi
         return Math.Max(1500, Fx.Mul(defense, Fx.One + dugIn));
     }
 
-    private static bool FitToAttack(Formation f) =>
-        f.Organization >= 6000 && f.Fatigue <= 6000 && f.Readiness >= 5000 && f.AmmoDays >= 12_000 && f.FuelDays >= 8000;
+    private bool FitToAttack(Formation f)
+    {
+        if (f.Organization < 6000 || f.Fatigue > 6000 || f.Readiness < 5000) return false;
+        for (int i = 0; i < f.Supplies.Count; i++) if (f.SupplyDays(i) < _w.Scenario.Supplies[i].DaysToAttack) return false;
+        return true;
+    }
 
     private long AlliedAttackPower(int target)
     {

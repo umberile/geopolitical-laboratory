@@ -2,9 +2,8 @@ namespace GeoLab.Simulation.Model;
 
 public enum Terrain { Plains, Forest, Hills, Mountains, Urban, Marsh }
 
-public enum FormationKind { Infantry, Mechanized, Armored }
-
-public enum EquipmentCategory { Tanks, Carriers, Artillery }
+/// <summary>Simple marks that combine into a unit symbol, for example a cross inside an ellipse.</summary>
+public enum SymbolMark { Cross, Slash, Ellipse, Dot, Wings, Peak }
 
 public enum OrderKind { Hold, Rest, Move, Attack, Retreat }
 

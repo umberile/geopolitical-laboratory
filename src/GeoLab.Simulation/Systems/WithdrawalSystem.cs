@@ -69,7 +69,7 @@ internal static class WithdrawalSystem
         f.Personnel = 0;
         f.Equipment.Fill(0);
         f.Damaged.Fill(0);
-        f.Fuel = f.Ammo = 0;
+        f.Supplies.Fill(0);
         f.Organization = 0;
         f.InBattle = false;
         f.Destroyed = true;

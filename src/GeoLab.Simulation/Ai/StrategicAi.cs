@@ -22,7 +22,7 @@ internal static class StrategicAi
 
         long own = 0, allied = 0, organization = 0;
         int active = 0;
-        long dailyFuel = 0, dailyAmmo = 0;
+        var daily = new long[c.Supplies.Count];
         foreach (var f in w.Formations)
         {
             if (f.Destroyed) continue;
@@ -31,8 +31,7 @@ internal static class StrategicAi
                 own += CombatModel.PlanningPower(w, f, attacking: true);
                 organization += f.Organization;
                 active++;
-                dailyFuel += f.Template.FuelCombat * 1000L;
-                dailyAmmo += f.Template.AmmoCombat * 1000L;
+                for (int i = 0; i < daily.Length; i++) daily[i] += f.Type.Combat[i] * 1000L;
             }
             else if (w.Allied[c.Index, f.Country] && w.IsAtWar(f.Country))
             {
@@ -44,8 +43,13 @@ internal static class StrategicAi
         int reported = Math.Min(100_000, Fx.Ratio(own + Fx.Mul(allied, c.AllianceCommitment), enemy));
         c.PerceivedRatio = c.Stance == Stance.AtPeace ? reported : (c.PerceivedRatio * 3 + reported) / 4;
         int averageOrganization = active == 0 ? 0 : (int)(organization / active);
-        int fuelDays = Fx.Ratio(c.Fuel, dailyFuel), ammoDays = Fx.Ratio(c.Ammo, dailyAmmo);
-        int stockDays = Math.Min(fuelDays, ammoDays);
+        int scarcest = -1, stockDays = int.MaxValue;
+        for (int i = 0; i < daily.Length; i++)
+        {
+            if (daily[i] == 0 || Fx.Ratio(c.Supplies[i], daily[i]) >= stockDays) continue;
+            scarcest = i;
+            stockDays = Fx.Ratio(c.Supplies[i], daily[i]);
+        }
 
         // Bold leaders attack at worse odds. A country already attacking accepts slightly more risk.
         int wanted = 16_000 - Fx.Lerp(0, 10_000, c.Aggression) - (c.Stance == Stance.Offensive ? 1000 : 0);
@@ -68,7 +72,7 @@ internal static class StrategicAi
         int margin = c.Stance >= Stance.Limited ? 0 : 700;
         int offensiveMargin = c.Stance == Stance.Offensive ? 0 : 700;
         Restrain(active == 0, Stance.Defensive, "No forces left", "Every formation has been lost.");
-        Restrain(stockDays < 20_000 + margin * 10, Stance.Defensive, "National stocks low", $"Reserves would last {Fx.Times(stockDays)} days of full combat.");
+        Restrain(scarcest >= 0 && stockDays < 20_000 + margin * 10, Stance.Defensive, "National stocks low", scarcest < 0 ? "" : $"Reserves of {w.Scenario.Supplies[scarcest].Name.ToLowerInvariant()} would last {Fx.Times(stockDays)} days of full combat.");
         Restrain(c.WarSupport < 3000 + margin, Stance.Defensive, "Public support failing", $"War support is {Fx.Percent(c.WarSupport)}.");
         Restrain(c.WarSupport < 4500 + offensiveMargin, Stance.Limited, "Public support weak", $"War support is {Fx.Percent(c.WarSupport)}.");
         Restrain(averageOrganization < 5000 + offensiveMargin, Stance.Limited, "Army worn down", $"Average organization is {Fx.Percent(averageOrganization)}.");

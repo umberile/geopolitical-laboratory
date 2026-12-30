@@ -31,19 +31,19 @@ public class WarfareTests
         var sim = new Simulator(TestWorlds.Duel(), 1);
         while (sim.World.Battles.Count == 0) sim.Step();
         var unit = sim.World.Formations[0];
-        long ammo = unit.Ammo, fuel = unit.Fuel;
+        long ammo = unit.Supplies[TestWorlds.Ammo], fuel = unit.Supplies[TestWorlds.Fuel];
         int personnel = unit.Personnel, organization = unit.Organization;
         // Two hours, so no delivery can arrive in between.
         sim.Run(2);
         Assert.True(unit.InBattle);
-        Assert.True(unit.Ammo < ammo && unit.Fuel < fuel);
+        Assert.True(unit.Supplies[TestWorlds.Ammo] < ammo && unit.Supplies[TestWorlds.Fuel] < fuel);
         Assert.True(unit.Personnel < personnel && unit.Organization < organization);
     }
 
     [Fact]
     public void SameAttackFailsWithoutSupplies()
     {
-        int Taken(long stock)
+        int Taken(int stock)
         {
             var sim = new Simulator(TestWorlds.Duel(stock), 1);
             sim.Run(15 * 24);
@@ -62,8 +62,8 @@ public class WarfareTests
         var sim = new Simulator(duel, 1);
         while (sim.World.Battles.Count == 0) sim.Step();
         long now = sim.World.Tick;
-        foreach (string id in new[] { "r1", "r2", "r3" }) sim.Intervene(new Intervention(now, "formation", id, "ammo", 200));
-        sim.Intervene(new Intervention(now, "country", "red", "ammo", 0));
+        foreach (string id in new[] { "r1", "r2", "r3" }) sim.Intervene(new Intervention(now, "formation", id, "supply:ammo", 200));
+        sim.Intervene(new Intervention(now, "country", "red", "supply:ammo", 0));
         sim.Run(5 * 24);
         var stalled = sim.World.Events.All.First(e => e.Kind == EventKind.AttackAbandoned);
         Assert.Contains(stalled.Causes, c => c.Factor == "Out of ammunition");
@@ -74,13 +74,13 @@ public class WarfareTests
     public void NumbersAloneDoNotDecideBattles()
     {
         var world = new Simulator(TestWorlds.Duel(), 1).World;
-        var factors = new int[CombatModel.FactorCount];
+        var factors = new int[CombatModel.FactorCount(world)];
         long fresh = CombatModel.AttackPower(world, world.Formations[0], 2, factors);
 
         var spent = new Simulator(TestWorlds.Duel(), 1);
         spent.Intervene(new Intervention(0, "formation", "r1", "organization", 1000));
         spent.Intervene(new Intervention(0, "formation", "r1", "fatigue", 9000));
-        spent.Intervene(new Intervention(0, "formation", "r1", "ammo", 100));
+        spent.Intervene(new Intervention(0, "formation", "r1", "supply:ammo", 100));
         long worn = CombatModel.AttackPower(spent.World, spent.World.Formations[0], 2, factors);
         Assert.True(worn * 3 < fresh, $"A spent division still has {worn} of {fresh} power.");
     }

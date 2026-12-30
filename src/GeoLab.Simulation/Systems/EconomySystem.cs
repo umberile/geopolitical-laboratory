@@ -25,13 +25,14 @@ internal static class EconomySystem
         foreach (var c in w.Countries)
         {
             int share = IndustryShare(w, c);
-            c.Fuel = Math.Min(StockLimit * 1000, c.Fuel + Fx.Mul(c.Def.FuelPerDay * 1000, share));
-            c.Ammo = Math.Min(StockLimit * 1000, c.Ammo + Fx.Mul(c.Def.AmmoPerDay * 1000, share));
-            c.Manpower = (int)Math.Min(StockLimit, c.Manpower + Fx.Mul(c.Def.ManpowerPerDay, share));
-            int[] output = c.Def.EquipmentPer100Days.ToArray();
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < c.Supplies.Count; i++)
             {
-                c.EquipmentRemainder[i] += (int)Fx.Mul(output[i], share);
+                c.Supplies[i] = Math.Min(StockLimit * 1000, c.Supplies[i] + Fx.Mul(c.SupplyOutput[i] * 1000L, share));
+            }
+            c.Manpower = (int)Math.Min(StockLimit, c.Manpower + Fx.Mul(c.Def.ManpowerPerDay, share));
+            for (int i = 0; i < c.EquipmentStock.Count; i++)
+            {
+                c.EquipmentRemainder[i] += (int)Fx.Mul(c.EquipmentOutput[i], share);
                 c.EquipmentStock[i] = (int)Math.Min(StockLimit, (long)c.EquipmentStock[i] + c.EquipmentRemainder[i] / 100);
                 c.EquipmentRemainder[i] %= 100;
             }

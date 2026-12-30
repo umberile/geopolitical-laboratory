@@ -5,7 +5,7 @@ using GeoLab.Simulation.Model;
 namespace GeoLab.Simulation.Systems;
 
 /// <summary>
-/// Consumption and delivery of fuel and ammunition. Supplies leave national depots and follow
+/// Consumption and delivery of whatever the scenario's armies use up. Supplies leave national depots and follow
 /// real connections, so tonnage is limited by stocks, depots, the narrowest road on the way, and
 /// how far the front has moved from the depot.
 /// </summary>
@@ -19,11 +19,8 @@ internal static class LogisticsSystem
         foreach (var f in w.Formations)
         {
             if (f.Destroyed) continue;
-            var t = f.Template;
-            bool moving = f.NextRegion >= 0 && !f.InBattle;
-            int fuelPerDay = f.InBattle ? t.FuelCombat : moving ? t.FuelMoving : t.FuelIdle;
-            f.Fuel = Math.Max(0, f.Fuel - Fx.Mul(fuelPerDay * 1000L / 24, f.Manning));
-            if (f.InBattle) f.Ammo = Math.Max(0, f.Ammo - Fx.Mul(t.AmmoCombat * 1000L / 24, f.Manning));
+            int[] perDay = f.InBattle ? f.Type.Combat : f.NextRegion >= 0 ? f.Type.Moving : f.Type.Idle;
+            for (int i = 0; i < perDay.Length; i++) f.Supplies[i] = Math.Max(0, f.Supplies[i] - Fx.Mul(perDay[i] * 1000L / 24, f.Manning));
         }
     }
 
@@ -39,14 +36,15 @@ internal static class LogisticsSystem
         // Rotate who draws on shared roads first, so no country is always favoured.
         int n = w.Countries.Length;
         int first = (int)(w.Tick / DeliveryInterval % n);
-        for (int i = 0; i < n; i++) DeliverFor(w, w.Countries[(first + i) % n], roads);
+        var armies = w.Formations.Where(f => !f.Destroyed).ToLookup(f => f.Country);
+        for (int i = 0; i < n; i++) DeliverFor(w, w.Countries[(first + i) % n], armies[(first + i) % n], roads);
     }
 
     /// <summary>Recomputes how far the country's depots reach. Returns the route tree.</summary>
     public static int[] UpdateReach(World w, Country country)
     {
-        var depots = w.Regions
-            .Where(r => r.Def.DepotCapacity > 0 && r.Owner == country.Index && r.Controller == country.Index)
+        var depots = w.Depots
+            .Where(r => r.Owner == country.Index && r.Controller == country.Index)
             .Select(r => r.Index);
         var (distance, previous) = PathFinder.Explore(w, depots, (from, link) =>
         {
@@ -62,19 +60,18 @@ internal static class LogisticsSystem
         return previous;
     }
 
-    private static void DeliverFor(World w, Country country, long[] roads)
+    private static void DeliverFor(World w, Country country, IEnumerable<Formation> army, long[] roads)
     {
         int[] previous = UpdateReach(w, country);
         var depotLeft = new long[w.Regions.Length];
-        foreach (var r in w.Regions)
+        foreach (var r in w.Depots)
         {
             depotLeft[r.Index] = Fx.Mul(r.Def.DepotCapacity * 1000L / DeliveriesPerDay, r.Infrastructure);
         }
 
         // The emptiest formations are served first.
-        var queue = w.Formations
-            .Where(f => !f.Destroyed && f.Country == country.Index)
-            .OrderBy(f => Math.Min(f.FuelDays, f.AmmoDays)).ThenBy(f => f.Index);
+        var queue = army
+            .OrderBy(f => f.ScarcestDays).ThenBy(f => f.Index);
         foreach (var f in queue)
         {
             // A formation withdrawing from lost ground is served where it is heading.
@@ -92,8 +89,8 @@ internal static class LogisticsSystem
 
     private static void DeliverTo(World w, Country country, Formation f, int location, int[] previous, long[] roads, long[] depotLeft)
     {
-        long needFuel = f.FuelCapacity - f.Fuel, needAmmo = f.AmmoCapacity - f.Ammo;
-        long need = needFuel + needAmmo;
+        long need = 0;
+        for (int i = 0; i < f.Supplies.Count; i++) need += f.Capacity(i) - f.Supplies[i];
         if (need <= 0)
         {
             f.LastDelivery = Fx.One;
@@ -112,7 +109,7 @@ internal static class LogisticsSystem
 
         // Trucks can bring twice a day's combat needs next to a depot, and less the longer the trip.
         int reach = country.SupplyReach[location];
-        long haul = 2L * (f.Template.FuelCombat + f.Template.AmmoCombat) * 1000 / DeliveriesPerDay;
+        long haul = 2L * f.Type.CombatTotal * 1000 / DeliveriesPerDay;
         Limit(Fx.Mul(haul, reach), $"The supply line was long: reach here was {Fx.Percent(reach)}.");
 
         int at = location;
@@ -124,16 +121,18 @@ internal static class LogisticsSystem
         }
         Limit(depotLeft[at], $"The depot at {w.Regions[at].Name} was issuing all it could.");
 
-        long fuel = Math.Min(limit * needFuel / need, country.Fuel);
-        long ammo = Math.Min(limit * needAmmo / need, country.Ammo);
-        if (country.Fuel < limit * needFuel / need) constraint = $"{country.Name} had run out of fuel.";
-        if (country.Ammo < limit * needAmmo / need) constraint = $"{country.Name} had run out of ammunition.";
-        f.Fuel += fuel;
-        f.Ammo += ammo;
-        country.Fuel -= fuel;
-        country.Ammo -= ammo;
-
-        long moved = fuel + ammo;
+        // Every supply gets its share of the space, and the first one the country has run out of is named.
+        long moved = 0;
+        int empty = -1;
+        for (int i = 0; i < f.Supplies.Count; i++)
+        {
+            long share = limit * (f.Capacity(i) - f.Supplies[i]) / need, sent = Math.Min(share, country.Supplies[i]);
+            if (sent < share && empty < 0) empty = i;
+            f.Supplies[i] += sent;
+            country.Supplies[i] -= sent;
+            moved += sent;
+        }
+        if (empty >= 0) constraint = $"{country.Name} had run out of {w.Scenario.Supplies[empty].Name.ToLowerInvariant()}.";
         for (int r = location; previous[r] >= 0; r = previous[r]) roads[w.ConnectionBetween(r, previous[r])!.Index] -= moved;
         depotLeft[at] -= moved;
         f.LastDelivery = Fx.Ratio(moved, need);
@@ -142,7 +141,7 @@ internal static class LogisticsSystem
 
     private static void UpdateStatus(World w, Formation f)
     {
-        int days = Math.Min(f.FuelDays, f.AmmoDays);
+        int days = f.ScarcestDays;
         // Leaving a crisis takes a clear margin, so the status does not flicker around the line.
         int critical = f.Supply == SupplyStatus.Critical ? 10_000 : 7500;
         var status = !f.Connected ? SupplyStatus.CutOff
@@ -169,7 +168,7 @@ internal static class LogisticsSystem
                 Causes =
                 [
                     new EventCause(status == SupplyStatus.CutOff ? "Isolated" : "Delivery limited", constraint, Fx.One),
-                    new EventCause("Stocks on hand", $"Combat supply for {Days(f.FuelDays)} days of fuel and {Days(f.AmmoDays)} of ammunition.", 6000),
+                    new EventCause("Stocks on hand", $"Enough to fight on for: {OnHand(w, f)}.", 6000),
                 ],
                 Changes = [new(f.Def.ShortName, "Supply", Label(before), Label(status))],
                 CausedBy = status == SupplyStatus.CutOff && LastLossAroundPocket(w, f) is var cut and >= 0 ? [cut] : [],
@@ -186,7 +185,7 @@ internal static class LogisticsSystem
                 [
                     before == SupplyStatus.CutOff
                         ? new EventCause("Deliveries resumed", $"A route back to a depot was open again. {Fx.Percent(f.LastDelivery)} of the requested tonnage arrived.", Fx.One)
-                        : new EventCause("Stocks rebuilt", $"Combat supply rose to {Days(f.FuelDays)} days of fuel and {Days(f.AmmoDays)} of ammunition.", Fx.One),
+                        : new EventCause("Stocks rebuilt", $"Now enough to fight on for: {OnHand(w, f)}.", Fx.One),
                 ],
                 Changes = [new(f.Def.ShortName, "Supply", Label(before), Label(status))],
             });
@@ -210,5 +209,7 @@ internal static class LogisticsSystem
     }
 
     private static string Label(SupplyStatus s) => s == SupplyStatus.CutOff ? "Cut off" : s.ToString();
-    private static string Days(int bps) => Fx.Times(bps);
+    /// <summary>For example "1.2 days (ammunition), 3.0 days (fuel)".</summary>
+    private static string OnHand(World w, Formation f) => string.Join(", ", w.Scenario.Supplies
+        .Select((s, i) => (s.Name, Index: i)).Where(s => f.Uses(s.Index)).Select(s => $"{Fx.Times(f.SupplyDays(s.Index))} days ({s.Name.ToLowerInvariant()})"));
 }

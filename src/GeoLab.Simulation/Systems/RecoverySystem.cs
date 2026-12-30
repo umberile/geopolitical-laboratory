@@ -81,8 +81,8 @@ internal static class RecoverySystem
                 f.Personnel += people;
                 country.Manpower -= people;
             }
-            int[] authorized = f.Template.Equipment.ToArray();
-            for (int i = 0; i < 3; i++)
+            var authorized = f.Type.Equipment;
+            for (int i = 0; i < authorized.Count; i++)
             {
                 int repaired = f.Damaged[i] == 0 ? 0 : Math.Max(1, (int)Fx.Mul(f.Damaged[i], 800 + f.Maintenance * 12 / 100));
                 repaired = Math.Min(repaired, f.Damaged[i]);

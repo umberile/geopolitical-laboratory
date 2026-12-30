@@ -28,7 +28,7 @@ public sealed class Connection(int index, ConnectionDef def, int a, int b)
     public int B { get; } = b;
 }
 
-public sealed class Country(int index, CountryDef def, int regionCount)
+public sealed class Country(int index, CountryDef def, ScenarioFile s)
 {
     public int Index { get; } = index;
     public CountryDef Def { get; } = def;
@@ -42,15 +42,19 @@ public sealed class Country(int index, CountryDef def, int regionCount)
     public int IntelligenceReliability { get; internal set; } = def.IntelligenceReliability;
     public int AllianceCommitment { get; internal set; } = def.AllianceCommitment;
 
-    // National stocks. Fuel and ammunition are kilograms.
-    public long Fuel { get; internal set; } = def.FuelStock * 1000;
-    public long Ammo { get; internal set; } = def.AmmoStock * 1000;
+    // National stocks.
+    /// <summary>Kilograms, in the order of the scenario's supply list.</summary>
+    public Ledger<long> Supplies { get; } = new([.. UnitType.Resolve(def.SupplyStock, s.Supplies.Select(x => x.Id)).Select(t => t * 1000L)]);
     public int Manpower { get; internal set; } = def.ManpowerStock;
-    public Ledger<int> EquipmentStock { get; } = new(def.EquipmentStock.ToArray());
+    /// <summary>In the order of the scenario's equipment list.</summary>
+    public Ledger<int> EquipmentStock { get; } = new(UnitType.Resolve(def.EquipmentStock, s.Equipment.Select(e => e.Id)));
     /// <summary>Hundredths of an item carried over between days.</summary>
-    internal int[] EquipmentRemainder { get; } = new int[3];
+    internal int[] EquipmentRemainder { get; } = new int[s.Equipment.Count];
     internal int InitialIndustry { get; set; }
     internal long InitialPersonnel { get; set; }
+    /// <summary>Daily production at full industry: tons of each supply, and hundredths of each kind of equipment.</summary>
+    internal IReadOnlyList<int> SupplyOutput { get; } = UnitType.Resolve(def.SupplyPerDay, s.Supplies.Select(x => x.Id)).AsReadOnly();
+    internal IReadOnlyList<int> EquipmentOutput { get; } = UnitType.Resolve(def.EquipmentPer100Days, s.Equipment.Select(e => e.Id)).AsReadOnly();
 
     // Decisions.
     public Stance Stance { get; internal set; } = Stance.AtPeace;
@@ -61,13 +65,13 @@ public sealed class Country(int index, CountryDef def, int regionCount)
     public int PerceivedRatio { get; internal set; } = Fx.One;
 
     // What this country believes, which may be wrong.
-    public Ledger<long> EnemyEstimate { get; } = new(regionCount);
+    public Ledger<long> EnemyEstimate { get; } = new(s.Regions.Count);
     /// <summary>When each estimate was made, or -1 for regions that are not hostile.</summary>
-    public Ledger<long> EstimateTick { get; } = Never(regionCount);
+    public Ledger<long> EstimateTick { get; } = Never(s.Regions.Count);
     /// <summary>When an attack on each region last failed, or -1. Commands grow wary of repeating it.</summary>
-    public Ledger<long> SetbackTick { get; } = Never(regionCount);
+    public Ledger<long> SetbackTick { get; } = Never(s.Regions.Count);
     /// <summary>How well its own supply network reaches each region.</summary>
-    public Ledger<int> SupplyReach { get; } = new(regionCount);
+    public Ledger<int> SupplyReach { get; } = new(s.Regions.Count);
 
     // Totals.
     public long Casualties { get; internal set; }
@@ -92,11 +96,12 @@ public sealed class Order
     public int EventId { get; internal set; } = -1;
 }
 
-public sealed class Formation(int index, FormationDef def, TemplateDef template, int country, int region)
+public sealed class Formation(int index, FormationDef def, UnitType type, int country, int region)
 {
     public int Index { get; } = index;
     public FormationDef Def { get; } = def;
-    public TemplateDef Template { get; } = template;
+    public UnitType Type { get; } = type;
+    public TemplateDef Template => Type.Def;
     public int Country { get; } = country;
     public string Name => Def.Name;
 
@@ -109,10 +114,10 @@ public sealed class Formation(int index, FormationDef def, TemplateDef template,
     public bool InBattle { get; internal set; }
 
     public int Personnel { get; internal set; }
-    public Ledger<int> Equipment { get; } = new(3);
-    public Ledger<int> Damaged { get; } = new(3);
-    /// <summary>Fractional losses carried between hours, in 1/10,000 of an item or person.</summary>
-    internal long[] LossRemainder { get; } = new long[4];
+    public Ledger<int> Equipment { get; } = new(type.Equipment.Count);
+    public Ledger<int> Damaged { get; } = new(type.Equipment.Count);
+    /// <summary>Fractional losses carried between hours, in 1/10,000 of an item. People come last.</summary>
+    internal long[] LossRemainder { get; } = new long[type.Equipment.Count + 1];
 
     public int Organization { get; internal set; } = def.Organization;
     public int Morale { get; internal set; } = def.Morale;
@@ -123,8 +128,8 @@ public sealed class Formation(int index, FormationDef def, TemplateDef template,
     public int Maintenance { get; internal set; } = def.Maintenance;
     public int Entrenchment { get; internal set; }
 
-    public long Fuel { get; internal set; }
-    public long Ammo { get; internal set; }
+    /// <summary>Kilograms on hand, in the order of the scenario's supply list.</summary>
+    public Ledger<long> Supplies { get; } = new(type.Combat.Length);
     public SupplyStatus Supply { get; internal set; } = SupplyStatus.Full;
     /// <summary>Share of requested tonnage that arrived in the last delivery.</summary>
     public int LastDelivery { get; internal set; } = Fx.One;
@@ -132,16 +137,26 @@ public sealed class Formation(int index, FormationDef def, TemplateDef template,
     /// <summary>What limited the last delivery, in words. Empty when nothing did.</summary>
     public string SupplyConstraint { get; internal set; } = "";
 
-    public long FuelCapacity => (long)Template.FuelCombat * 1000 * Template.CarriedDays;
-    public long AmmoCapacity => (long)Template.AmmoCombat * 1000 * Template.CarriedDays;
-    /// <summary>Days of combat fuel on hand, in basis points of a day.</summary>
-    public int FuelDays => Fx.Ratio(Fuel, Template.FuelCombat * 1000L);
-    public int AmmoDays => Fx.Ratio(Ammo, Template.AmmoCombat * 1000L);
+    public bool Uses(int supply) => Type.Combat[supply] > 0;
+    public long Capacity(int supply) => (long)Type.Combat[supply] * 1000 * Template.CarriedDays;
+    /// <summary>Days of combat use on hand, in basis points of a day. Plenty when it does not use this supply.</summary>
+    public int SupplyDays(int supply) => Uses(supply) ? Fx.Ratio(Supplies[supply], Type.Combat[supply] * 1000L) : Plenty;
+    /// <summary>Days until the scarcest supply runs out in combat.</summary>
+    public int ScarcestDays
+    {
+        get
+        {
+            int least = Plenty;
+            for (int i = 0; i < Supplies.Count; i++) least = Math.Min(least, SupplyDays(i));
+            return least;
+        }
+    }
+    private const int Plenty = 1_000_000;
     public int Manning => Fx.Ratio(Personnel, Template.Personnel);
     public bool Retreating => Order.Kind == OrderKind.Retreat;
 }
 
-public sealed class Battle
+public sealed class Battle(int factors)
 {
     public required int Id { get; init; }
     public required int Region { get; init; }
@@ -157,7 +172,7 @@ public sealed class Battle
     public long DefensePower { get; internal set; }
     public int AttackerLosses { get; internal set; }
     public int DefenderLosses { get; internal set; }
-    /// <summary>Average combat modifiers in the last hour, indexed by <see cref="Systems.CombatFactor"/>.</summary>
+    /// <summary>Average combat modifiers in the last hour, in the order of <see cref="Systems.CombatModel.FactorName"/>.</summary>
     public IReadOnlyList<int> AttackFactors { get; internal set; } = [];
     public IReadOnlyList<int> DefenseFactors { get; internal set; } = [];
     /// <summary>Formations fighting now.</summary>
@@ -169,8 +184,8 @@ public sealed class Battle
     // Totals over every hour, so the result can be explained by the whole battle and not its last hour.
     internal long AttackPowerSum { get; set; }
     internal long DefensePowerSum { get; set; }
-    internal long[] AttackFactorSum { get; } = new long[Systems.CombatModel.FactorCount];
-    internal long[] DefenseFactorSum { get; } = new long[Systems.CombatModel.FactorCount];
+    internal long[] AttackFactorSum { get; } = new long[factors];
+    internal long[] DefenseFactorSum { get; } = new long[factors];
     /// <summary>Retreats and losses that decided the battle.</summary>
     internal List<int> OutcomeEvents { get; } = [];
     /// <summary>Why attackers gave up, one entry per formation that did.</summary>
@@ -188,6 +203,8 @@ public sealed class World
     public required ImmutableArray<Region> Regions { get; init; }
     public required ImmutableArray<Connection> Connections { get; init; }
     public required ImmutableArray<Formation> Formations { get; init; }
+    /// <summary>Regions that can hold a depot, which never changes.</summary>
+    internal ImmutableArray<Region> Depots { get; init; } = [];
     internal bool[,] AtWar { get; init; } = new bool[0, 0];
     internal bool[,] Allied { get; init; } = new bool[0, 0];
 

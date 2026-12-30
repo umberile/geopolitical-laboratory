@@ -18,16 +18,17 @@ public static class PathFinder
         var done = new bool[n];
         Array.Fill(distance, Unreachable);
         Array.Fill(previous, -1);
-        foreach (int s in sources) distance[s] = 0;
-
-        while (true)
+        // Only regions that can be reached are ever visited, so a small country costs little on a large map.
+        var open = new PriorityQueue<int, (long Distance, int Region)>();
+        foreach (int s in sources)
         {
-            int current = -1;
-            for (int i = 0; i < n; i++)
-            {
-                if (!done[i] && distance[i] != Unreachable && (current < 0 || distance[i] < distance[current])) current = i;
-            }
-            if (current < 0) return (distance, previous);
+            distance[s] = 0;
+            open.Enqueue(s, (0, s));
+        }
+
+        while (open.TryDequeue(out int current, out _))
+        {
+            if (done[current]) continue; // An older, longer way to a region already settled.
             done[current] = true;
             foreach (var link in w.Regions[current].Links)
             {
@@ -39,9 +40,11 @@ public static class PathFinder
                 {
                     distance[link.Region] = total;
                     previous[link.Region] = current;
+                    open.Enqueue(link.Region, (total, link.Region));
                 }
             }
         }
+        return (distance, previous);
     }
 
     /// <summary>Travel cost over a link in road kilometres, adjusted for terrain and road quality.</summary>

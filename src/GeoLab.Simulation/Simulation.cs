@@ -15,7 +15,7 @@ namespace GeoLab.Simulation;
 public sealed class Simulator
 {
     /// <summary>Raise this whenever a change can alter outcomes: old replays then stop matching.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     private readonly List<Intervention> _interventions = [];
 
@@ -62,21 +62,34 @@ public sealed class Simulator
     public void Step()
     {
         var w = World;
+        Entering?.Invoke("Economy");
         if (w.Tick % 24 == 0 && w.Tick > 0) EconomySystem.Daily(w);
+        Entering?.Invoke("Intelligence");
         if (w.Tick % 6 == 0) IntelligenceSystem.Step(w);
+        Entering?.Invoke("Leadership");
         if (w.Tick % 24 == 0) foreach (var c in w.Countries) StrategicAi.Review(w, c);
+        Entering?.Invoke("Theater command");
         if (w.Tick % 6 == 0) foreach (var c in w.Countries) OperationalAi.Plan(w, c);
 
+        Entering?.Invoke("Withdrawal");
         WithdrawalSystem.Step(w);
+        Entering?.Invoke("Combat");
         CombatSystem.Step(w);
+        Entering?.Invoke("Movement");
         MovementSystem.Step(w);
         WithdrawalSystem.Step(w); // Regions may have changed hands under someone.
+        Entering?.Invoke("Logistics");
         LogisticsSystem.Consume(w);
         if (w.Tick % LogisticsSystem.DeliveryInterval == 3) LogisticsSystem.Deliver(w);
+        Entering?.Invoke("Recovery");
         RecoverySystem.Hourly(w);
         if (w.Tick % 24 == 12) RecoverySystem.Daily(w);
+        Entering?.Invoke("");
         w.Tick++;
     }
+
+    /// <summary>Told the name of each system as it begins, and an empty name at the end. For measuring only.</summary>
+    public Action<string>? Entering { get; set; }
 
     /// <summary>A fingerprint of everything that can influence the future, plus the event history.</summary>
     public ulong StateHash()

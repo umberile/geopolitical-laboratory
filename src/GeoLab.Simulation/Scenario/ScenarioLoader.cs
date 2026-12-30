@@ -67,17 +67,37 @@ public static class ScenarioLoader
 
         IEnumerable<object?>[] lists =
         [
-            s.Countries, s.Alliances, s.Wars, s.Regions, s.Connections, s.Templates, s.Formations,
+            s.Countries, s.Alliances, s.Wars, s.Regions, s.Connections, s.Equipment, s.Supplies, s.Templates, s.Formations,
             s.Countries.SelectMany(c => c?.Objectives ?? []), s.Alliances.SelectMany(a => a?.Members ?? []),
         ];
         if (lists.Any(l => l.Contains(null))) return ["A list in the scenario contains an empty (null) entry."];
 
         var countries = Ids(s.Countries.Select(c => c.Id), "country", problems);
         var regions = Ids(s.Regions.Select(r => r.Id), "region", problems);
+        var equipment = Ids(s.Equipment.Select(e => e.Id), "equipment", problems);
+        var supplies = Ids(s.Supplies.Select(x => x.Id), "supply", problems);
         var templates = Ids(s.Templates.Select(t => t.Id), "template", problems);
         Ids(s.Formations.Select(f => f.Id), "formation", problems);
         Check(s.Countries.Count > 0, "The scenario has no countries.");
         Check(s.Regions.Count > 0, "The scenario has no regions.");
+
+        CheckRange(s.Equipment.Count, 0, 32, "The number of equipment kinds");
+        CheckRange(s.Supplies.Count, 0, 8, "The number of supplies");
+        // Factors multiply each other, so the limits keep the largest possible product in range.
+        foreach (var e in s.Equipment)
+        {
+            CheckRange(e.Attack, 0, 10_000, $"equipment '{e.Id}' attack");
+            CheckRange(e.Defense, 0, 10_000, $"equipment '{e.Id}' defense");
+        }
+        foreach (var x in s.Supplies)
+        {
+            CheckFraction(x.AttackWithout, $"supply '{x.Id}' attackWithout");
+            CheckFraction(x.DefenseWithout, $"supply '{x.Id}' defenseWithout");
+            CheckFraction(x.SpeedWithout, $"supply '{x.Id}' speedWithout");
+            CheckRange(x.EnoughDays, 1, 100_000, $"supply '{x.Id}' enoughDays");
+            CheckRange(x.DaysToAttack, 0, 100_000, $"supply '{x.Id}' daysToAttack");
+            CheckRange(x.DaysToAbandon, 0, 100_000, $"supply '{x.Id}' daysToAbandon");
+        }
 
         foreach (var c in s.Countries)
         {
@@ -88,12 +108,12 @@ public static class ScenarioLoader
             CheckFraction(c.AllianceCommitment, $"country '{c.Id}' allianceCommitment");
             CheckRange(c.AttackThreshold, 1000, 100_000, $"country '{c.Id}' attackThreshold");
             Check(IsColor(c.Color), $"country '{c.Id}' color '{c.Color}' is not #RRGGBB.");
-            long[] amounts =
-            [
-                c.FuelStock, c.AmmoStock, c.FuelPerDay, c.AmmoPerDay, c.ManpowerStock, c.ManpowerPerDay,
-                .. c.EquipmentStock.ToArray(), .. c.EquipmentPer100Days.ToArray(),
-            ];
-            foreach (long amount in amounts) CheckRange(amount, 0, 1_000_000_000, $"country '{c.Id}' stocks and production");
+            CheckRange(c.ManpowerStock, 0, 1_000_000_000, $"country '{c.Id}' manpowerStock");
+            CheckRange(c.ManpowerPerDay, 0, 1_000_000_000, $"country '{c.Id}' manpowerPerDay");
+            CheckAmounts(c.SupplyStock, supplies, 1_000_000_000, $"country '{c.Id}' supplyStock");
+            CheckAmounts(c.SupplyPerDay, supplies, 1_000_000_000, $"country '{c.Id}' supplyPerDay");
+            CheckAmounts(c.EquipmentStock, equipment, 1_000_000_000, $"country '{c.Id}' equipmentStock");
+            CheckAmounts(c.EquipmentPer100Days, equipment, 1_000_000_000, $"country '{c.Id}' equipmentPer100Days");
             foreach (var o in c.Objectives)
             {
                 Check(regions.Contains(o.Region), $"country '{c.Id}' has an objective in unknown region '{o.Region}'.");
@@ -146,13 +166,24 @@ public static class ScenarioLoader
             CheckRange(t.SpeedKmPerDay, 1, 1000, $"template '{t.Id}' speedKmPerDay");
             CheckRange(t.Quality, 1, 100_000, $"template '{t.Id}' quality");
             CheckRange(t.CarriedDays, 2, 60, $"template '{t.Id}' carriedDays");
-            CheckRange(t.FuelIdle, 0, 20_000, $"template '{t.Id}' fuelIdle");
-            CheckRange(t.FuelMoving, 0, 20_000, $"template '{t.Id}' fuelMoving");
-            CheckRange(t.FuelCombat, 1, 20_000, $"template '{t.Id}' fuelCombat");
-            CheckRange(t.AmmoCombat, 1, 20_000, $"template '{t.Id}' ammoCombat");
-            foreach (int n in t.Equipment.ToArray()) CheckRange(n, 0, 100_000, $"template '{t.Id}' equipment");
+            Check(t.Symbol.All(Enum.IsDefined), $"template '{t.Id}' has an unknown symbol mark.");
+            CheckAmounts(t.Equipment, equipment, 100_000, $"template '{t.Id}' equipment");
+            foreach (var (id, use) in t.Supplies)
+            {
+                Check(supplies.Contains(id), $"template '{t.Id}' uses unknown supply '{id}'.");
+                if (use is null)
+                {
+                    problems.Add($"template '{t.Id}' supply '{id}' is empty (null).");
+                    continue;
+                }
+                CheckRange(use.Idle, 0, 20_000, $"template '{t.Id}' supply '{id}' idle");
+                CheckRange(use.Moving, 0, 20_000, $"template '{t.Id}' supply '{id}' moving");
+                // Stocks are measured in days of combat, so a supply that is used at all is used in combat.
+                CheckRange(use.Combat, 1, 20_000, $"template '{t.Id}' supply '{id}' combat");
+            }
         }
 
+        var places = s.Regions.DistinctBy(r => r.Id).ToDictionary(r => r.Id, StringComparer.Ordinal);
         foreach (var f in s.Formations)
         {
             Check(countries.Contains(f.Country), $"formation '{f.Id}' has unknown country '{f.Country}'.");
@@ -166,7 +197,7 @@ public static class ScenarioLoader
             CheckFraction(f.Experience, $"formation '{f.Id}' experience");
             CheckFraction(f.Maintenance, $"formation '{f.Id}' maintenance");
             CheckFraction(f.Supply, $"formation '{f.Id}' supply");
-            var region = s.Regions.FirstOrDefault(r => r.Id == f.Region);
+            var region = places.GetValueOrDefault(f.Region);
             string? holder = region?.Controller ?? region?.Owner;
             Check(holder is null || holder == f.Country ||
                   s.Alliances.Any(a => a.Members.Contains(holder) && a.Members.Contains(f.Country)),
@@ -177,6 +208,14 @@ public static class ScenarioLoader
         return problems;
 
         void CheckFraction(int value, string what) => CheckRange(value, 0, Fx.One, what);
+        void CheckAmounts(Dictionary<string, int> amounts, HashSet<string> known, long most, string what)
+        {
+            foreach (var (id, amount) in amounts)
+            {
+                Check(known.Contains(id), $"{what} names unknown '{id}'.");
+                CheckRange(amount, 0, most, $"{what} '{id}'");
+            }
+        }
         void CheckRange(long value, long low, long high, string what) =>
             Check(value >= low && value <= high, $"{what} is {value}; expected {low} to {high}.");
     }
@@ -186,12 +225,11 @@ public static class ScenarioLoader
         foreach (var p in typeof(RulesDef).GetProperties().OrderBy(p => p.Name, StringComparer.Ordinal))
         {
             // Factors multiply each other, so the limits keep the largest possible product in range.
-            int most = p.Name is "EquipmentAttack" or "EquipmentDefense" or "PersonnelAttack" or "PersonnelDefense" ? 10_000 : 100_000;
+            int most = p.Name is "PersonnelAttack" or "PersonnelDefense" ? 10_000 : 100_000;
             if (p.GetValue(rules) is int value) range(value, 0, most, $"rules.{Camel(p.Name)}");
             if (p.GetValue(rules) is int[] list)
             {
-                int expected = p.Name.StartsWith("Terrain", StringComparison.Ordinal) ? 6 : 3;
-                range(list.Length, expected, expected, $"rules.{Camel(p.Name)} length");
+                range(list.Length, 6, 6, $"rules.{Camel(p.Name)} length");
                 foreach (int v in list) range(v, 1, most, $"rules.{Camel(p.Name)} entries");
             }
         }

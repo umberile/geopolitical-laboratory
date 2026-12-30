@@ -6,7 +6,7 @@ namespace GeoLab.Simulation.Tests;
 /// <summary>Everything the player can change does what its label says, and nothing else.</summary>
 public class InterventionTests
 {
-    public static IEnumerable<object[]> Fields => Interventions.Fields.Where(f => f.Kind != "relation").Select(f => new object[] { f.Kind, f.Name });
+    public static IEnumerable<object[]> Fields => new[] { "formation", "country", "region" }.SelectMany(k => Interventions.FieldsOf(new Simulator(TestWorlds.Theater, 1).World, k)).Select(f => new object[] { f.Kind, f.Name });
 
     private static readonly Dictionary<string, string> Targets = new() { ["formation"] = "1-arm", ["country"] = "korvia", ["region"] = "ravn" };
 
@@ -16,9 +16,9 @@ public class InterventionTests
     {
         var sim = new Simulator(TestWorlds.Theater, 1);
         var w = sim.World;
-        var field = Interventions.Fields.Single(f => f.Kind == kind && f.Name == name);
+        var field = Interventions.FieldsOf(w, kind).Single(f => f.Name == name);
         long value = field.Max > 100_000 ? 7 : 3210;
-        var others = Interventions.Fields.Where(f => f.Kind == kind && f != field).ToDictionary(f => f.Name, f => Interventions.Read(w, kind, Targets[kind], f.Name));
+        var others = Interventions.FieldsOf(w, kind).Where(f => f != field).ToDictionary(f => f.Name, f => Interventions.Read(w, kind, Targets[kind], f.Name));
         sim.Intervene(new Intervention(0, kind, Targets[kind], name, value));
 
         Assert.Equal(value, Interventions.Read(w, kind, Targets[kind], name));
@@ -35,16 +35,16 @@ public class InterventionTests
             ("formation", "fatigue") => f.Fatigue,
             ("formation", "readiness") => f.Readiness,
             ("formation", "training") => f.Training,
-            ("formation", "fuel") => f.Fuel / 1000,
-            ("formation", "ammo") => f.Ammo / 1000,
+            ("formation", "supply:fuel") => f.Supplies[TestWorlds.Fuel] / 1000,
+            ("formation", "supply:ammo") => f.Supplies[TestWorlds.Ammo] / 1000,
             ("country", "warSupport") => c.WarSupport,
             ("country", "casualtyTolerance") => c.CasualtyTolerance,
             ("country", "aggression") => c.Aggression,
             ("country", "attackThreshold") => c.AttackThreshold,
             ("country", "intelligenceReliability") => c.IntelligenceReliability,
             ("country", "allianceCommitment") => c.AllianceCommitment,
-            ("country", "fuel") => c.Fuel / 1000,
-            ("country", "ammo") => c.Ammo / 1000,
+            ("country", "supply:fuel") => c.Supplies[TestWorlds.Fuel] / 1000,
+            ("country", "supply:ammo") => c.Supplies[TestWorlds.Ammo] / 1000,
             ("region", "infrastructure") => r.Infrastructure,
             ("region", "fortification") => r.Fortification,
             _ => throw new NotSupportedException($"Add {kind} {name} to this test."),
@@ -60,9 +60,9 @@ public class InterventionTests
     {
         var sim = new Simulator(TestWorlds.Theater, 1);
         var f = sim.World.Formations.Single(f => f.Def.Id == "1-arm");
-        sim.Intervene(new Intervention(0, "formation", "1-arm", "fuel", 1_000_000));
-        sim.Intervene(new Intervention(0, "formation", "1-arm", "ammo", 1_000_000));
-        Assert.Equal((f.FuelCapacity, f.AmmoCapacity), (f.Fuel, f.Ammo));
+        sim.Intervene(new Intervention(0, "formation", "1-arm", "supply:fuel", 1_000_000));
+        sim.Intervene(new Intervention(0, "formation", "1-arm", "supply:ammo", 1_000_000));
+        Assert.Equal([f.Capacity(0), f.Capacity(1)], f.Supplies);
     }
 
     [Fact]

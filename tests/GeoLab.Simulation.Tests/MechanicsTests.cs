@@ -21,8 +21,8 @@ public class MechanicsTests
     private static ScenarioFile WithRoads(ScenarioFile s, Func<ConnectionDef, ConnectionDef> change) =>
         s with { Connections = s.Connections.Select(change).ToList() };
 
-    private static long Attack(World w) => CombatModel.AttackPower(w, w.Formations[0], BlueFront, new int[CombatModel.FactorCount]);
-    private static long Defense(World w) => CombatModel.DefensePower(w, w.Formations[3], new int[CombatModel.FactorCount]);
+    private static long Attack(World w) => CombatModel.AttackPower(w, w.Formations[0], BlueFront, new int[CombatModel.FactorCount(w)]);
+    private static long Defense(World w) => CombatModel.DefensePower(w, w.Formations[3], new int[CombatModel.FactorCount(w)]);
 
     // ---- Combat -----------------------------------------------------------------------------
 
@@ -111,7 +111,7 @@ public class MechanicsTests
         var marsh = Duel(s => WithRegion(s, "red-home", r => r with { Terrain = Terrain.Marsh }));
         Assert.True(MovementSystem.Speed(marsh, marsh.Formations[0], RedHome) < open * 7 / 10);
         var dry = Duel();
-        dry.Formations[0].Fuel = 0;
+        dry.Formations[0].Supplies[TestWorlds.Fuel] = 0;
         Assert.True(MovementSystem.Speed(dry, dry.Formations[0], RedHome) < open / 3);
         var tired = Duel();
         tired.Formations[0].Fatigue = Fx.One;
@@ -184,9 +184,9 @@ public class MechanicsTests
         long Delivered(Func<ScenarioFile, ScenarioFile> change)
         {
             var w = Duel(change);
-            w.Formations[0].Fuel = w.Formations[0].Ammo = 0;
+            w.Formations[0].Supplies.Fill(0);
             LogisticsSystem.Deliver(w);
-            return w.Formations[0].Fuel + w.Formations[0].Ammo;
+            return w.Formations[0].Supplies.Sum();
         }
         long normal = Delivered(s => s);
         Assert.True(Delivered(s => WithRoads(s, c => c with { Capacity = 400 })) < normal / 2);
@@ -270,7 +270,7 @@ public class MechanicsTests
     [Fact]
     public void HugeProductionCannotOverflow()
     {
-        var most = new EquipmentDef { Tanks = 1_000_000_000 };
+        var most = new Dictionary<string, int> { ["tanks"] = 1_000_000_000 };
         var sim = new Simulator(TestWorlds.Duel(war: false) with
         {
             Countries = TestWorlds.Duel().Countries.Select(c => c with { EquipmentStock = most, EquipmentPer100Days = most, ManpowerStock = 1_000_000_000, ManpowerPerDay = 1_000_000_000 }).ToList(),
@@ -284,8 +284,10 @@ public class MechanicsTests
     {
         var w = Duel(s => WithRegion(s with
         {
-            Rules = new RulesDef { EquipmentDefense = [10_000, 10_000, 10_000], PersonnelDefense = 10_000, TerrainDefense = [100_000, 100_000, 100_000, 100_000, 100_000, 100_000], MaxEntrenchment = 100_000 },
-            Templates = s.Templates.Select(t => t with { Quality = 100_000, Personnel = 200_000, Equipment = new() { Tanks = 100_000, Carriers = 100_000, Artillery = 100_000 } }).ToList(),
+            Rules = new RulesDef { PersonnelDefense = 10_000, TerrainDefense = [100_000, 100_000, 100_000, 100_000, 100_000, 100_000], MaxEntrenchment = 100_000 },
+            Equipment = Enumerable.Range(0, 32).Select(i => new EquipmentDef { Id = $"e{i}", Name = "Extreme", Attack = 10_000, Defense = 10_000 }).ToList(),
+            Countries = s.Countries.Select(c => c with { EquipmentStock = [], EquipmentPer100Days = [] }).ToList(),
+            Templates = s.Templates.Select(t => t with { Quality = 100_000, Personnel = 200_000, Equipment = Enumerable.Range(0, 32).ToDictionary(i => $"e{i}", _ => 100_000) }).ToList(),
         }, "blue-front", r => r with { Fortification = 10_000 }));
         w.Formations[3].Entrenchment = 100_000;
         Assert.True(Defense(w) > 0);

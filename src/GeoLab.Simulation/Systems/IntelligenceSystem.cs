@@ -13,8 +13,15 @@ internal static class IntelligenceSystem
     public static void Step(World w)
     {
         long day = w.Tick / 24;
+        var present = w.Formations.Where(f => !f.Destroyed).ToLookup(f => f.Location);
         foreach (var c in w.Countries)
         {
+            if (!w.IsAtWar(c.Index))
+            {
+                c.EnemyEstimate.Fill(0);
+                c.EstimateTick.Fill(-1);
+                continue;
+            }
             for (int r = 0; r < w.Regions.Length; r++)
             {
                 if (!w.Hostile(c.Index, w.Regions[r].Controller))
@@ -30,7 +37,7 @@ internal static class IntelligenceSystem
                 if (!contact && !glimpsed) continue;
 
                 long actual = 0;
-                foreach (var f in w.FormationsIn(r))
+                foreach (var f in present[r])
                 {
                     if (w.Hostile(c.Index, f.Country)) actual += CombatModel.BasePower(w, f, attacking: false);
                 }

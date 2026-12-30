@@ -85,7 +85,7 @@ public readonly record struct SimDate : IComparable<SimDate>
 
     public static SimDate Parse(string text)
     {
-        const string help = "Write dates as year-month-dayThour:00, such as 1985-05-01T04:00. Years before 1 are negative: -0479 is 480 BC.";
+        const string help = "Write dates as year-month-dayThour:00, such as 1815-05-01T04:00. Years before 1 are negative: -0479 is 480 BC.";
         bool negative = text.StartsWith('-');
         string[] halves = (negative ? text[1..] : text).Split('T');
         string[] date = halves[0].Split('-'), time = halves.Length == 2 ? halves[1].Split(':') : ["0"];

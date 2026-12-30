@@ -34,7 +34,7 @@ internal static class CounterArt
         var frame = new Rect(r.X + 2 * u, r.Y + 2 * u, r.Width - 4 * u, r.Height - 7 * u);
         c.FillRect(frame, country.Mix(Color.White, 0.12f).WithAlpha(alpha));
         c.StrokeRect(frame, Paper.WithAlpha(alpha), Math.Max(1, u));
-        Symbol(c, frame, f.Template.Kind, Paper.WithAlpha(alpha), Math.Max(1, 1.2f * u));
+        Symbol(c, frame, f.Template.Symbol, Paper.WithAlpha(alpha), Math.Max(1, 1.2f * u));
 
         // Organization along the bottom, with a warning block at the right when supply is short.
         var bar = new Rect(frame.X, r.Bottom - 4 * u, frame.Width, 2.5f * u);
@@ -46,16 +46,35 @@ internal static class CounterArt
         }
     }
 
-    public static void Symbol(Canvas c, Rect r, FormationKind kind, Color ink, float width)
+    public static void Symbol(Canvas c, Rect r, IReadOnlyList<SymbolMark> marks, Color ink, float width)
     {
-        if (kind is FormationKind.Infantry or FormationKind.Mechanized)
+        foreach (var mark in marks)
         {
-            c.Line(new(r.X, r.Y), new(r.Right, r.Bottom), ink, width);
-            c.Line(new(r.X, r.Bottom), new(r.Right, r.Y), ink, width);
-        }
-        if (kind is FormationKind.Armored or FormationKind.Mechanized)
-        {
-            c.StrokeEllipse(r.Center, r.Width * 0.33f, r.Height * 0.3f, ink, width);
+            switch (mark)
+            {
+                case SymbolMark.Cross:
+                    c.Line(new(r.X, r.Y), new(r.Right, r.Bottom), ink, width);
+                    c.Line(new(r.X, r.Bottom), new(r.Right, r.Y), ink, width);
+                    break;
+                case SymbolMark.Slash:
+                    c.Line(new(r.X, r.Bottom), new(r.Right, r.Y), ink, width);
+                    break;
+                case SymbolMark.Ellipse:
+                    c.StrokeEllipse(r.Center, r.Width * 0.33f, r.Height * 0.3f, ink, width);
+                    break;
+                case SymbolMark.Dot:
+                    float side = r.Height * 0.3f;
+                    c.FillRect(new Rect(r.Center.X - side / 2, r.Center.Y - side / 2, side, side), ink);
+                    break;
+                case SymbolMark.Wings:
+                    float low = r.Bottom - r.Height * 0.12f, up = r.Bottom - r.Height * 0.3f;
+                    c.Line(new(r.Center.X - r.Width * 0.22f, up), new(r.Center.X, low), ink, width);
+                    c.Line(new(r.Center.X, low), new(r.Center.X + r.Width * 0.22f, up), ink, width);
+                    break;
+                case SymbolMark.Peak:
+                    c.FillTriangle(new(r.Center.X, r.Bottom - r.Height * 0.38f), new(r.Center.X + r.Width * 0.13f, r.Bottom), new(r.Center.X - r.Width * 0.13f, r.Bottom), ink);
+                    break;
+            }
         }
     }
 }

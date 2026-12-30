@@ -9,7 +9,7 @@ namespace GeoLab.Simulation.Scenario;
 /// </summary>
 public sealed record ScenarioFile
 {
-    public const int CurrentFormat = 1;
+    public const int CurrentFormat = 2;
 
     public required int FormatVersion { get; init; }
     public required string Id { get; init; }
@@ -24,6 +24,10 @@ public sealed record ScenarioFile
     public List<WarDef> Wars { get; init; } = [];
     public required List<RegionDef> Regions { get; init; }
     public required List<ConnectionDef> Connections { get; init; }
+    /// <summary>The kinds of equipment that exist here: tanks, or spears, or anything else.</summary>
+    public List<EquipmentDef> Equipment { get; init; } = [];
+    /// <summary>What armies consume here: fuel, or grain, or anything else.</summary>
+    public List<SupplyDef> Supplies { get; init; } = [];
     public required List<TemplateDef> Templates { get; init; }
     public required List<FormationDef> Formations { get; init; }
 }
@@ -53,26 +57,47 @@ public sealed record CountryDef
     public int IntelligenceReliability { get; init; } = 6500;
     public int AllianceCommitment { get; init; } = 6000;
 
-    public long FuelStock { get; init; }
-    public long AmmoStock { get; init; }
-    public long FuelPerDay { get; init; }
-    public long AmmoPerDay { get; init; }
+    /// <summary>Tons by supply id. Anything not named is zero.</summary>
+    public Dictionary<string, int> SupplyStock { get; init; } = [];
+    public Dictionary<string, int> SupplyPerDay { get; init; } = [];
     public int ManpowerStock { get; init; }
     public int ManpowerPerDay { get; init; }
-    public EquipmentDef EquipmentStock { get; init; } = new();
+    /// <summary>Items in reserve by equipment id.</summary>
+    public Dictionary<string, int> EquipmentStock { get; init; } = [];
     /// <summary>Replacement items delivered per 100 days, so slow production stays an integer.</summary>
-    public EquipmentDef EquipmentPer100Days { get; init; } = new();
+    public Dictionary<string, int> EquipmentPer100Days { get; init; } = [];
 
     public List<ObjectiveDef> Objectives { get; init; } = [];
 }
 
 public sealed record EquipmentDef
 {
-    public int Tanks { get; init; }
-    public int Carriers { get; init; }
-    public int Artillery { get; init; }
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    /// <summary>Combat value of one item. For comparison, 100 people are worth 8 in attack and 20 in defence by default.</summary>
+    public required int Attack { get; init; }
+    public required int Defense { get; init; }
+}
 
-    public int[] ToArray() => [Tanks, Carriers, Artillery];
+/// <summary>
+/// Something armies consume, described by what happens without it. Days are days of combat use on
+/// hand, in basis points of a day.
+/// </summary>
+public sealed record SupplyDef
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    /// <summary>Share of its power a formation keeps in attack with none left.</summary>
+    public int AttackWithout { get; init; } = 10_000;
+    public int DefenseWithout { get; init; } = 10_000;
+    /// <summary>Stocks below this begin to reduce fighting power.</summary>
+    public int EnoughDays { get; init; } = 10_000;
+    /// <summary>Share of its speed a formation keeps with none left.</summary>
+    public int SpeedWithout { get; init; } = 10_000;
+    /// <summary>Commands want this much on hand before they order an attack.</summary>
+    public int DaysToAttack { get; init; } = 10_000;
+    /// <summary>Attackers give up below this.</summary>
+    public int DaysToAbandon { get; init; } = 1000;
 }
 
 public sealed record ObjectiveDef
@@ -128,17 +153,25 @@ public sealed record TemplateDef
 {
     public required string Id { get; init; }
     public required string Name { get; init; }
-    public required FormationKind Kind { get; init; }
+    /// <summary>Marks drawn on the map counter. Never read by the simulation.</summary>
+    public List<SymbolMark> Symbol { get; init; } = [];
     public required int Personnel { get; init; }
-    public required EquipmentDef Equipment { get; init; }
+    /// <summary>Items by equipment id.</summary>
+    public Dictionary<string, int> Equipment { get; init; } = [];
+    /// <summary>Consumption by supply id.</summary>
+    public Dictionary<string, SupplyUseDef> Supplies { get; init; } = [];
     public int Quality { get; init; } = 10_000;
     public required int SpeedKmPerDay { get; init; }
-    public required int FuelIdle { get; init; }
-    public required int FuelMoving { get; init; }
-    public required int FuelCombat { get; init; }
-    public required int AmmoCombat { get; init; }
     /// <summary>Days of combat supply the formation carries itself.</summary>
     public int CarriedDays { get; init; } = 4;
+}
+
+/// <summary>Tons per day at full strength.</summary>
+public sealed record SupplyUseDef
+{
+    public int Idle { get; init; }
+    public int Moving { get; init; }
+    public int Combat { get; init; }
 }
 
 public sealed record FormationDef

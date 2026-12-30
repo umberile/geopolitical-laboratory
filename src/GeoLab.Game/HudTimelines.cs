@@ -260,7 +260,7 @@ internal sealed partial class Hud
         }
         Paragraph(Lab.Rewound ? "This hour already has a future. Your first change starts a new timeline and keeps this one." : "Each change is recorded and takes effect at this hour.", Lab.Rewound ? _t.Accent : _t.Muted);
         Space(8);
-        foreach (var field in Interventions.Fields.Where(f => f.Kind == kind)) EditField(field, id);
+        foreach (var field in Interventions.FieldsOf(w, kind)) EditField(field, id);
         if (kind != "country") return true;
         Heading("War and peace");
         int self = Selected.Index;

@@ -269,7 +269,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
 
     private void Factors(string side, IReadOnlyList<int> factors)
     {
-        var notable = factors.Select((v, i) => (Value: v, Name: ((Simulation.Systems.CombatFactor)i).ToString()))
+        var notable = factors.Select((v, i) => (Value: v, Name: Simulation.Systems.CombatModel.FactorName(w, i)))
             .Where(x => Math.Abs(x.Value - Fx.One) >= 400).OrderByDescending(x => Math.Abs(x.Value - Fx.One)).Take(4).ToList();
         if (notable.Count == 0) return;
         Space(4);
@@ -316,17 +316,19 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
 
         Heading("Supply");
         Row("Status", f.Supply == SupplyStatus.CutOff ? "Cut off" : f.Supply.ToString(), CounterArt.SupplyColor(f.Supply));
-        Row("Fuel", $"{f.Fuel / 1000:N0} tons, {Fx.Times(f.FuelDays)} days");
-        Row("Ammunition", $"{f.Ammo / 1000:N0} tons, {Fx.Times(f.AmmoDays)} days");
+        for (int i = 0; i < f.Supplies.Count; i++)
+        {
+            if (f.Uses(i)) Row(w.Scenario.Supplies[i].Name, $"{f.Supplies[i] / 1000:N0} tons, {Fx.Times(f.SupplyDays(i))} days");
+        }
         Row("Last delivery", $"{Fx.Percent(f.LastDelivery)} of request");
         if (f.SupplyConstraint.Length > 0) Paragraph(f.SupplyConstraint, _t.Muted);
 
         Heading("Strength");
         Row("Personnel", $"{f.Personnel:N0} of {f.Template.Personnel:N0}");
-        int[] authorized = f.Template.Equipment.ToArray();
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < f.Equipment.Count; i++)
         {
-            Row(((EquipmentCategory)i).ToString(), $"{f.Equipment[i]} of {authorized[i]}" + (f.Damaged[i] > 0 ? $", {f.Damaged[i]} in repair" : ""));
+            if (f.Type.Equipment[i] == 0) continue;
+            Row(w.Scenario.Equipment[i].Name, $"{f.Equipment[i]:N0} of {f.Type.Equipment[i]:N0}" + (f.Damaged[i] > 0 ? $", {f.Damaged[i]} in repair" : ""));
         }
         History(e => e.Formations.Contains(f.Index));
     }
@@ -353,10 +355,9 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         }
 
         Heading("National stocks");
-        Row("Fuel", $"{c.Fuel / 1000:N0} tons");
-        Row("Ammunition", $"{c.Ammo / 1000:N0} tons");
+        for (int i = 0; i < c.Supplies.Count; i++) Row(w.Scenario.Supplies[i].Name, $"{c.Supplies[i] / 1000:N0} tons");
         Row("Manpower", c.Manpower.ToString("N0"));
-        for (int i = 0; i < 3; i++) Row(((EquipmentCategory)i).ToString(), c.EquipmentStock[i].ToString("N0"));
+        for (int i = 0; i < c.EquipmentStock.Count; i++) Row(w.Scenario.Equipment[i].Name, c.EquipmentStock[i].ToString("N0"));
 
         Heading("Formations");
         foreach (var f in w.Formations) if (f.Country == c.Index && !f.Destroyed) FormationRow(f);

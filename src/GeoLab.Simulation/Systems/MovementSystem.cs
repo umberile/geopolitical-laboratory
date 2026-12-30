@@ -30,7 +30,10 @@ internal static class MovementSystem
         speed = Fx.Mul(speed, w.Rules.TerrainSpeed[(int)region.Def.Terrain]);
         speed = Fx.Mul(speed, Fx.Lerp(10_000, 7000, f.Fatigue));
         if (!w.CanEnterFreely(f.Country, into)) speed = Fx.Mul(speed, w.Rules.HostileTerritorySpeed);
-        if (f.Fuel <= 0) speed = Fx.Mul(speed, 2000);
+        for (int i = 0; i < f.Supplies.Count; i++)
+        {
+            if (f.Supplies[i] <= 0 && f.Uses(i)) speed = Fx.Mul(speed, w.Scenario.Supplies[i].SpeedWithout);
+        }
         return (int)Math.Max(1, speed);
     }
 
@@ -161,7 +164,7 @@ internal static class MovementSystem
             int lost = f.Personnel * 15 / 100;
             f.Personnel -= lost;
             w.Countries[f.Country].Casualties += lost;
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < f.Equipment.Count; i++)
             {
                 f.Equipment[i] -= f.Equipment[i] * 25 / 100;
                 f.Damaged[i] = 0; // Vehicles awaiting repair are abandoned.

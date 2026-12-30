@@ -11,7 +11,7 @@ namespace GeoLab.Simulation;
 /// <param name="Tick">The hour at which the change takes effect, before anything else happens.</param>
 /// <param name="Kind">"formation", "country", "region" or "relation".</param>
 /// <param name="Target">Entity id. For a relation, two country ids joined by a slash.</param>
-/// <param name="Field">A name from <see cref="Interventions.Fields"/>.</param>
+/// <param name="Field">A name from <see cref="Interventions.FieldsOf"/>.</param>
 public sealed record Intervention(long Tick, string Kind, string Target, string Field, long Value);
 
 /// <summary>A property the player may change, with its legal range.</summary>
@@ -21,36 +21,50 @@ public static class Interventions
 {
     private sealed record Access(EditableField Field, Func<World, string, long> Get, Action<World, string, long> Set);
 
-    private static readonly List<Access> All =
+    /// <summary>The fields every scenario has. Its supplies add one each for formations and countries.</summary>
+    private static readonly List<Access> Common =
     [
         Of<Formation>("formation", "organization", "Organization", Fx.One, FindFormation, f => f.Organization, (f, v) => f.Organization = (int)v),
         Of<Formation>("formation", "morale", "Morale", Fx.One, FindFormation, f => f.Morale, (f, v) => f.Morale = (int)v),
         Of<Formation>("formation", "fatigue", "Fatigue", Fx.One, FindFormation, f => f.Fatigue, (f, v) => f.Fatigue = (int)v),
         Of<Formation>("formation", "readiness", "Readiness", Fx.One, FindFormation, f => f.Readiness, (f, v) => f.Readiness = (int)v),
         Of<Formation>("formation", "training", "Training", Fx.One, FindFormation, f => f.Training, (f, v) => f.Training = (int)v),
-        Of<Formation>("formation", "fuel", "Fuel (tons)", 1_000_000, FindFormation, f => f.Fuel / 1000, (f, v) => f.Fuel = Math.Min(v * 1000, f.FuelCapacity)),
-        Of<Formation>("formation", "ammo", "Ammunition (tons)", 1_000_000, FindFormation, f => f.Ammo / 1000, (f, v) => f.Ammo = Math.Min(v * 1000, f.AmmoCapacity)),
         Of<Country>("country", "warSupport", "War support", Fx.One, FindCountry, c => c.WarSupport, (c, v) => c.WarSupport = (int)v),
         Of<Country>("country", "casualtyTolerance", "Casualty tolerance", Fx.One, FindCountry, c => c.CasualtyTolerance, (c, v) => c.CasualtyTolerance = (int)v),
         Of<Country>("country", "aggression", "Aggression", Fx.One, FindCountry, c => c.Aggression, (c, v) => c.Aggression = (int)v),
         Of<Country>("country", "attackThreshold", "Odds wanted before attacking", 100_000, FindCountry, c => c.AttackThreshold, (c, v) => c.AttackThreshold = (int)v, 1000),
         Of<Country>("country", "intelligenceReliability", "Intelligence reliability", Fx.One, FindCountry, c => c.IntelligenceReliability, (c, v) => c.IntelligenceReliability = (int)v),
         Of<Country>("country", "allianceCommitment", "Alliance commitment", Fx.One, FindCountry, c => c.AllianceCommitment, (c, v) => c.AllianceCommitment = (int)v),
-        Of<Country>("country", "fuel", "Fuel stock (tons)", 1_000_000_000, FindCountry, c => c.Fuel / 1000, (c, v) => c.Fuel = v * 1000),
-        Of<Country>("country", "ammo", "Ammunition stock (tons)", 1_000_000_000, FindCountry, c => c.Ammo / 1000, (c, v) => c.Ammo = v * 1000),
         Of<Region>("region", "infrastructure", "Infrastructure", Fx.One, FindRegion, r => r.Infrastructure, (r, v) => r.Infrastructure = (int)v),
         Of<Region>("region", "fortification", "Fortification", Fx.One, FindRegion, r => r.Fortification, (r, v) => r.Fortification = (int)v),
         new(new EditableField("relation", "war", "At war", 0, 1), GetWar, SetWar),
     ];
 
-    public static IReadOnlyList<EditableField> Fields { get; } = All.Select(a => a.Field).ToList();
+    private const string SupplyPrefix = "supply:";
 
-    public static long Read(World w, string kind, string target, string field) => Find(kind, field).Get(w, target);
+    /// <summary>Everything of this kind the player may change in this scenario, in the order to show it.</summary>
+    public static IEnumerable<EditableField> FieldsOf(World w, string kind) => All(w).Where(a => a.Field.Kind == kind).Select(a => a.Field);
+
+    private static IEnumerable<Access> All(World w)
+    {
+        foreach (var access in Common) yield return access;
+        for (int s = 0; s < w.Scenario.Supplies.Count; s++)
+        {
+            int i = s;
+            var supply = w.Scenario.Supplies[i];
+            yield return Of<Formation>("formation", SupplyPrefix + supply.Id, $"{supply.Name} (tons)", 1_000_000, FindFormation,
+                f => f.Supplies[i] / 1000, (f, v) => f.Supplies[i] = Math.Min(v * 1000, f.Capacity(i)));
+            yield return Of<Country>("country", SupplyPrefix + supply.Id, $"{supply.Name} stock (tons)", 1_000_000_000, FindCountry,
+                c => c.Supplies[i] / 1000, (c, v) => c.Supplies[i] = v * 1000);
+        }
+    }
+
+    public static long Read(World w, string kind, string target, string field) => Find(w, kind, field).Get(w, target);
 
     /// <summary>Explains what is wrong with an intervention, or returns null if it can be applied.</summary>
     public static string? Problem(World w, Intervention i)
     {
-        var access = All.Find(a => a.Field.Kind == i.Kind && a.Field.Name == i.Field);
+        var access = All(w).FirstOrDefault(a => a.Field.Kind == i.Kind && a.Field.Name == i.Field);
         if (access is null) return $"'{i.Kind}' has no editable field '{i.Field}'.";
         if (i.Value < access.Field.Min || i.Value > access.Field.Max)
         {
@@ -74,7 +88,7 @@ public static class Interventions
 
     internal static void Apply(World w, Intervention i)
     {
-        var access = Find(i.Kind, i.Field);
+        var access = Find(w, i.Kind, i.Field);
         long before = access.Get(w, i.Target);
         access.Set(w, i.Target, i.Value);
         long after = access.Get(w, i.Target);
@@ -105,8 +119,8 @@ public static class Interventions
         _ => $"{w.Countries[Pair(w, i.Target).A].Name} and {w.Countries[Pair(w, i.Target).B].Name}",
     };
 
-    private static Access Find(string kind, string field) =>
-        All.Find(a => a.Field.Kind == kind && a.Field.Name == field) ?? throw new ArgumentException($"'{kind}' has no editable field '{field}'.");
+    private static Access Find(World w, string kind, string field) =>
+        All(w).FirstOrDefault(a => a.Field.Kind == kind && a.Field.Name == field) ?? throw new ArgumentException($"'{kind}' has no editable field '{field}'.");
 
     private static Access Of<T>(string kind, string name, string label, long max, Func<World, string, T> find,
         Func<T, long> get, Action<T, long> set, long min = 0) =>
