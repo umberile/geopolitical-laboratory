@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using GeoLab.Engine.Core;
 using GeoLab.Engine.Graphics;
 using SDL;
@@ -84,6 +85,11 @@ public sealed unsafe class GameWindow : IDisposable
             Input.BeginFrame();
             PumpEvents();
             MeasureWindow();
+            if (Input.WantsText != SDL_TextInputActive(_window))
+            {
+                if (Input.WantsText) SDL_StartTextInput(_window);
+                else SDL_StopTextInput(_window);
+            }
             int steps = _clock.Advance(elapsed);
             for (int i = 0; i < steps; i++) game.Update((float)_clock.StepSeconds);
 
@@ -143,6 +149,10 @@ public sealed unsafe class GameWindow : IDisposable
                     throw new InvalidOperationException("The graphics device was lost and could not be recovered.");
                 case SDL_EventType.SDL_EVENT_KEY_DOWN:
                     if (!e.key.repeat) Input.KeyDown(Translate(e.key.scancode));
+                    if (e.key.scancode == SDL_Scancode.SDL_SCANCODE_BACKSPACE) Input.Type("\b");
+                    break;
+                case SDL_EventType.SDL_EVENT_TEXT_INPUT:
+                    Input.Type(Marshal.PtrToStringUTF8((nint)e.text.text) ?? "");
                     break;
                 case SDL_EventType.SDL_EVENT_KEY_UP:
                     Input.KeyUp(Translate(e.key.scancode));
@@ -167,7 +177,7 @@ public sealed unsafe class GameWindow : IDisposable
     {
         SDL_Scancode.SDL_SCANCODE_SPACE => Key.Space,
         SDL_Scancode.SDL_SCANCODE_ESCAPE => Key.Escape,
-        SDL_Scancode.SDL_SCANCODE_RETURN => Key.Enter,
+        SDL_Scancode.SDL_SCANCODE_RETURN or SDL_Scancode.SDL_SCANCODE_KP_ENTER => Key.Enter,
         SDL_Scancode.SDL_SCANCODE_TAB => Key.Tab,
         SDL_Scancode.SDL_SCANCODE_LEFT => Key.Left,
         SDL_Scancode.SDL_SCANCODE_RIGHT => Key.Right,
@@ -189,6 +199,7 @@ public sealed unsafe class GameWindow : IDisposable
         SDL_Scancode.SDL_SCANCODE_4 => Key.N4,
         SDL_Scancode.SDL_SCANCODE_5 => Key.N5,
         SDL_Scancode.SDL_SCANCODE_F3 => Key.F3,
+        SDL_Scancode.SDL_SCANCODE_F5 => Key.F5,
         SDL_Scancode.SDL_SCANCODE_F11 => Key.F11,
         SDL_Scancode.SDL_SCANCODE_F12 => Key.F12,
         _ => Key.Unknown,

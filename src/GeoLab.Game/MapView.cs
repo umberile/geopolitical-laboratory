@@ -2,6 +2,7 @@ using System.Numerics;
 using GeoLab.Engine.Graphics;
 using GeoLab.Simulation.Model;
 using GeoLab.Simulation.Systems;
+using GeoLab.Simulation.Timelines;
 
 namespace GeoLab.Game;
 
@@ -53,7 +54,13 @@ internal sealed class MapView
     /// <summary>Whose supply network or intelligence picture the layer shows.</summary>
     public int Perspective { get; set; }
 
+    /// <summary>Another timeline to mark differences against, or null.</summary>
+    public Comparison? Contrast { get; set; }
+
     public Rect Bounds => _geometry.Bounds;
+
+    /// <summary>Puts counters straight into place after a jump in time, instead of letting them glide.</summary>
+    public void Snap() => Array.Fill(_shown, new Vector2(float.NaN));
 
     /// <summary>What lies under the pointer, counters first.</summary>
     public Selection Pick(Vector2 screen)
@@ -84,6 +91,7 @@ internal sealed class MapView
         DrawTerrainMarks(c);
         if (Layer == MapLayer.Supply) DrawSupplyRoutes(c);
         DrawBorders(c);
+        DrawContrast(c);
         DrawSelection(c, selection);
         DrawAttacks(c);
         DrawNames(c);
@@ -253,6 +261,19 @@ internal sealed class MapView
             int condition = (_w.Regions[road.A].Infrastructure + _w.Regions[road.B].Infrastructure) / 2;
             c.Line(Camera.ToScreen(_geometry.Regions[road.A].Center), Camera.ToScreen(_geometry.Regions[road.B].Center),
                 CounterArt.Condition(condition).WithAlpha(0.5f), width);
+        }
+    }
+
+    /// <summary>Rings each region that someone else holds in the other timeline, in that holder's colour.</summary>
+    private void DrawContrast(Canvas c)
+    {
+        if (Contrast is null) return;
+        foreach (int region in Contrast.DifferentRegions)
+        {
+            var center = _geometry.Regions[region].Center;
+            var ring = Project([.. _geometry.Regions[region].Ring.Select(p => Vector2.Lerp(p, center, 0.09f))]);
+            c.Polyline(ring, Color.Black.WithAlpha(0.6f), 7, closed: true);
+            c.Polyline(ring, _countries[Contrast.ControllersThere[region]].Mix(Color.White, 0.35f), 4, closed: true);
         }
     }
 

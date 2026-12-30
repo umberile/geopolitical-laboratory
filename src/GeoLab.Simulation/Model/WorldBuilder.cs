@@ -70,7 +70,6 @@ public static class WorldBuilder
         {
             Scenario = s,
             Seed = seed,
-            Random = new DeterministicRandom(seed),
             Countries = [.. countries],
             Regions = [.. regions],
             Connections = [.. connections],

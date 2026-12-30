@@ -4,8 +4,9 @@ An observation simulation of nations, their armies and the wars between them. Yo
 conditions, start the clock and watch what happens. Nothing about the outcome is scripted, and
 every major event can tell you why it happened.
 
-The project is at its first milestone: a fictional test theater in which divisions move, fight,
-run short of supplies and change the map on their own. Politics and diplomacy come later. See the
+So far there is one starting point, a fictional test theater in which divisions move, fight, run short
+of supplies and change the map on their own. You can rewind, change conditions at any hour, branch into
+new timelines and compare them. Real history, politics and diplomacy come later. See the
 [roadmap](docs/roadmap.md).
 
 ## Run it
@@ -33,10 +34,18 @@ off .NET telemetry. Plain `dotnet` commands work too.
 | Drag, wheel, arrows or WASD | Move and zoom the map |
 | Click | Inspect a region, formation or dispatch |
 | Home | Show the whole theater |
-| Esc | Clear the selection |
-| R | Restart with the next seed |
+| Esc | Clear the selection, or open the menu |
+| R | New run with other luck, keeping earlier ones |
+| F5 | Save |
 | F3 | Performance details |
 | F11, F12 | Full screen, screenshot |
+
+**Travel in time** by dragging along the strip under the map. **Change something** by selecting a region,
+formation or country and pressing that button. If the hour already has a future, the change starts a new
+timeline and the old one is kept. The **Timelines** tab opens, compares, renames and deletes them.
+
+Saves are in the `saves` folder here, or beside the program if it was started without the `dev` scripts.
+The game also saves by itself every five minutes and when you leave.
 
 ## Experiment without a window
 
@@ -44,8 +53,9 @@ off .NET telemetry. Plain `dotnet` commands work too.
 ./dev.sh dotnet run --project src/GeoLab.Headless -c Release -- run scenarios/test-theater.json --days 30 --why
 ```
 
-`run` prints a history with causes, `verify` checks that a run repeats exactly, and `sweep` repeats
-an experiment over many seeds. Sweep results are frequencies in this model, not probabilities of
+`run` prints a history with causes. `verify` checks that a run repeats exactly, even when saved and
+reloaded on the way. `check` does the same for every timeline in a save file. `sweep` repeats an
+experiment over many seeds. Sweep results are frequencies in this model, not probabilities of
 real events.
 
 ## Test it
@@ -60,7 +70,7 @@ real events.
 | --- | --- |
 | `src/GeoLab.Simulation` | The world and its rules. No dependencies, no floating point |
 | `src/GeoLab.Engine` | Window, main loop, drawing, text, input and interface controls |
-| `src/GeoLab.Game` | The map and panels that show the simulation |
+| `src/GeoLab.Game` | The main menu, and the map and panels that show the simulation |
 | `src/GeoLab.Headless` | Command-line experiments |
 | `scenarios` | Scenario files |
 | `docs` | [Architecture](docs/architecture.md), [simulation model](docs/simulation.md), [roadmap](docs/roadmap.md) |

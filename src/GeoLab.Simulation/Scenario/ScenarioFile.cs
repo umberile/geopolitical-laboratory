@@ -1,3 +1,4 @@
+using GeoLab.Simulation.Core;
 using GeoLab.Simulation.Model;
 
 namespace GeoLab.Simulation.Scenario;
@@ -14,7 +15,8 @@ public sealed record ScenarioFile
     public required string Id { get; init; }
     public required string Name { get; init; }
     public string Description { get; init; } = "";
-    public required DateTime Start { get; init; }
+    /// <summary>Any date from 9999 BC to AD 9999. Years before 1 are negative, and year 0 is 1 BC.</summary>
+    public required SimDate Start { get; init; }
     public PresentationDef Presentation { get; init; } = new();
     public RulesDef Rules { get; init; } = new();
     public required List<CountryDef> Countries { get; init; }

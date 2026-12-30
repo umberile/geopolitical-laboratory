@@ -1,3 +1,4 @@
+using GeoLab.Simulation.Core;
 using GeoLab.Simulation.Model;
 using GeoLab.Simulation.Scenario;
 
@@ -14,7 +15,7 @@ internal static class TestWorlds
     /// </summary>
     public static ScenarioFile Duel(long redStock = 100_000, bool war = true) => new()
     {
-        FormatVersion = 1, Id = "duel", Name = "Duel", Start = new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Unspecified),
+        FormatVersion = 1, Id = "duel", Name = "Duel", Start = new SimDate(2000, 1, 1),
         Countries =
         [
             Country("red", redStock) with { Aggression = 9000, AttackThreshold = 12_000, Objectives = [new() { Region = "blue-home", Priority = 9000 }] },

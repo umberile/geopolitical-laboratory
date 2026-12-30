@@ -1,0 +1,305 @@
+using System.Globalization;
+using System.Numerics;
+using GeoLab.Engine.Graphics;
+using GeoLab.Simulation;
+using GeoLab.Simulation.Core;
+using GeoLab.Simulation.Events;
+using GeoLab.Simulation.Timelines;
+
+namespace GeoLab.Game;
+
+/// <summary>The parts of the panels that travel in time, compare timelines and change the world.</summary>
+internal sealed partial class Hud
+{
+    private readonly Dictionary<string, string> _drafts = new(StringComparer.Ordinal);
+    private int _jumps = driver.Experiment.Jumps, _timeline = driver.Experiment.Current.Id;
+    private (long Tick, string Headline) _event;
+    private bool _editing;
+    private Timeline? _other;
+    private int _doomed = -1;
+    private long _comparedAt = -1;
+    private float _sinceCompared;
+
+    private Experiment Lab => driver.Experiment;
+
+    /// <summary>Runs the scenario again from the start with the next seed, keeping what came before.</summary>
+    public void StartOver()
+    {
+        driver.Paused = true;
+        var t = Lab.StartOver(Lab.Timelines.Max(t => t.Seed) + 1);
+        notify($"Started timeline '{t.Name}' from the beginning. Earlier timelines are kept.");
+    }
+
+    /// <summary>After a jump in time, forgets whatever belonged to the hour that was left.</summary>
+    private void FollowJumps()
+    {
+        var events = w.Events.All;
+        if (Selected.Kind == SelectionKind.Event && Selected.Index < events.Count && _jumps == Lab.Jumps) _event = (events[Selected.Index].Tick, events[Selected.Index].Headline);
+        if (_jumps == Lab.Jumps && _timeline == Lab.Current.Id) return;
+        if (_jumps != Lab.Jumps)
+        {
+            map.Snap();
+            if (Selected.Kind == SelectionKind.Event && (Selected.Index >= events.Count || (events[Selected.Index].Tick, events[Selected.Index].Headline) != _event)) Select(Selection.None);
+            _seen = events.Count;
+            ui.ResetScroll("dispatches");
+        }
+        if (_timeline != Lab.Current.Id && _other == Lab.Current) _other = null;
+        (_jumps, _timeline, _comparedAt) = (Lab.Jumps, Lab.Current.Id, -1);
+        _drafts.Clear();
+    }
+
+    private void DrawTabs(Rect r)
+    {
+        float half = (r.Width - Pad * 2 - 4) / 2;
+        if (ui.Button(new Rect(r.X + Pad, r.Y + 10, half, 28), "Dispatches", !_showTimelines)) _showTimelines = false;
+        string label = Lab.Timelines.Count == 1 ? "Timelines" : $"Timelines ({Lab.Timelines.Count})";
+        if (ui.Button(new Rect(r.X + Pad + half + 4, r.Y + 10, half, 28), label, _showTimelines)) _showTimelines = true;
+    }
+
+    // ---- Time strip -------------------------------------------------------------------------
+
+    /// <summary>The recorded history of this timeline. Drag along it to revisit any hour.</summary>
+    private void DrawStrip(Rect r)
+    {
+        ui.Panel(r);
+        var line = Lab.Current;
+        float x = r.Right - Pad;
+        if (ui.Button(new Rect(x - 92, r.Y + 8, 92, 24), "Branch here", tooltip: "Start a new timeline from this hour and leave this one as it is", size: Small))
+        {
+            var branch = Lab.Branch();
+            _showTimelines = true;
+            notify($"Started '{branch.Name}'. '{line.Name}' is kept as it was.");
+            return;
+        }
+        if (Lab.Rewound && ui.Button(new Rect(x - 170, r.Y + 8, 74, 24), "Latest", tooltip: "Go to the last simulated hour", size: Small)) Lab.GoTo(line.End);
+        string state = Lab.Rewound ? $"Watching the past: day {w.Tick / 24 + 1} of {line.End / 24 + 1}" : $"At the latest hour, day {w.Tick / 24 + 1}";
+        float room = r.Width - Pad * 2 - 180;
+        string name = _t.Strong.Truncate(line.Name, Body, room * 0.45f);
+        _c.Text(_t.Strong, name, new(r.X + Pad, r.Y + 10), Body, _t.Ink);
+        float after = _t.Strong.Measure(name, Body) + 12;
+        _c.Text(_t.Text, _t.Text.Truncate(state, Small, room - after), new(r.X + Pad + after, r.Y + 12), Small, Lab.Rewound ? _t.Accent : _t.Muted);
+
+        ui.Tooltip(new Rect(r.X + Pad, r.Y + 6, room, 28), "Drag the marker below to revisit any hour. Marks above the line are captures and changes. Marks below it are branches.");
+
+        var track = new Rect(r.X + Pad, r.Y + 48, r.Width - Pad * 2, 6);
+        long end = Math.Max(1, line.End);
+        float At(long tick) => track.X + track.Width * tick / end;
+        _c.FillRect(track, _t.Raised);
+        _c.FillRect(track with { Width = At(w.Tick) - track.X }, _t.Edge.Mix(_t.Muted, 0.5f));
+        float last = -10;
+        foreach (var e in line.Events)
+        {
+            // Captures and national decisions are landmarks. More than one per few pixels is noise.
+            if (e.Kind is not (EventKind.RegionCaptured or EventKind.RegionLiberated or EventKind.Intervention)) continue;
+            float mark = At(e.Tick);
+            bool change = e.Kind == EventKind.Intervention;
+            if (!change && mark - last < 3) continue;
+            last = mark;
+            var color = change ? _t.Accent : _countries[e.Countries[0]];
+            _c.FillRect(new Rect(mark - 1, track.Y - (change ? 9 : 5), 2, change ? 9 : 5), color.WithAlpha(e.Tick > w.Tick ? 0.45f : 1));
+        }
+        foreach (var t in Lab.Timelines)
+        {
+            if (t.Parent == line.Id && t.BranchTick <= line.End) _c.FillRect(new Rect(At(t.BranchTick) - 1, track.Bottom, 2, 7), _t.Ink);
+        }
+        float head = At(w.Tick);
+        _c.FillRect(new Rect(head - 2, track.Y - 6, 4, track.Height + 12), _t.Accent);
+
+        var grip = track.Inset(-6, -10);
+        if (line.End > 0 && ui.Drag("strip", grip, track, out float share))
+        {
+            driver.Paused = true;
+            Lab.GoTo((long)MathF.Round(share * line.End));
+        }
+    }
+
+    // ---- Timelines --------------------------------------------------------------------------
+
+    private void DrawTimelines(Rect r)
+    {
+        ui.Panel(r);
+        DrawTabs(r);
+        var view = new Rect(r.X + 1, r.Y + 46, r.Width - 4, r.Height - 48);
+        float top = ui.BeginScroll("timelines", view);
+        _x = view.X + Pad - 1;
+        _y = top + 4;
+        _width = view.Width - Pad * 2 + 2;
+        Timeline? open = null, delete = null;
+        foreach (var t in Lab.Timelines)
+        {
+            bool current = t == Lab.Current;
+            var row = new Rect(_x - 4, _y, _width + 8, 84);
+            _c.FillRect(row, current ? _t.Raised.Mix(_t.Accent, 0.13f) : _t.Raised.WithAlpha(0.55f));
+            if (current)
+            {
+                _c.FillRect(row with { Width = 3 }, _t.Accent);
+                string name = _drafts.GetValueOrDefault("timeline", t.Name);
+                bool typing = ui.TextField("timeline", new Rect(row.X + 10, row.Y + 6, row.Width - 18, 26), ref name, Experiment.NameLimit);
+                _drafts["timeline"] = name;
+                if (typing || !ui.Typing && name != t.Name)
+                {
+                    Lab.Rename(t, name);
+                    _drafts.Remove("timeline");
+                }
+            }
+            else _c.Text(_t.Strong, _t.Strong.Truncate(t.Name, 16, row.Width - 22), new(row.X + 12, row.Y + 8), 16, _t.Ink);
+
+            var parent = Lab.Timelines.FirstOrDefault(p => p.Id == t.Parent);
+            string origin = t.Parent < 0 ? $"From the start, seed {t.Seed}" : $"From '{parent?.Name ?? "a deleted timeline"}', day {t.BranchTick / 24 + 1}";
+            _c.Text(_t.Text, _t.Text.Truncate($"{Count((int)(t.End / 24 + 1), "day")}, {Count(t.Interventions.Count, "change")}. {origin}", Small, row.Width - 22), new(row.X + 12, row.Y + 34), Small, _t.Muted);
+            if (!current)
+            {
+                if (ui.Button(new Rect(row.X + 10, row.Y + 54, 60, 24), "Open", tooltip: "Watch this timeline at the same hour", size: Small)) open = t;
+                bool compared = _other == t;
+                if (ui.Button(new Rect(row.X + 74, row.Y + 54, 78, 24), "Compare", compared, "Mark on the map what this timeline does differently", Small))
+                {
+                    _other = compared ? null : t;
+                    _comparedAt = -1;
+                }
+                bool sure = _doomed == t.Id;
+                if (ui.Button(new Rect(row.Right - 70, row.Y + 54, 62, 24), sure ? "Really?" : "Delete", sure, sure ? "Click again to delete it for good" : null, Small))
+                {
+                    if (sure) delete = t;
+                    else _doomed = t.Id;
+                }
+            }
+            else _c.Text(_t.Text, "Open now", new(row.X + 12, row.Y + 58), Small, _t.Accent);
+            _y += 90;
+        }
+        if (ui.Button(new Rect(_x - 4, _y, _width + 8, 30), "New run with other luck", tooltip: "Same start, next seed (R). Nothing is lost.", size: Body)) StartOver();
+        _y += 38;
+        if (_other is not null) ShowContrast(_other);
+        ui.EndScroll("timelines", _y - top + 10);
+
+        if (open is not null) Lab.Open(open);
+        if (delete is null) return;
+        if (_other == delete) _other = null;
+        Lab.Delete(delete);
+        _doomed = -1;
+    }
+
+    private void UpdateContrast(float seconds)
+    {
+        _sinceCompared += seconds;
+        if (_other is null)
+        {
+            map.Contrast = null;
+            return;
+        }
+        // Rebuilding the other world takes a few milliseconds, so not on every hour of a fast run.
+        if (_comparedAt == w.Tick || _comparedAt >= 0 && !driver.Paused && _sinceCompared < 0.5f) return;
+        (_comparedAt, _sinceCompared) = (w.Tick, 0);
+        map.Contrast = Comparison.With(Lab, _other);
+    }
+
+    private void ShowContrast(Timeline other)
+    {
+        Heading("Compared with " + _t.Strong.Truncate($"'{other.Name}'", 16, _width - 112));
+        if (map.Contrast is not { } c)
+        {
+            Paragraph($"That timeline has only been simulated to day {other.End / 24 + 1}. Open it and let it run to compare this hour.", _t.Muted);
+            return;
+        }
+        Paragraph(c.FirstDifference is { } split ? $"The records first differ on {Stamp(split)}." : "Nothing recorded so far is different.", _t.Muted);
+        Paragraph(c.DifferentRegions.Count == 0 ? "The same countries hold every region." : $"{Count(c.DifferentRegions.Count, "region")} held by someone else there, ringed on the map in that country's colour.", _t.Muted);
+        Space(6);
+        _c.Text(_t.Text, "Here / there", new(_x, _y), Small, _t.Muted);
+        _c.Text(_t.Text, "Regions", new(_x + _width - 100, _y), Small, _t.Muted, Align.Right);
+        _c.Text(_t.Text, "Lost", new(_x + _width, _y), Small, _t.Muted, Align.Right);
+        _y += 20;
+        foreach (var n in c.Countries)
+        {
+            _c.FillRect(new Rect(_x, _y + 4, 3, 13), _countries[n.Country]);
+            _c.Text(_t.Text, _t.Text.Truncate(w.Countries[n.Country].Name, Body, _width - 170), new(_x + 9, _y), Body, _t.Ink);
+            _c.Text(_t.Text, $"{n.RegionsHere} / {n.RegionsThere}", new(_x + _width - 100, _y), Body, n.RegionsHere == n.RegionsThere ? _t.Muted : _t.Accent, Align.Right);
+            _c.Text(_t.Text, $"{Thousands(n.CasualtiesHere)} / {Thousands(n.CasualtiesThere)}", new(_x + _width, _y), Body, n.CasualtiesHere == n.CasualtiesThere ? _t.Muted : _t.Ink, Align.Right);
+            _y += 21;
+        }
+    }
+
+    private static string Thousands(long n) => n < 1000 ? n.ToString(CultureInfo.InvariantCulture) : (n / 1000f).ToString("0.0", CultureInfo.InvariantCulture) + "k";
+
+    // ---- Changing the world -----------------------------------------------------------------
+
+    /// <summary>Draws the edit button, and the editor when it is open. Returns true if the editor took the panel.</summary>
+    private bool EditSection(string kind, string id)
+    {
+        if (ui.Button(new Rect(_x, _y, _width, 28), _editing ? "Done" : "Change something", _editing, _editing ? null : "Pauses, and lets you alter conditions. The simulation decides what follows.", Body))
+        {
+            _editing = !_editing;
+            _drafts.Clear();
+            if (_editing) driver.Paused = true;
+        }
+        _y += 38;
+        if (!_editing) return false;
+        if (!driver.Paused)
+        {
+            Paragraph("Pause to change conditions.", _t.Muted);
+            return true;
+        }
+        Paragraph(Lab.Rewound ? "This hour already has a future. Your first change starts a new timeline and keeps this one." : "Each change is recorded and takes effect at this hour.", Lab.Rewound ? _t.Accent : _t.Muted);
+        Space(8);
+        foreach (var field in Interventions.Fields.Where(f => f.Kind == kind)) EditField(field, id);
+        if (kind != "country") return true;
+        Heading("War and peace");
+        int self = Selected.Index;
+        foreach (var c in w.Countries)
+        {
+            if (c.Index == self) continue;
+            bool war = w.Hostile(self, c.Index), allied = w.Friendly(self, c.Index);
+            _c.Text(_t.Text, _t.Text.Truncate(c.Name, Body, _width - 190), new(_x, _y + 4), Body, _countries[c.Index]);
+            if (allied) _c.Text(_t.Text, "Allied", new(_x + _width, _y + 4), Body, _t.Muted, Align.Right);
+            else
+            {
+                _c.Text(_t.Text, war ? "At war" : "At peace", new(_x + _width - 112, _y + 4), Body, _t.Muted, Align.Right);
+                if (ui.Button(new Rect(_x + _width - 104, _y, 104, 26), war ? "Make peace" : "Declare war", size: Small)) Change("relation", $"{id}/{c.Def.Id}", "war", war ? 0 : 1);
+            }
+            _y += 32;
+        }
+        return true;
+    }
+
+    private void EditField(EditableField field, string id)
+    {
+        long value = Interventions.Read(w, field.Kind, id, field.Name);
+        if (field.Max <= 100_000)
+        {
+            // Shares move in whole percents, odds in tenths.
+            long step = field.Max == Fx.One ? 100 : 1000, span = field.Max - field.Min;
+            float share = (float)(value - field.Min) / span;
+            bool done = ui.Slider(field.Name, new Rect(_x + 2, _y + 25, _width - 6, 6), ref share, _t.Muted);
+            long chosen = Math.Clamp(((long)MathF.Round(share * span) + field.Min + step / 2) / step * step, field.Min, field.Max);
+            if (!done && Math.Abs(chosen - value) < step) chosen = value;
+            _c.Text(_t.Text, field.Label, new(_x, _y), Body, _t.Ink);
+            _c.Text(_t.Text, field.Max == Fx.One ? Fx.Percent((int)chosen) : $"{Fx.Times((int)chosen)} to 1", new(_x + _width, _y), Body, chosen == value ? _t.Muted : _t.Accent, Align.Right);
+            if (done && chosen != value) Change(field.Kind, id, field.Name, chosen);
+            _y += 42;
+            return;
+        }
+        _c.Text(_t.Text, field.Label, new(_x, _y + 5), Body, _t.Ink);
+        string text = _drafts.GetValueOrDefault(field.Name, value.ToString(CultureInfo.InvariantCulture)), before = text;
+        bool entered = ui.TextField(field.Name, new Rect(_x + _width - 158, _y, 100, 28), ref text, 12);
+        if (text != before) _drafts[field.Name] = text;
+        bool changed = text != value.ToString(CultureInfo.InvariantCulture);
+        if ((ui.Button(new Rect(_x + _width - 52, _y, 52, 28), "Set", changed, size: Small) || entered) && changed)
+        {
+            if (long.TryParse(text, NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out long amount)) Change(field.Kind, id, field.Name, amount);
+            else notify($"{field.Label} must be a whole number.");
+            _drafts.Remove(field.Name);
+        }
+        _y += 38;
+    }
+
+    private void Change(string kind, string target, string field, long value)
+    {
+        string old = Lab.Current.Name;
+        try
+        {
+            if (Lab.Intervene(kind, target, field, value) is { } branch) notify($"Started '{branch.Name}' from this hour. '{old}' is kept as it was.");
+        }
+        catch (ArgumentException e)
+        {
+            notify(e.Message);
+        }
+    }
+}

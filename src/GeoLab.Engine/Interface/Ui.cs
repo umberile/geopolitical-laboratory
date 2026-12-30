@@ -19,7 +19,8 @@ public sealed record Theme
 
 /// <summary>
 /// Immediate-mode controls: each frame the game states what is on screen, and calls return what
-/// the user did. Only scroll positions are remembered between frames.
+/// the user did. Only scroll positions, the focused text field and a drag in progress are
+/// remembered between frames.
 /// </summary>
 public sealed class Ui(Theme theme)
 {
@@ -29,23 +30,37 @@ public sealed class Ui(Theme theme)
     private Canvas _canvas = null!;
     private Input _input = null!;
     private string? _tooltip;
-    private string? _dragging;
+    private string? _dragging, _dropped, _focus;
+    private bool _focusDrawn;
+    private float _draft;
 
     public Theme Theme { get; } = theme;
 
+    /// <summary>
+    /// When false, controls are drawn but ignore the pointer. Used for what lies under a dialog.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
+    /// <summary>True while a text field has focus, so letters must not act as shortcuts.</summary>
+    public bool Typing => _focus is not null;
+
     public void Begin(Canvas canvas, Input input)
     {
+        Enabled = true;
+        if (!_focusDrawn) _focus = null;
+        _focusDrawn = false;
         _canvas = canvas;
         _input = input;
         _tooltip = null;
         _panels.Clear();
         _views.Clear();
-        if (!input.Down(MouseButton.Left)) _dragging = null;
+        _dropped = null;
+        if (!input.Down(MouseButton.Left)) (_dropped, _dragging) = (_dragging, null);
     }
 
     /// <summary>Draws the tooltip last, above everything else.</summary>
     public void End()
     {
+        _input.WantsText = Typing;
         if (_tooltip is null) return;
         const float size = 14;
         var lines = Theme.Text.Wrap(_tooltip, size, 300);
@@ -69,7 +84,7 @@ public sealed class Ui(Theme theme)
     }
 
     public bool Hovers(Rect r) =>
-        _dragging is null && r.Contains(_input.Mouse) && (!_views.TryPeek(out var view) || view.Contains(_input.Mouse));
+        Enabled && _dragging is null && r.Contains(_input.Mouse) && (!_views.TryPeek(out var view) || view.Contains(_input.Mouse));
 
     public bool Clicks(Rect r) => Hovers(r) && _input.Clicked(MouseButton.Left);
 
@@ -110,6 +125,81 @@ public sealed class Ui(Theme theme)
     }
 
     /// <summary>
+    /// True while the pointer is held after being pressed inside <paramref name="grip"/>. The result
+    /// is its position along the track, from 0 to 1.
+    /// </summary>
+    public bool Drag(string id, Rect grip, Rect track, out float share)
+    {
+        if (Clicks(grip)) _dragging = id;
+        share = Math.Clamp((_input.Mouse.X - track.X) / track.Width, 0, 1);
+        return _dragging == id;
+    }
+
+    /// <summary>
+    /// A meter that can be dragged. <paramref name="share"/> follows the pointer during the drag, and
+    /// the result is true once, when it is let go.
+    /// </summary>
+    public bool Slider(string id, Rect r, ref float share, Color color)
+    {
+        var grip = r.Inset(-4, -7);
+        bool active = Drag(id, grip, r, out float now), done = _dropped == id;
+        if (active) _draft = now;
+        if (active || done) share = _draft;
+        Meter(r, share, color);
+        float x = r.X + r.Width * Math.Clamp(share, 0, 1);
+        _canvas.FillRect(new Rect(x - 2, r.Y - 4, 4, r.Height + 8), active || Hovers(grip) ? Theme.Accent : Theme.Ink);
+        return done;
+    }
+
+    /// <summary>One line of editable text. Returns true when the player presses Enter in it.</summary>
+    public bool TextField(string id, Rect r, ref string text, int limit, string hint = "", float size = 15)
+    {
+        if (Enabled && _input.Clicked(MouseButton.Left))
+        {
+            if (Hovers(r)) _focus = id;
+            else if (_focus == id) _focus = null;
+        }
+        bool focused = _focus == id, entered = false;
+        if (focused)
+        {
+            _focusDrawn = true;
+            foreach (var rune in _input.Typed.EnumerateRunes())
+            {
+                if (rune.Value == '\b')
+                {
+                    // Remove a whole character, even one stored as two units.
+                    if (text.Length > 0) text = text[..^(text.Length > 1 && char.IsLowSurrogate(text[^1]) ? 2 : 1)];
+                }
+                else if (!System.Text.Rune.IsControl(rune) && text.Length + rune.Utf16SequenceLength <= limit) text += rune;
+            }
+            entered = _input.Pressed(Key.Enter);
+            if (entered || _input.Pressed(Key.Escape)) _focus = null;
+        }
+        _canvas.FillRect(r, Theme.Raised);
+        _canvas.StrokeRect(r, focused ? Theme.Accent : Theme.Edge);
+        float y = r.Center.Y - Theme.Text.LineHeight(size) / 2;
+        _canvas.PushClip(r.Inset(6, 0));
+        float width = Theme.Text.Measure(text, size);
+        // Keep the end in view, since that is where typing happens.
+        float x = r.X + 9 - Math.Max(0, width - (r.Width - 22));
+        if (text.Length > 0) _canvas.Text(Theme.Text, text, new(x, y), size, Theme.Ink);
+        else if (!focused) _canvas.Text(Theme.Text, hint, new(x, y), size, Theme.Muted);
+        if (focused) _canvas.FillRect(new Rect(x + width + 1, r.Y + 6, 1.5f, r.Height - 12), Theme.Accent);
+        _canvas.PopClip();
+        return entered;
+    }
+
+    public void Focus(string id) => (_focus, _focusDrawn) = (id, true);
+
+    /// <summary>Dims everything drawn so far and keeps the pointer from the map, ready for a dialog.</summary>
+    public void Dim()
+    {
+        var all = new Rect(0, 0, _canvas.Size.X, _canvas.Size.Y);
+        _canvas.FillRect(all, Color.Black.WithAlpha(0.55f));
+        _panels.Add(all);
+    }
+
+    /// <summary>
     /// Starts a clipped, scrolling area and returns the top of its content. Finish with
     /// <see cref="EndScroll"/>, passing the same id and the content's full height.
     /// </summary>
@@ -125,13 +215,13 @@ public sealed class Ui(Theme theme)
         var view = _views.Pop();
         float limit = Math.Max(0, contentHeight - view.Height);
         float offset = _scroll.GetValueOrDefault(id);
-        if (_dragging is null && view.Contains(_input.Mouse)) offset -= _input.Wheel * 48;
+        if (Enabled && _dragging is null && view.Contains(_input.Mouse)) offset -= _input.Wheel * 48;
 
         if (limit > 0)
         {
             var track = new Rect(view.Right - 5, view.Y, 5, view.Height);
             float length = Math.Max(24, view.Height * view.Height / contentHeight);
-            if (track.Contains(_input.Mouse) && _input.Clicked(MouseButton.Left)) _dragging = id;
+            if (Enabled && track.Contains(_input.Mouse) && _input.Clicked(MouseButton.Left)) _dragging = id;
             if (_dragging == id) offset = (_input.Mouse.Y - view.Y - length / 2) / (view.Height - length) * limit;
             offset = Math.Clamp(offset, 0, limit);
             _canvas.FillRect(new Rect(track.X + 1, view.Y + offset / limit * (view.Height - length), 3, length), Theme.Edge.Mix(Theme.Muted, 0.4f));

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using GeoLab.Simulation;
-using GeoLab.Simulation.Scenario;
+using GeoLab.Simulation.Timelines;
 
 namespace GeoLab.Game;
 
@@ -8,25 +8,16 @@ namespace GeoLab.Game;
 /// Decides how many simulated hours pass per real second. This is the only link between real time
 /// and simulated time, and it only chooses when to step, never what a step does.
 /// </summary>
-internal sealed class SimulationDriver
+internal sealed class SimulationDriver(Experiment experiment)
 {
     private static readonly int[] HoursPerSecond = [2, 6, 24, 96];
     private static readonly TimeSpan UpdateBudget = TimeSpan.FromMilliseconds(10);
 
-    private readonly ScenarioFile _scenario;
     private double _owed;
 
-    public SimulationDriver(ScenarioFile scenario, ulong seed, int hours)
-    {
-        _scenario = scenario;
-        Seed = seed;
-        Simulator = new Simulator(scenario, seed);
-        Simulator.Run(hours);
-    }
-
     public const int SpeedCount = 4;
-    public Simulator Simulator { get; private set; }
-    public ulong Seed { get; private set; }
+    public Experiment Experiment { get; } = experiment;
+    public Simulator Simulator => Experiment.Simulator;
     public bool Paused { get; set; } = true;
     /// <summary>From 1 to <see cref="SpeedCount"/>.</summary>
     public int Speed { get; private set; } = 2;
@@ -44,14 +35,6 @@ internal sealed class SimulationDriver
         Paused = false;
     }
 
-    public void Restart(ulong seed)
-    {
-        Seed = seed;
-        Simulator = new Simulator(_scenario, seed);
-        Paused = true;
-        _owed = 0;
-    }
-
     public void Update(float seconds)
     {
         if (Paused)
@@ -64,7 +47,7 @@ internal sealed class SimulationDriver
         while (_owed >= 1)
         {
             long before = Stopwatch.GetTimestamp();
-            Simulator.Step();
+            Experiment.Step();
             StepMilliseconds += (Stopwatch.GetElapsedTime(before).TotalMilliseconds - StepMilliseconds) * 0.05;
             _owed -= 1;
             // On a slow machine, run slower than asked instead of freezing the window.

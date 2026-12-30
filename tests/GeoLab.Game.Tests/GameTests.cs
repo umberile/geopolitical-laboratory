@@ -1,7 +1,9 @@
 using System.Numerics;
 using GeoLab.Simulation;
+using GeoLab.Simulation.Core;
 using GeoLab.Simulation.Model;
 using GeoLab.Simulation.Scenario;
+using GeoLab.Simulation.Timelines;
 
 namespace GeoLab.Game.Tests;
 
@@ -21,7 +23,7 @@ public class GameTests
     [Fact]
     public void TheClockStartsPausedAndPausingStopsIt()
     {
-        var driver = new SimulationDriver(Scenario, 1, 0);
+        var driver = new SimulationDriver(new Experiment(Scenario, 1));
         Assert.Equal(0, HoursAfter(driver, 120));
         driver.SetSpeed(2);
         Assert.InRange(HoursAfter(driver, 120), 11, 12);
@@ -34,7 +36,7 @@ public class GameTests
     {
         var hours = Enumerable.Range(1, SimulationDriver.SpeedCount).Select(speed =>
         {
-            var driver = new SimulationDriver(Scenario, 1, 0);
+            var driver = new SimulationDriver(new Experiment(Scenario, 1));
             driver.SetSpeed(speed);
             return HoursAfter(driver, 60);
         }).ToList();
@@ -45,7 +47,7 @@ public class GameTests
     [Fact]
     public void WatchingDoesNotChangeTheOutcome()
     {
-        var driver = new SimulationDriver(Scenario, 9, 0);
+        var driver = new SimulationDriver(new Experiment(Scenario, 9));
         driver.SetSpeed(4);
         HoursAfter(driver, 45);
         driver.SetSpeed(1);
@@ -56,14 +58,39 @@ public class GameTests
         Assert.Equal(plain.StateHash(), driver.Simulator.StateHash());
     }
 
+    [Theory]
+    [InlineData("My war", "My war")]
+    [InlineData("../../etc/passwd", "______etc_passwd")]
+    [InlineData("a:b*c?", "a_b_c_")]
+    [InlineData("nul", "nul_")]
+    [InlineData("  ", "Untitled")]
+    [InlineData("Ostfront Ä 1985", "Ostfront Ä 1985")]
+    public void SaveNamesAreSafeOnEverySystem(string title, string expected) => Assert.Equal(expected, Library.FileName(title));
+
     [Fact]
-    public void RestartingUsesTheNewSeedFromTheBeginning()
+    public void TheMenuListsScenariosByDateAndExplainsBrokenFiles()
     {
-        var driver = new SimulationDriver(Scenario, 1, 100);
-        driver.Restart(2);
-        Assert.True(driver.Paused);
-        Assert.Equal(2UL, driver.Seed);
-        Assert.Equal(new Simulator(Scenario, 2).StateHash(), driver.Simulator.StateHash());
+        string root = Path.Combine(AppContext.BaseDirectory, "library-test"), scenarios = Path.Combine(root, "scenarios"), saves = Path.Combine(root, "saves");
+        if (Directory.Exists(root)) Directory.Delete(root, true);
+        var library = new Library(scenarios, saves);
+        Assert.Empty(library.Scenarios());
+        Assert.Empty(library.Saves());
+
+        Directory.CreateDirectory(scenarios);
+        File.WriteAllText(Path.Combine(scenarios, "a.json"), ScenarioLoader.Serialize(Scenario));
+        File.WriteAllText(Path.Combine(scenarios, "b.json"), ScenarioLoader.Serialize(Scenario with { Name = "Old", Start = SimDate.Parse("-0479-08-01") }));
+        File.WriteAllText(Path.Combine(scenarios, "c.json"), "{");
+        var found = library.Scenarios();
+        Assert.Equal(["Old", "The Sarn Theater", null], found.Select(e => e.Scenario?.Name));
+        Assert.NotEmpty(found[2].Problem);
+
+        SaveFile.Write(library.PathFor("First"), new Experiment(Scenario, 1));
+        File.WriteAllText(library.PathFor("Broken"), "nonsense");
+        Assert.True(library.Exists("First"));
+        var listed = library.Saves();
+        Assert.Equal("", listed.Single(s => s.Name == "First").Problem);
+        Assert.NotEmpty(listed.Single(s => s.Name == "Broken").Problem);
+        Directory.Delete(root, true);
     }
 
     [Fact]

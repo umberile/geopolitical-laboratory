@@ -5,7 +5,7 @@ namespace GeoLab.Engine.Platform;
 public enum Key
 {
     Unknown, Space, Escape, Enter, Tab, Left, Right, Up, Down, Home, PageUp, PageDown, Plus, Minus,
-    A, D, S, W, R, N1, N2, N3, N4, N5, F3, F11, F12,
+    A, D, S, W, R, N1, N2, N3, N4, N5, F3, F5, F11, F12,
 }
 
 public enum MouseButton { Left, Middle, Right }
@@ -21,6 +21,10 @@ public sealed class Input
 
     public Vector2 Mouse { get; private set; } = new(-1, -1);
     public float Wheel { get; private set; }
+    /// <summary>Text typed this frame, with '\b' for each backspace. Empty unless text is wanted.</summary>
+    public string Typed { get; private set; } = "";
+    /// <summary>Set while a text field has focus, so the system knows to send text.</summary>
+    public bool WantsText { get; set; }
 
     public bool Held(Key key) => _held.Contains(key);
     /// <summary>True on the frame the key goes down. Automatic repeats do not count.</summary>
@@ -35,6 +39,7 @@ public sealed class Input
         Array.Clear(_clicked);
         Array.Clear(_released);
         Wheel = 0;
+        Typed = "";
     }
 
     internal void KeyDown(Key key)
@@ -53,6 +58,11 @@ public sealed class Input
     }
 
     internal void Scroll(float amount) => Wheel += amount;
+
+    internal void Type(string text)
+    {
+        if (WantsText) Typed += text;
+    }
 
     /// <summary>Forgets held keys, so none stick when the window loses focus.</summary>
     internal void Reset()

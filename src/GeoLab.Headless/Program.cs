@@ -5,20 +5,23 @@ using GeoLab.Simulation.Core;
 using GeoLab.Simulation.Events;
 using GeoLab.Simulation.Model;
 using GeoLab.Simulation.Scenario;
+using GeoLab.Simulation.Timelines;
 
 const string usage = """
     Runs Geopolitical Laboratory without a window.
 
       geolab-headless run     <scenario.json> [--seed N] [--days N] [--importance 1-3] [--why] [--forces]
       geolab-headless verify  <scenario.json> [--seed N] [--days N]
+      geolab-headless check   <save.geolab>
       geolab-headless sweep   <scenario.json> [--seed N] [--days N] [--runs N]
 
     run     prints the event history and the final situation
-    verify  runs the same experiment twice and compares every hour
+    verify  runs the same experiment three times, saving and reloading one, and compares every hour
+    check   simulates every timeline in a save again from the start and compares the results
     sweep   repeats the experiment with consecutive seeds and counts the outcomes
     """;
 
-if (args.Length < 2 || args[0] is not ("run" or "verify" or "sweep"))
+if (args.Length < 2 || args[0] is not ("run" or "verify" or "sweep" or "check"))
 {
     Console.Error.WriteLine(usage);
     return 2;
@@ -26,6 +29,7 @@ if (args.Length < 2 || args[0] is not ("run" or "verify" or "sweep"))
 
 try
 {
+    if (args[0] == "check") return Check(args[1]);
     var options = Options.Parse(args.AsSpan(2));
     var scenario = ScenarioLoader.LoadFile(args[1]);
     return args[0] switch
@@ -35,7 +39,7 @@ try
         _ => Sweep(scenario, options),
     };
 }
-catch (Exception e) when (e is ScenarioException or IOException or ArgumentException or UnauthorizedAccessException)
+catch (Exception e) when (e is ScenarioException or SaveException or IOException or ArgumentException or UnauthorizedAccessException)
 {
     Console.Error.WriteLine(e.Message);
     return 1;
@@ -50,7 +54,7 @@ static int Run(ScenarioFile scenario, Options o)
     var w = sim.World;
     foreach (var e in w.Events.All.Where(e => e.Importance >= o.Importance))
     {
-        Console.WriteLine($"{scenario.Start.AddHours(e.Tick):yyyy-MM-dd HH:mm}  #{e.Id,-4} {e.Headline}");
+        Console.WriteLine($"{scenario.Start.AddHours(e.Tick).ToString().Replace('T', ' ')}  #{e.Id,-4} {e.Headline}");
         if (!o.Why) continue;
         foreach (var c in e.Causes) Console.WriteLine($"                      because  {c.Factor}: {c.Detail}");
         foreach (var c in e.Changes) Console.WriteLine($"                      result   {c.Entity}, {c.Property}: {c.From} -> {c.To}");
@@ -81,19 +85,44 @@ static int Verify(ScenarioFile scenario, Options o)
 {
     var first = new Simulator(scenario, o.Seed);
     var second = new Simulator(scenario, o.Seed);
+    var saved = new Experiment(scenario, o.Seed);
+    int saves = 0;
     for (long hour = 0; hour <= o.Days * 24; hour++)
     {
-        if (first.StateHash() != second.StateHash())
+        ulong expected = first.StateHash();
+        if (expected != second.StateHash() || expected != saved.Simulator.StateHash())
         {
-            Console.WriteLine($"DIFFERENT at hour {hour}.");
+            Console.WriteLine($"DIFFERENT at hour {hour}{(expected == second.StateHash() ? ", after saving and reloading" : "")}.");
             return 1;
         }
         if (hour == o.Days * 24) break;
+        // An uneven interval, so that saves fall on every hour of the day.
+        if (hour % 61 == 0)
+        {
+            saved = SaveFile.Decode(SaveFile.Encode(saved));
+            saves++;
+        }
         first.Step();
         second.Step();
+        saved.Step();
     }
-    Console.WriteLine($"Identical for {o.Days * 24:N0} hours. Final state {first.StateHash():X16}.");
+    Console.WriteLine($"Identical for {o.Days * 24:N0} hours, including a run saved and reloaded {saves} times. Final state {first.StateHash():X16}.");
     return 0;
+}
+
+/// <summary>Simulates every timeline in a save again from its first hour and compares the result.</summary>
+static int Check(string path)
+{
+    var experiment = SaveFile.Read(path);
+    int bad = 0;
+    foreach (var t in experiment.Timelines)
+    {
+        var again = Simulator.Replay(experiment.Scenario, t.Seed, t.Interventions, t.End);
+        bool same = again.StateHash() == experiment.Visit(t, t.End).StateHash();
+        if (!same) bad++;
+        Console.WriteLine($"{(same ? "Matches  " : "DIFFERENT")}  {t.Name}: {t.End:N0} hours, seed {t.Seed}, {t.Interventions.Count} changes, state {again.StateHash():X16}");
+    }
+    return bad == 0 ? 0 : 1;
 }
 
 static int Sweep(ScenarioFile scenario, Options o)

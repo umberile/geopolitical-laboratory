@@ -5,40 +5,57 @@ using GeoLab.Engine.Platform;
 using GeoLab.Simulation.Core;
 using GeoLab.Simulation.Events;
 using GeoLab.Simulation.Model;
+using GeoLab.Simulation.Timelines;
 
 namespace GeoLab.Game;
 
-/// <summary>The command panels around the map: clock and layers, dispatches, and the inspector.</summary>
-internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
+/// <summary>The command panels around the map: clock and layers, dispatches, timelines, and the inspector.</summary>
+internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, Action<string> notify)
 {
-    private const float TopHeight = 52, LeftWidth = 316, RightWidth = 348, Gap = 10, Pad = 14;
+    private const float TopHeight = 52, LeftWidth = 316, RightWidth = 348, Gap = 10, Pad = 14, StripHeight = 74;
     private const float Body = 15, Small = 13;
 
+    private readonly World w = driver.Simulator.World;
     private readonly Theme _t = ui.Theme;
-    private readonly Color[] _countries = w.Countries.Select(c => Color.Parse(c.Def.Color).Mix(Color.White, 0.15f)).ToArray();
-    private readonly List<List<string>> _headlines = [];
+    private readonly Color[] _countries = driver.Simulator.World.Countries.Select(c => Color.Parse(c.Def.Color).Mix(Color.White, 0.15f)).ToArray();
+    private readonly Dictionary<string, List<string>> _headlines = new(StringComparer.Ordinal);
     private int _minimumImportance = 2, _seen;
+    private bool _showTimelines;
     private Canvas _c = null!;
 
     public Selection Selected { get; private set; } = Selection.None;
 
     /// <summary>The space between the panels, where the map should be framed.</summary>
     public static Rect MapArea(Vector2 size) =>
-        new(LeftWidth + Gap * 2, TopHeight + Gap * 2, size.X - LeftWidth - RightWidth - Gap * 4, size.Y - TopHeight - Gap * 3);
+        new(LeftWidth + Gap * 2, TopHeight + Gap * 2, size.X - LeftWidth - RightWidth - Gap * 4, size.Y - TopHeight - StripHeight - Gap * 4);
+
+    /// <summary>True on the frame the player asked for the in-game menu.</summary>
+    public bool MenuWanted { get; private set; }
 
     public void Select(Selection s, bool center = false)
     {
-        if (s != Selected) ui.ResetScroll("inspector");
+        if (s != Selected)
+        {
+            ui.ResetScroll("inspector");
+            _drafts.Clear();
+            if (s.Kind != Selected.Kind) _editing = false;
+        }
         Selected = s;
         if (center && s.Kind is not (SelectionKind.None or SelectionKind.Country)) map.Camera.LookAt(map.WorldPosition(s));
     }
 
-    public void Draw(Canvas canvas)
+    public void Draw(Canvas canvas, float seconds)
     {
         _c = canvas;
+        MenuWanted = false;
+        FollowJumps();
+        UpdateContrast(seconds);
         float height = canvas.Size.Y - TopHeight - Gap * 3;
         DrawTop(new Rect(Gap, Gap, canvas.Size.X - Gap * 2, TopHeight));
-        DrawDispatches(new Rect(Gap, TopHeight + Gap * 2, LeftWidth, height));
+        var left = new Rect(Gap, TopHeight + Gap * 2, LeftWidth, height);
+        if (_showTimelines) DrawTimelines(left);
+        else DrawDispatches(left);
+        DrawStrip(new Rect(LeftWidth + Gap * 2, canvas.Size.Y - StripHeight - Gap, canvas.Size.X - LeftWidth - RightWidth - Gap * 4, StripHeight));
         DrawInspector(new Rect(canvas.Size.X - RightWidth - Gap, TopHeight + Gap * 2, RightWidth, height));
     }
 
@@ -48,8 +65,9 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
     {
         ui.Panel(r);
         float y = r.Y + 10;
-        _c.Text(_t.Strong, w.Scenario.Name, new(r.X + Pad, y - 3), 18, _t.Ink);
-        _c.Text(_t.Text, w.Scenario.Presentation.Banner, new(r.X + Pad, y + 19), 11, _t.Accent, tracking: 0.8f);
+        if (ui.Button(new Rect(r.X + 10, y, 60, 32), "Menu", tooltip: "Save, open or leave (Esc)")) MenuWanted = true;
+        _c.Text(_t.Strong, _t.Strong.Truncate(w.Scenario.Name, 18, 230), new(r.X + 82, y - 3), 18, _t.Ink);
+        _c.Text(_t.Text, w.Scenario.Presentation.Banner, new(r.X + 82, y + 19), 11, _t.Accent, tracking: 0.8f);
 
         float x = r.Center.X - 210;
         if (ui.Button(new Rect(x, y, 74, 32), driver.Paused ? "Run" : "Pause", active: driver.Paused, tooltip: "Space")) driver.Paused = !driver.Paused;
@@ -59,8 +77,8 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
             if (ui.Button(new Rect(x, y, 29, 32), i.ToString(), !driver.Paused && driver.Speed == i, $"{SimulationDriver.Describe(i)} (key {i})")) driver.SetSpeed(i);
         }
         x += 14;
-        _c.Text(_t.Strong, w.Now.ToString("dd MMM yyyy").ToUpperInvariant(), new(x, y - 4), 20, _t.Ink);
-        _c.Text(_t.Text, $"{w.Now:HH:mm}   Day {w.Tick / 24 + 1}   Seed {driver.Seed}", new(x, y + 18), Small, _t.Muted);
+        _c.Text(_t.Strong, w.Now.ToDisplay().ToUpperInvariant(), new(x, y - 4), 20, _t.Ink);
+        _c.Text(_t.Text, $"{w.Now.Hour:00}:00   Day {w.Tick / 24 + 1}   Seed {w.Seed}", new(x, y + 18), Small, _t.Muted);
 
         x = r.Right - Pad;
         foreach (var layer in Enum.GetValues<MapLayer>().Reverse())
@@ -104,7 +122,7 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
     private void DrawDispatches(Rect r)
     {
         ui.Panel(r);
-        _c.Text(_t.Strong, "Dispatches", new(r.X + Pad, r.Y + 10), 18, _t.Ink);
+        DrawTabs(r);
         float x = r.Right - Pad;
         foreach (var (label, level, tip) in new[]
                  {
@@ -113,7 +131,7 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
         {
             float width = _t.Strong.Measure(label, Small) + 14;
             x -= width;
-            if (ui.Button(new Rect(x, r.Y + 11, width, 24), label, _minimumImportance == level, tip, Small))
+            if (ui.Button(new Rect(x, r.Y + 47, width, 22), label, _minimumImportance == level, tip, Small))
             {
                 _minimumImportance = level;
                 ui.ResetScroll("dispatches");
@@ -121,19 +139,20 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
             x -= 3;
         }
 
-        var view = new Rect(r.X + 1, r.Y + 46, r.Width - 4, r.Height - 48);
+        var view = new Rect(r.X + 1, r.Y + 76, r.Width - 4, r.Height - 78);
         const float line = 18;
         var events = w.Events.All;
-        // Text is wrapped once per event. Doing it every frame would grow slower as history does.
-        for (int i = _headlines.Count; i < events.Count; i++) _headlines.Add(_t.Text.Wrap(events[i].Headline, Body, view.Width - 40));
-        float Height(int i) => _headlines[i].Count * line + 26;
+        // Text is wrapped once per headline. Doing it every frame would grow slower as history does.
+        List<string> Lines(int i) => _headlines.TryGetValue(events[i].Headline, out var known) ? known
+            : _headlines[events[i].Headline] = _t.Text.Wrap(events[i].Headline, Body, view.Width - 40);
+        float Height(int i) => Lines(i).Count * line + 26;
         for (; _seen < events.Count; _seen++) if (events[_seen].Importance >= _minimumImportance) ui.ShiftScroll("dispatches", Height(_seen));
         float top = ui.BeginScroll("dispatches", view), y = top;
         for (int i = events.Count - 1; i >= 0; i--)
         {
             var e = events[i];
             if (e.Importance < _minimumImportance) continue;
-            var lines = _headlines[i];
+            var lines = Lines(i);
             var row = new Rect(view.X, y, view.Width - 6, Height(i));
             y += row.Height;
             if (row.Bottom < view.Y || row.Y > view.Bottom) continue;
@@ -149,7 +168,7 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
         ui.EndScroll("dispatches", y - top + 8);
     }
 
-    private string Stamp(long tick) => w.Scenario.Start.AddHours(tick).ToString("dd MMM, HH:mm");
+    private string Stamp(long tick) => w.Scenario.Start.AddHours(tick).ToShortDisplay();
 
     // ---- Inspector --------------------------------------------------------------------------
 
@@ -197,7 +216,7 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
         foreach (var (key, what) in new[]
                  {
                      ("Space, 1 to 4", "Pause, set speed"), ("Drag, wheel", "Move and zoom the map"), ("Arrows or WASD", "Move the map"),
-                     ("Home", "Show the whole theater"), ("Esc", "Clear the selection"), ("R", "Restart with the next seed"), ("F3", "Performance details"),
+                     ("Home", "Show the whole theater"), ("Esc", "Clear selection, open the menu"), ("R", "New run with other luck"), ("F5", "Save"), ("F3", "Performance details"),
                      ("F11, F12", "Full screen, screenshot"),
                  }) Row(key, what);
     }
@@ -205,6 +224,7 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
     private void ShowRegion(Region r)
     {
         Title(r.Name, _countries[r.Controller], r.Def.Capital ? $"Capital region, {r.Def.Terrain.ToString().ToLowerInvariant()}" : r.Def.Terrain.ToString());
+        if (EditSection("region", r.Def.Id)) return;
         CountryRow("Held by", r.Controller);
         if (r.Owner != r.Controller) CountryRow("Belongs to", r.Owner);
         MeterRow("Infrastructure", r.Infrastructure, CounterArt.Condition(r.Infrastructure));
@@ -258,6 +278,7 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
             History(e => e.Formations.Contains(f.Index));
             return;
         }
+        if (EditSection("formation", f.Def.Id)) return;
         RegionRow("Location", f.Location);
         Heading(f.Order.Kind switch
         {
@@ -300,6 +321,7 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
     private void ShowCountry(Country c)
     {
         Title(c.Name, _countries[c.Index], StanceName(c));
+        if (EditSection("country", c.Def.Id)) return;
         if (w.IsAtWar(c.Index) && c.StanceReason.Length > 0) Paragraph(c.StanceReason, _t.Muted);
         if (c.StanceEvent >= 0) EventLink("Decided", c.StanceEvent);
         if (c.Objective >= 0) RegionRow("Objective", c.Objective);

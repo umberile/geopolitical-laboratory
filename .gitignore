@@ -1,6 +1,7 @@
 # Project-local toolchain, caches and outputs
 .tools/
 artifacts/
+saves/
 bin/
 obj/
 TestResults/

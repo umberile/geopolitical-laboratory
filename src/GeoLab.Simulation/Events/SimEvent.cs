@@ -85,4 +85,12 @@ public sealed class EventLog
     }
 
     internal int NextId => _events.Count;
+
+    /// <summary>Goes back to the first events of a recorded history.</summary>
+    internal void Restore(IReadOnlyList<SimEvent> history, int count)
+    {
+        _events.Clear();
+        _hasher = new StateHasher();
+        for (int i = 0; i < count; i++) Add(history[i]);
+    }
 }

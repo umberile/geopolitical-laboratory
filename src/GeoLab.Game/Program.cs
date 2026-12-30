@@ -2,17 +2,19 @@ using System.Globalization;
 using GeoLab.Engine.Core;
 using GeoLab.Engine.Platform;
 using GeoLab.Game;
-using GeoLab.Simulation.Scenario;
 
 string home = AppContext.BaseDirectory;
 Log.Open(Path.Combine(home, "logs", "game.log"));
-var options = new StartOptions { ScenarioPath = Path.Combine(home, "scenarios", "test-theater.json") };
+var options = new StartOptions();
 try
 {
     options = StartOptions.Parse(args, options);
-    var scenario = ScenarioLoader.LoadFile(options.ScenarioPath);
-    using var window = new GameWindow($"Geopolitical Laboratory: {scenario.Name}", options.Width, options.Height);
-    window.Run(new GameApp(window, scenario, options, Path.Combine(home, "assets")));
+    // The development scripts point saves at the project folder, so that a clean build cannot remove them.
+    string saves = Environment.GetEnvironmentVariable("GEOLAB_SAVES") is { Length: > 0 } folder ? folder : Path.Combine(home, "saves");
+    using var window = new GameWindow("Geopolitical Laboratory", options.Width, options.Height);
+    var game = new GameApp(window, options, new Library(Path.Combine(home, "scenarios"), saves), Path.Combine(home, "assets"));
+    window.Run(game);
+    game.Leave();
     return 0;
 }
 catch (Exception e)
@@ -28,7 +30,10 @@ namespace GeoLab.Game
     /// <summary>Command-line options. The screenshot options exist for unattended visual checks.</summary>
     internal sealed record StartOptions
     {
-        public required string ScenarioPath { get; init; }
+        /// <summary>Starts this scenario at once instead of showing the main menu.</summary>
+        public string? ScenarioPath { get; init; }
+        /// <summary>Opens this save at once instead of showing the main menu.</summary>
+        public string? SavePath { get; init; }
         public ulong Seed { get; init; } = 1;
         public int Width { get; init; } = 1440;
         public int Height { get; init; } = 900;
@@ -55,6 +60,7 @@ namespace GeoLab.Game
                 o = args[i] switch
                 {
                     "--scenario" => o with { ScenarioPath = value },
+                    "--open" => o with { SavePath = value },
                     "--seed" => o with { Seed = ulong.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out ulong seed) ? seed : throw new ArgumentException("--seed must be a whole number.") },
                     "--width" => o with { Width = Number(1024, 16_384) },
                     "--height" => o with { Height = Number(640, 16_384) },

@@ -36,18 +36,36 @@ Raise `Simulator.Version` whenever a change can alter outcomes.
 
 ## Time
 
+Dates run from 9999 BC to AD 9999, because .NET's own begin in the year 1. The Gregorian calendar is used
+throughout, so an ancient date can differ by some days from the Julian one that historians quote.
+
 One simulation step is one hour. The engine updates 60 times a second whatever the frame rate, and
 `SimulationDriver` turns those updates into simulated hours at the chosen speed. If the computer
 cannot keep up, simulated time slows down, but results do not change. Only visual motion, such as the
 camera, follows real frame time.
 
-## Interventions, replays and branches
+## Interventions, timelines and saves
 
-An intervention names an hour, a target, a field and a value. A world is therefore fully described by
-its scenario, seed and intervention list, and `Simulator.Replay` rebuilds it. Checkpoints and branches
-in the next milestone build on this: a branch is a copied list with a different ending.
+An intervention names an hour, a target, a field and a value. A world is fully described by its
+scenario, seed and intervention list, and `Simulator.Replay` rebuilds it.
 
-The simulator already accepts interventions. The game does not yet have screens for them.
+An `Experiment` is one simulation as the player knows it: a scenario and every `Timeline` explored in
+it, with one world that can be moved to any hour of any of them.
+
+- **The past is never rewritten.** Rewinding and running again repeats the recorded history. Changing
+  something in the past starts a new timeline first.
+- **Each timeline is complete.** A branch copies its parent's past, so the parent can be deleted. Copies
+  share the same event and checkpoint objects, in memory and in saves.
+- **Checkpoints only save time.** Returning to an hour restores the checkpoint before it and simulates
+  forward. There are at most 128 per timeline, and the gap between them grows with its length.
+- **One list of state.** `WorldState` visits every value that can change. The fingerprint, saving and
+  loading all use that visit, so they cannot disagree. A test alters each property in turn to catch
+  one that was left out.
+- **Every restore is checked** against the fingerprint taken with the checkpoint.
+
+A save holds the scenario, all timelines and their checkpoints, compressed, with a SHA-256 checksum. It
+is written beside the old file and then swapped in. A save made under other simulation rules is refused
+with an explanation, because it would not continue the same way.
 
 ## Events
 

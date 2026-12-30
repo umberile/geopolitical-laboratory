@@ -182,8 +182,8 @@ public sealed class Battle
 public sealed class World
 {
     public required ScenarioFile Scenario { get; init; }
-    public required ulong Seed { get; init; }
-    public required DeterministicRandom Random { get; init; }
+    public ulong Seed { get; internal set; }
+    public DeterministicRandom Random => new(Seed);
     public required ImmutableArray<Country> Countries { get; init; }
     public required ImmutableArray<Region> Regions { get; init; }
     public required ImmutableArray<Connection> Connections { get; init; }
@@ -203,7 +203,7 @@ public sealed class World
     internal long[] LastControlTick { get; init; } = [];
 
     public RulesDef Rules => Scenario.Rules;
-    public DateTime Now => Scenario.Start.AddTicks(Tick * TimeSpan.TicksPerHour);
+    public SimDate Now => Scenario.Start.AddHours(Tick);
 
     public bool Friendly(int a, int b) => a == b || Allied[a, b];
     public bool Hostile(int a, int b) => AtWar[a, b];

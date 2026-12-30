@@ -4,6 +4,7 @@ using GeoLab.Simulation.Events;
 using GeoLab.Simulation.Model;
 using GeoLab.Simulation.Scenario;
 using GeoLab.Simulation.Systems;
+using GeoLab.Simulation.Timelines;
 
 namespace GeoLab.Simulation;
 
@@ -80,67 +81,35 @@ public sealed class Simulator
     /// <summary>A fingerprint of everything that can influence the future, plus the event history.</summary>
     public ulong StateHash()
     {
-        var w = World;
-        var h = new StateHasher();
-        h.Add(Version);
-        h.Add((long)w.Seed);
-        h.Add(w.Tick);
-        h.Add((long)w.NextBattleId);
-        h.Add(w.LastControlEvent);
-        h.Add(w.LastControlTick);
-        foreach (var r in w.Regions)
-        {
-            h.Add(r.Controller);
-            h.Add(r.Infrastructure);
-            h.Add(r.Fortification);
-        }
-        foreach (var c in w.Countries)
-        {
-            h.Add([c.WarSupport, c.CasualtyTolerance, c.Aggression, c.AttackThreshold, c.IntelligenceReliability, c.AllianceCommitment]);
-            h.Add([c.Fuel, c.Ammo, c.Manpower, c.Casualties, c.CasualtiesYesterday, c.CasualtiesAtLastReview]);
-            h.Add([(int)c.Stance, c.Objective, c.PerceivedRatio, c.StanceEvent, c.ObjectiveEvent]);
-            h.Add(c.EquipmentStock);
-            h.Add(c.EquipmentRemainder);
-            h.Add(c.EnemyEstimate);
-            h.Add(c.EstimateTick);
-            h.Add(c.SetbackTick);
-            h.Add(c.SupplyReach);
-            for (int other = 0; other < w.Countries.Length; other++)
-            {
-                h.Add(w.AtWar[c.Index, other]);
-                h.Add(w.Allied[c.Index, other]);
-            }
-        }
-        foreach (var f in w.Formations)
-        {
-            h.Add(f.Destroyed);
-            h.Add(f.InBattle);
-            h.Add(f.Connected);
-            h.Add([f.Location, f.NextRegion, f.ProgressMeters, f.Personnel, f.Entrenchment]);
-            h.Add([(int)f.Order.Kind, f.Order.Target, f.Order.EventId, (int)f.Supply, f.LastDelivery]);
-            h.Add(f.Order.IssuedTick);
-            h.Add(f.Order.Reason);
-            h.Add(f.SupplyConstraint);
-            h.Add([f.Organization, f.Morale, f.Fatigue, f.Readiness, f.Training, f.Experience, f.Maintenance]);
-            h.Add(f.Equipment);
-            h.Add(f.Damaged);
-            h.Add(f.LossRemainder);
-            h.Add(f.Fuel);
-            h.Add(f.Ammo);
-        }
-        foreach (var b in w.Battles)
-        {
-            h.Add([b.Id, b.Region, b.Hours, b.UnfavorableHours, b.Ratio, b.AttackerLosses, b.DefenderLosses, b.LastAttackerCountry]);
-            h.Add(b.Breakthrough);
-            h.Add(b.AttackPower);
-            h.Add(b.DefensePower);
-            h.Add(b.OutcomeEvents);
-            h.Add([.. b.AttackerQuits.Select(q => q.Weight)]);
-            h.Add([.. b.AllAttackers, -1, .. b.AllDefenders]);
-            h.Add([b.StartTick, b.AttackPowerSum, b.DefensePowerSum, .. b.AttackFactorSum, .. b.DefenseFactorSum]);
-        }
-        h.Add((long)w.Events.Hash);
-        return h.Value;
+        var s = new HashStream();
+        s.Number(Version);
+        WorldState.Pass(World, s);
+        s.Number((long)World.Events.Hash);
+        return s.Value;
+    }
+
+    /// <summary>Remembers this hour, so that <see cref="Restore"/> can return to it.</summary>
+    public Checkpoint Capture()
+    {
+        var s = new WriteStream();
+        WorldState.Pass(World, s);
+        return new Checkpoint(World.Tick, StateHash(), World.Events.All.Count, _interventions.Count, s.ToArray());
+    }
+
+    /// <summary>
+    /// Returns to a remembered hour. The history and log must be the ones the checkpoint was taken
+    /// from, and may continue past it.
+    /// </summary>
+    public void Restore(Checkpoint c, IReadOnlyList<SimEvent> history, IReadOnlyList<Intervention> log)
+    {
+        if (c.Events > history.Count || c.Interventions > log.Count) throw new InvalidDataException("The checkpoint does not belong to this history.");
+        var kept = log.Take(c.Interventions).ToList();
+        var s = new ReadStream(c.State);
+        WorldState.Pass(World, s);
+        World.Events.Restore(history, c.Events);
+        _interventions.Clear();
+        _interventions.AddRange(kept);
+        if (!s.AtEnd || StateHash() != c.Hash) throw new InvalidDataException($"The checkpoint at hour {c.Tick} does not rebuild the world it was taken from.");
     }
 
     private void AnnounceWar(WarDef war)
