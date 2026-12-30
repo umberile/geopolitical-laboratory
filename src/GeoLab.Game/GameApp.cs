@@ -75,8 +75,12 @@ internal sealed class GameApp : IGame
 
     public bool MayClose() => _options.Unattended || _session is null || _session.MayClose();
 
-    /// <summary>After a fault, writes the running simulation to a new save. Returns where, or null.</summary>
-    public string? Rescue() => _options.Unattended ? null : _session?.Rescue();
+    /// <summary>After a fault, writes the running simulation to a new save. Returns what to tell the player.</summary>
+    public string Rescue()
+    {
+        if (_options.Unattended || _session is null) return "";
+        return _session.Rescue() is { } path ? $"Your simulation was saved as {Path.GetFileNameWithoutExtension(path)}." : "Your simulation could not be saved.";
+    }
 
     private void Notify(string message)
     {

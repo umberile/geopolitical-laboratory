@@ -20,7 +20,7 @@ try
 catch (Exception e)
 {
     Log.Error(e.ToString());
-    string rescued = game?.Rescue() is { } path ? $"\n\nYour simulation was saved as {Path.GetFileNameWithoutExtension(path)}." : "";
+    string rescued = game?.Rescue() is { Length: > 0 } told ? "\n\n" + told : "";
     if (!options.Unattended) GameWindow.ShowError("Geopolitical Laboratory has stopped",
         Log.FilePath is { } log ? $"{e.Message}{rescued}\n\nDetails are in {log}" : e + rescued);
     return 1;

@@ -96,7 +96,11 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
             if (ui.Button(new Rect(x, y, width, 32), layer.ToString(), map.Layer == layer, tip)) map.Layer = layer;
             x -= 4;
         }
-        _c.Text(_t.Text, _t.Text.Truncate($"{w.Now.Hour:00}:00   Day {w.Tick / 24 + 1}   Seed {w.Seed}", Small, x - clock - 6), new(clock, y + 18), Small, _t.Muted);
+        string time = $"{w.Now.Hour:00}:00   Day {w.Tick / 24 + 1}", full = $"{time}   Seed {w.Seed}";
+        float room = x - clock - 6;
+        // Part of a seed is worse than none, because it looks like a whole one.
+        _c.Text(_t.Text, _t.Text.Measure(full, Small) <= room ? full : time, new(clock, y + 18), Small, _t.Muted);
+        ui.Tooltip(new Rect(clock, y - 2, room, 38), $"Day {w.Tick / 24 + 1} of this simulation. Seed {w.Seed}");
 
         if (map.Layer is MapLayer.Supply or MapLayer.Intelligence) DrawPerspective(r);
     }

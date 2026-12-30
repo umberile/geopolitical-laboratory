@@ -23,6 +23,9 @@ internal sealed class Library(string scenarios, string saves)
         "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
     };
 
+    /// <summary>Why the saves could not be listed the last time they were asked for, or null.</summary>
+    public string? SavesProblem { get; private set; }
+
     /// <summary>Oldest starting date first, so eras read in order.</summary>
     public List<ScenarioEntry> Scenarios() => Files(scenarios, "*.json").Select(path =>
     {
@@ -36,14 +39,20 @@ internal sealed class Library(string scenarios, string saves)
         }
     }).OrderBy(e => e.Scenario is null).ThenBy(e => e.Scenario?.Start).ThenBy(e => e.Path, StringComparer.Ordinal).ToList();
 
-    /// <summary>Newest first.</summary>
-    public List<SaveEntry> Saves() => Files(_saves, "*" + SaveFile.Extension).Concat(Files(_autosaves, "*" + SaveFile.Extension))
-        .Select(Describe).OrderByDescending(e => e.Saved).ThenBy(e => e.Name, StringComparer.Ordinal).ToList();
+    /// <summary>Newest first. A folder that cannot be read counts as empty and sets <see cref="SavesProblem"/>.</summary>
+    public List<SaveEntry> Saves()
+    {
+        SavesProblem = null;
+        return Files(_saves, "*" + SaveFile.Extension, Report).Concat(Files(_autosaves, "*" + SaveFile.Extension, Report))
+            .Select(Describe).OrderByDescending(e => e.Saved).ThenBy(e => e.Name, StringComparer.Ordinal).ToList();
+        void Report(string problem) => SavesProblem = $"The saves folder could not be read. {problem}";
+    }
 
     public SaveEntry Describe(string path)
     {
         path = Path.GetFullPath(path);
-        bool automatic = Path.GetDirectoryName(path) == _autosaves;
+        // Judged by the folder's name, because one folder can be reached by several paths.
+        bool automatic = "autosaves".Equals(Path.GetFileName(Path.GetDirectoryName(path)), StringComparison.OrdinalIgnoreCase) && Path.GetDirectoryName(path) != _saves;
         var saved = File.GetLastWriteTime(path);
         string name = automatic ? $"Autosave, {saved.ToString("d MMM HH:mm", CultureInfo.InvariantCulture)}" : Path.GetFileNameWithoutExtension(path);
         try
@@ -68,9 +77,12 @@ internal sealed class Library(string scenarios, string saves)
     /// <summary>Removes the oldest autosaves beyond the limit, but never one that is in use.</summary>
     public void PruneAutosaves(params string?[] inUse)
     {
+        // Every autosave has a name of its own, whichever path leads to it.
+        var names = inUse.Select(p => Path.GetFileName(p)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         try
         {
-            foreach (string old in Files(_autosaves, "*" + SaveFile.Extension).OrderByDescending(File.GetLastWriteTimeUtc).Skip(AutosaveLimit).Where(f => !inUse.Contains(f))) File.Delete(old);
+            foreach (string old in Files(_autosaves, "*" + SaveFile.Extension).OrderByDescending(File.GetLastWriteTimeUtc).Skip(AutosaveLimit)
+                .Where(f => !names.Contains(Path.GetFileName(f)))) File.Delete(old);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -87,5 +99,17 @@ internal sealed class Library(string scenarios, string saves)
         return safe.Length == 0 ? "Untitled" : Reserved.Contains(safe) ? safe + "_" : safe;
     }
 
-    private static IEnumerable<string> Files(string folder, string pattern) => Directory.Exists(folder) ? Directory.GetFiles(folder, pattern) : [];
+    private static string[] Files(string folder, string pattern, Action<string>? report = null)
+    {
+        try
+        {
+            return Directory.Exists(folder) ? Directory.GetFiles(folder, pattern) : [];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Warn($"A folder could not be listed: {e.Message}");
+            report?.Invoke(e.Message);
+            return [];
+        }
+    }
 }

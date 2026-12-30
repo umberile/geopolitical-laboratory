@@ -22,7 +22,7 @@ internal sealed class Session
     private readonly Hud _hud;
     private readonly SaveBrowser _saves;
     private Vector2 _size, _pressedAt, _grabbed;
-    private bool _debug, _pressedOnMap, _dragging, _menuOpen, _overwrite;
+    private bool _debug, _pressedOnMap, _dragging, _menuOpen;
     private string _name;
     private readonly SaveKeeper _keeper;
     private float _sinceAutosave;
@@ -30,7 +30,7 @@ internal sealed class Session
     /// The way of leaving that was refused because the work could not be saved. Only repeating that
     /// same way goes ahead, so agreeing to quit is not agreeing to open something else.
     /// </summary>
-    private string? _refused;
+    private readonly Consent _leaving = new(), _replacing = new();
     private const string ToMenu = "menu", ToQuit = "quit";
 
     public Session(GameWindow window, Ui ui, Library library, Experiment experiment, SaveEntry? source, Action<string> notify)
@@ -104,10 +104,12 @@ internal sealed class Session
     /// </summary>
     private bool MayLeave(string way, string? opening = null)
     {
+        bool asked = _menuOpen && _leaving.Asked == way, agreed = asked && _leaving.Give(way);
+        if (asked && !agreed) return false;
         if (Attempt(() => _keeper.Autosave(opening), "Continuing loses the unsaved part of this simulation. Could not save")) return true;
-        if (_menuOpen && _refused == way) return true;
+        if (agreed) return true;
         if (!_menuOpen) OpenMenu();
-        _refused = way;
+        _leaving.Give(way);
         return false;
     }
 
@@ -180,8 +182,8 @@ internal sealed class Session
     private void OpenMenu()
     {
         _menuOpen = true;
-        _overwrite = false;
-        _refused = null;
+        _replacing.Clear();
+        _leaving.Clear();
         _pressedOnMap = _dragging = false; // The map must not follow the pointer behind the menu.
         _saves.Refresh();
     }
@@ -206,20 +208,18 @@ internal sealed class Session
         if (_ui.Button(new Rect(box.Right - 48, box.Y + 16, 28, 28), "×", tooltip: "Back to the simulation (Esc)", size: 18)) _menuOpen = false;
 
         float y = box.Y + 58;
-        string before = _name;
         bool entered = _ui.TextField("save-name", new Rect(x, y, width - 118, 34), ref _name, Experiment.NameLimit, "Name for this save");
-        if (_name != before) _overwrite = false;
-        bool save = _ui.Button(new Rect(x + width - 110, y, 110, 34), _overwrite ? "Replace it" : "Save", active: true,
-            tooltip: _overwrite ? "A save with this name already exists" : "Keeps every timeline (F5)");
-        if (save || entered)
-        {
-            if (_keeper.WouldReplace(_name) && !_overwrite) _overwrite = true;
-            else if (Attempt(() => _notify($"Saved as {_name = _keeper.Save(_name)}."))) OpenMenu();
-        }
+        // The question lapses when the name changes or the other save is deleted.
+        if (_replacing.Asked is { } asked && (asked != _name || !_keeper.WouldReplace(_name))) _replacing.Clear();
+        bool replace = _replacing.Asked is not null;
+        bool save = _ui.Button(new Rect(x + width - 110, y, 110, 34), replace ? "Replace it" : "Save", active: true,
+            tooltip: replace ? "A save with this name already exists" : "Keeps every timeline (F5)");
+        if ((save || entered) && (!_keeper.WouldReplace(_name) || _replacing.Give(_name))
+            && Attempt(() => _notify($"Saved as {_name = _keeper.Save(_name)}."))) OpenMenu();
         var list = new Rect(x, y + 50, width, box.Bottom - y - 50 - 64);
-        if (_saves.Draw(c, list, _notify, _refused) is { } chosen) Open(chosen);
+        if (_saves.Draw(c, list, _notify, _leaving.Asked) is { } chosen) Open(chosen);
 
-        bool menu = _refused == ToMenu, quit = _refused == ToQuit;
+        bool menu = _leaving.Asked == ToMenu, quit = _leaving.Asked == ToQuit;
         if (_ui.Button(new Rect(x, box.Bottom - 50, 130, 34), menu ? "Leave anyway" : "Main menu", tooltip: menu ? SaveBrowser.Loses : "Saves automatically first") && MayLeave(ToMenu)) Finished = true;
         if (_ui.Button(new Rect(x + 138, box.Bottom - 50, 110, 34), quit ? "Quit anyway" : "Quit", tooltip: quit ? SaveBrowser.Loses : "Saves automatically first")) _window.RequestClose();
         if (_ui.Button(new Rect(x + width - 110, box.Bottom - 50, 110, 34), "Resume")) _menuOpen = false;
@@ -232,7 +232,7 @@ internal sealed class Session
         {
             write();
             _sinceAutosave = 0;
-            _refused = null;
+            _leaving.Clear();
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -262,8 +262,10 @@ internal sealed class Session
     {
         string text = $"{_window.FrameTimes.Average:F1} ms frame, {_window.FrameTimes.Worst:F1} worst   {canvas.Triangles:N0} triangles in {canvas.DrawCalls} calls   {_driver.StepMilliseconds:F2} ms per simulated hour   state {_driver.Simulator.StateHash():X16}";
         var area = Hud.MapArea(canvas.Size);
-        canvas.FillRect(new Rect(area.X, area.Bottom - 24, area.Width, 24), Color.Black.WithAlpha(0.75f));
-        canvas.Text(_ui.Theme.Text, text, new(area.X + 8, area.Bottom - 21), 13, _ui.Theme.Ink);
+        var lines = _ui.Theme.Text.Wrap(text, 13, area.Width - 16);
+        float top = area.Bottom - lines.Count * 18 - 6;
+        canvas.FillRect(new Rect(area.X, top, area.Width, area.Bottom - top), Color.Black.WithAlpha(0.75f));
+        for (int i = 0; i < lines.Count; i++) canvas.Text(_ui.Theme.Text, lines[i], new(area.X + 8, top + 3 + i * 18), 13, _ui.Theme.Ink);
     }
 
     /// <summary>Reads a selection such as "region:ravn", "country:varn" or "event:12".</summary>

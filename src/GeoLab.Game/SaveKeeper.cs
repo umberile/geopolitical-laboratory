@@ -12,7 +12,7 @@ internal sealed class SaveKeeper
     private readonly Library _library;
     private readonly Experiment _experiment;
     private readonly string? _source;
-    private readonly string _autosave;
+    private string _autosave;
     /// <summary>The newest revision written, and the file it is in. No file means there is nothing to lose yet.</summary>
     private long _safe;
     private string? _safeAt;
@@ -40,6 +40,8 @@ internal sealed class SaveKeeper
     public void Autosave(string? opening = null)
     {
         if (Safe) return;
+        // The player may be going back to this session's own autosave. Leave it as it is.
+        if (opening == _autosave) _autosave = _library.NewAutosavePath();
         Write(_autosave);
         _library.PruneAutosaves(_autosave, _source, opening);
     }

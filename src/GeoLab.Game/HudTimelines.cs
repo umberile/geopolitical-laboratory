@@ -16,7 +16,7 @@ internal sealed partial class Hud
     private (long Tick, string Headline) _event;
     private bool _editing;
     private Timeline? _other;
-    private int _doomed = -1;
+    private readonly Consent _deleting = new();
     private (long Tick, long Revision) _comparedAt = Never;
     private static readonly (long, long) Never = (-1, -1);
     private float _sinceCompared;
@@ -161,7 +161,7 @@ internal sealed partial class Hud
             else _c.Text(_t.Strong, _t.Strong.Truncate(t.Name, 16, row.Width - 22), new(row.X + 12, row.Y + 8), 16, _t.Ink);
 
             var parent = Lab.Timelines.FirstOrDefault(p => p.Id == t.Parent);
-            string origin = t.Parent < 0 ? $"From the start, seed {t.Seed}" : $"From '{parent?.Name ?? "a deleted timeline"}', day {t.BranchTick / 24 + 1}";
+            string origin = t.Parent < 0 ? $"From the start, seed {t.Seed}" : $"From day {t.BranchTick / 24 + 1} of {(parent is null ? "a deleted timeline" : $"'{parent.Name}'")}";
             _c.Text(_t.Text, _t.Text.Truncate($"{Count((int)(t.End / 24 + 1), "day")}, {Count(t.Interventions.Count, "change")}. {origin}", Small, row.Width - 22), new(row.X + 12, row.Y + 34), Small, _t.Muted);
             if (!current)
             {
@@ -172,11 +172,11 @@ internal sealed partial class Hud
                     _other = compared ? null : t;
                     _comparedAt = Never;
                 }
-                bool sure = _doomed == t.Id;
+                string id = t.Id.ToString(CultureInfo.InvariantCulture);
+                bool sure = _deleting.Asked == id;
                 if (ui.Button(new Rect(row.Right - 70, row.Y + 54, 62, 24), sure ? "Really?" : "Delete", sure, sure ? "Click again to delete it for good" : null, Small))
                 {
-                    if (sure) delete = t;
-                    else _doomed = t.Id;
+                    if (_deleting.Give(id)) delete = t;
                 }
             }
             else _c.Text(_t.Text, "Open now", new(row.X + 12, row.Y + 58), Small, _t.Accent);
@@ -195,7 +195,7 @@ internal sealed partial class Hud
         if (delete is null) return;
         if (_other == delete) _other = null;
         Lab.Delete(delete);
-        _doomed = -1;
+        _deleting.Clear();
     }
 
     private void UpdateContrast(float seconds)
