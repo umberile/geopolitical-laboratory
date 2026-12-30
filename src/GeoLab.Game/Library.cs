@@ -14,9 +14,9 @@ internal sealed record SaveEntry(string Path, string Name, bool Automatic, DateT
 /// <summary>Finds the scenarios and saves on disk. Broken files are listed with an explanation.</summary>
 internal sealed class Library(string scenarios, string saves)
 {
+    private readonly string _saves = Path.GetFullPath(saves), _autosaves = Path.Combine(Path.GetFullPath(saves), "autosaves");
     /// <summary>How many autosaves are kept. The oldest go first.</summary>
     public const int AutosaveLimit = 20;
-    private readonly string _autosaves = Path.Combine(saves, "autosaves");
     private static readonly HashSet<string> Reserved = new(StringComparer.OrdinalIgnoreCase)
     {
         "con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
@@ -37,8 +37,12 @@ internal sealed class Library(string scenarios, string saves)
     }).OrderBy(e => e.Scenario is null).ThenBy(e => e.Scenario?.Start).ThenBy(e => e.Path, StringComparer.Ordinal).ToList();
 
     /// <summary>Newest first.</summary>
-    public List<SaveEntry> Saves() => Files(saves, "*" + SaveFile.Extension).Concat(Files(_autosaves, "*" + SaveFile.Extension)).Select(path =>
+    public List<SaveEntry> Saves() => Files(_saves, "*" + SaveFile.Extension).Concat(Files(_autosaves, "*" + SaveFile.Extension))
+        .Select(Describe).OrderByDescending(e => e.Saved).ThenBy(e => e.Name, StringComparer.Ordinal).ToList();
+
+    public SaveEntry Describe(string path)
     {
+        path = Path.GetFullPath(path);
         bool automatic = Path.GetDirectoryName(path) == _autosaves;
         var saved = File.GetLastWriteTime(path);
         string name = automatic ? $"Autosave, {saved.ToString("d MMM HH:mm", CultureInfo.InvariantCulture)}" : Path.GetFileNameWithoutExtension(path);
@@ -51,9 +55,9 @@ internal sealed class Library(string scenarios, string saves)
         {
             return new SaveEntry(path, name, automatic, saved, null, e.Message);
         }
-    }).OrderByDescending(e => e.Saved).ThenBy(e => e.Name, StringComparer.Ordinal).ToList();
+    }
 
-    public string PathFor(string name) => Path.Combine(saves, FileName(name) + SaveFile.Extension);
+    public string PathFor(string name) => Path.Combine(_saves, FileName(name) + SaveFile.Extension);
 
     /// <summary>
     /// An autosave file for one session. Sessions never share one, so starting something new cannot
@@ -64,20 +68,16 @@ internal sealed class Library(string scenarios, string saves)
     /// <summary>Removes the oldest autosaves beyond the limit, but never one that is in use.</summary>
     public void PruneAutosaves(params string?[] inUse)
     {
-        foreach (string old in Files(_autosaves, "*" + SaveFile.Extension).OrderByDescending(File.GetLastWriteTimeUtc).Skip(AutosaveLimit).Where(f => !inUse.Contains(f)))
+        try
         {
-            try
-            {
-                File.Delete(old);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                Log.Warn($"An old autosave could not be removed: {e.Message}");
-            }
+            foreach (string old in Files(_autosaves, "*" + SaveFile.Extension).OrderByDescending(File.GetLastWriteTimeUtc).Skip(AutosaveLimit).Where(f => !inUse.Contains(f))) File.Delete(old);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Too many autosaves is not a reason to say that saving failed.
+            Log.Warn($"An old autosave could not be removed: {e.Message}");
         }
     }
-
-    public bool Exists(string name) => File.Exists(PathFor(name));
 
     /// <summary>Turns any title into a name that Windows, macOS and Linux all accept.</summary>
     public static string FileName(string title)

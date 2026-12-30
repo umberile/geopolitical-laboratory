@@ -79,12 +79,14 @@ internal sealed partial class Hud
         }
         if (Lab.Rewound && ui.Button(new Rect(x - 170, r.Y + 8, 74, 24), "Latest", tooltip: "Go to the last simulated hour", size: Small)) GoTo(line.End);
         float room = r.Width - Pad * 2 - 180;
-        bool narrow = room < 260;
-        string state = narrow ? (Lab.Rewound ? $"Day {w.Tick / 24 + 1} of {line.End / 24 + 1}" : $"Day {w.Tick / 24 + 1}, latest")
-            : Lab.Rewound ? $"Watching the past: day {w.Tick / 24 + 1} of {line.End / 24 + 1}" : $"At the latest hour, day {w.Tick / 24 + 1}";
-        string name = narrow ? "" : _t.Strong.Truncate(line.Name, Body, room * 0.45f);
+        long day = w.Tick / 24 + 1, days = line.End / 24 + 1;
+        string state = Lab.Rewound ? $"Watching the past: day {day} of {days}" : $"At the latest hour, day {day}";
+        string name = _t.Strong.Truncate(line.Name, Body, room * 0.45f);
+        float after = _t.Strong.Measure(name, Body) + 12;
+        // The day matters more than the wording, and the wording more than the timeline's name.
+        if (after + _t.Text.Measure(state, Small) > room) state = Lab.Rewound ? $"Day {day} of {days}" : $"Day {day}, latest";
+        if (after + _t.Text.Measure(state, Small) > room) (name, after) = ("", 0);
         _c.Text(_t.Strong, name, new(r.X + Pad, r.Y + 10), Body, _t.Ink);
-        float after = narrow ? 0 : _t.Strong.Measure(name, Body) + 12;
         _c.Text(_t.Text, _t.Text.Truncate(state, Small, room - after), new(r.X + Pad + after, r.Y + 12), Small, Lab.Rewound ? _t.Accent : _t.Muted);
 
         ui.Tooltip(new Rect(r.X + Pad, r.Y + 6, room, 28), "Drag the marker below to revisit any hour. Marks above the line are captures and changes. Marks below it are branches.");
@@ -298,7 +300,9 @@ internal sealed partial class Hud
         _c.Text(_t.Text, field.Label, new(_x, _y + 5), Body, _t.Ink);
         string text = _drafts.GetValueOrDefault(field.Name, value.ToString(CultureInfo.InvariantCulture)), before = text;
         bool entered = ui.TextField(field.Name, new Rect(_x + _width - 158, _y, 100, 28), ref text, 12);
-        if (text != before) _drafts[field.Name] = text;
+        // Text that matches the world is not an edit, and must keep following the world.
+        if (text == value.ToString(CultureInfo.InvariantCulture)) _drafts.Remove(field.Name);
+        else if (text != before) _drafts[field.Name] = text;
         bool changed = text != value.ToString(CultureInfo.InvariantCulture);
         if ((ui.Button(new Rect(_x + _width - 52, _y, 52, 28), "Set", changed, size: Small) || entered) && changed)
         {

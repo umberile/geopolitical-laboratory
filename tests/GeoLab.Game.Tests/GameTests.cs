@@ -86,7 +86,7 @@ public class GameTests
 
         SaveFile.Write(library.PathFor("First"), new Experiment(Scenario, 1));
         File.WriteAllText(library.PathFor("Broken"), "nonsense");
-        Assert.True(library.Exists("First"));
+        Assert.True(File.Exists(library.PathFor("First")));
         var listed = library.Saves();
         Assert.Equal("", listed.Single(s => s.Name == "First").Problem);
         Assert.NotEmpty(listed.Single(s => s.Name == "Broken").Problem);

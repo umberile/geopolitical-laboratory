@@ -64,10 +64,12 @@ it, with one world that can be moved to any hour of any of them.
 - **Every restore is checked** against the fingerprint taken with the checkpoint.
 
 A save holds the scenario, all timelines and their checkpoints, compressed, with a SHA-256 checksum. It
-is written beside the old file and then swapped in. Every session has its own autosave file, and the 20
-newest are kept. The game will not close while there is unsaved work that it could not write, unless the
-player insists, and after a fault it tries to write a recovery save. A save made under other simulation rules is refused
+is written beside the old file and then swapped in. A save made under other simulation rules is refused
 with an explanation, because it would not continue the same way.
+
+`SaveKeeper` in the game project holds the rules that protect the player's work. Every session has its
+own autosave file, and the 20 newest are kept. The game will not close while there is unsaved work that
+it could not write, unless the player insists, and after a fault it tries to write a recovery save.
 
 ## Events
 
@@ -110,4 +112,5 @@ file, or your changes will be lost the next time it runs.
 | Command AI costs more as regions and countries multiply | Unmeasured beyond 38 regions. A generated world map is profiled before the 1985 map data is built |
 | Combat values are estimates | They live in `RulesDef`, can be overridden per scenario, and are described as estimates |
 | Replaying from the start is slow for long runs | Checkpoints rebuild any hour quickly. Only the headless `check` command starts from the beginning |
+| A save made up on purpose can pass the checks and stop the game later | Accepted. Damage is refused, and the game closes with a message and a recovery save instead of continuing wrongly |
 | Developed on Linux, played on Windows | The recorded fingerprint test should be run on Windows, which would show any difference |

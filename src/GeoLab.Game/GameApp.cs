@@ -30,7 +30,7 @@ internal sealed class GameApp : IGame
             Text = new Font(Path.Combine(fonts, "IBMPlexSansCondensed-Regular.ttf")),
             Strong = new Font(Path.Combine(fonts, "IBMPlexSansCondensed-SemiBold.ttf")),
         });
-        if (options.SavePath is { } save) Begin(SaveFile.Read(save), null);
+        if (options.SavePath is { } save) Begin(SaveFile.Read(save), library.Describe(save));
         else if (options.ScenarioPath is { } scenario) Begin(new Experiment(ScenarioLoader.LoadFile(scenario), options.Seed), null);
         else _menu = new MainMenu(_ui, library, Notify);
         _session?.Apply(options);
@@ -40,6 +40,7 @@ internal sealed class GameApp : IGame
     {
         _menu = null;
         _ui.Reset();
+        _noticeSeconds = 0; // It was about the simulation that was left.
         _session = new Session(_window, _ui, _library, experiment, source, Notify);
     }
 
@@ -58,6 +59,7 @@ internal sealed class GameApp : IGame
             {
                 _session = null;
                 _ui.Reset();
+                _noticeSeconds = 0;
                 _menu = new MainMenu(_ui, _library, Notify);
             }
         }
@@ -71,7 +73,7 @@ internal sealed class GameApp : IGame
         RunUnattended();
     }
 
-    public bool MayClose() => _options.Unattended || _session is null || _session.MayLeave();
+    public bool MayClose() => _options.Unattended || _session is null || _session.MayClose();
 
     /// <summary>After a fault, writes the running simulation to a new save. Returns where, or null.</summary>
     public string? Rescue() => _options.Unattended ? null : _session?.Rescue();
@@ -87,7 +89,7 @@ internal sealed class GameApp : IGame
         if (_noticeSeconds <= 0) return;
         _noticeSeconds -= seconds;
         float room = Math.Min(460, Hud.MapArea(canvas.Size).Width - 28);
-        var lines = _ui.Theme.Text.Wrap(_notice, 14, room).Take(4).Select(l => _ui.Theme.Text.Truncate(l, 14, room)).ToList();
+        var lines = _ui.Theme.Text.Wrap(_notice, 14, room).Take(3).Select(l => _ui.Theme.Text.Truncate(l, 14, room)).ToList();
         float width = lines.Max(l => _ui.Theme.Text.Measure(l, 14)) + 28, height = lines.Count * 19 + 14;
         // Low on the screen, clear of the panels' headings and of the in-game menu.
         float middle = _session is null ? canvas.Size.X / 2 + 200 : Hud.MapArea(canvas.Size).Center.X;

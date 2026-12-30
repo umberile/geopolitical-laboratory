@@ -237,6 +237,7 @@ public sealed class Ui(Theme theme)
             var track = new Rect(view.Right - 5, view.Y, 5, view.Height);
             float length = Math.Max(24, view.Height * view.Height / contentHeight);
             if (Enabled && track.Contains(_input.Mouse) && _input.Clicked(MouseButton.Left)) _dragging = id;
+            if (!Enabled && _dragging == id) _dragging = null;
             if (_dragging == id) offset = (_input.Mouse.Y - view.Y - length / 2) / (view.Height - length) * limit;
             offset = Math.Clamp(offset, 0, limit);
             _canvas.FillRect(new Rect(track.X + 1, view.Y + offset / limit * (view.Height - length), 3, length), Theme.Edge.Mix(Theme.Muted, 0.4f));

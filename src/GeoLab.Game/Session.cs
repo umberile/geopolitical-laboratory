@@ -15,7 +15,6 @@ internal sealed class Session
 
     private readonly GameWindow _window;
     private readonly Ui _ui;
-    private readonly Library _library;
     private readonly Action<string> _notify;
     private readonly Experiment _experiment;
     private readonly SimulationDriver _driver;
@@ -23,28 +22,26 @@ internal sealed class Session
     private readonly Hud _hud;
     private readonly SaveBrowser _saves;
     private Vector2 _size, _pressedAt, _grabbed;
-    private bool _debug, _pressedOnMap, _dragging, _menuOpen, _overwrite, _mayDiscard;
+    private bool _debug, _pressedOnMap, _dragging, _menuOpen, _overwrite;
     private string _name;
-    /// <summary>The save this session was opened from or last written to, which F5 may replace.</summary>
-    private string? _owned;
-    private readonly string? _source;
-    private readonly string _autosave;
+    private readonly SaveKeeper _keeper;
     private float _sinceAutosave;
-    /// <summary>The newest revision that is safely on disk.</summary>
-    private long _safe;
+    /// <summary>
+    /// The way of leaving that was refused because the work could not be saved. Only repeating that
+    /// same way goes ahead, so agreeing to quit is not agreeing to open something else.
+    /// </summary>
+    private string? _refused;
+    private const string ToMenu = "menu", ToQuit = "quit";
 
     public Session(GameWindow window, Ui ui, Library library, Experiment experiment, SaveEntry? source, Action<string> notify)
     {
-        (_window, _ui, _library, _experiment, _notify) = (window, ui, library, experiment, notify);
+        (_window, _ui, _experiment, _notify) = (window, ui, experiment, notify);
         _driver = new SimulationDriver(experiment);
         _map = new MapView(World, new MapGeometry(World), ui.Theme.Text, ui.Theme.Strong);
         _hud = new Hud(ui, _driver, _map, notify);
         _saves = new SaveBrowser(ui, library);
-        _source = source?.Path;
-        _owned = source is { Automatic: false } ? source.Name : null;
-        _name = _owned ?? experiment.Scenario.Name;
-        _autosave = library.NewAutosavePath();
-        _safe = experiment.Revision;
+        _keeper = new SaveKeeper(library, experiment, source);
+        _name = _keeper.OwnedName ?? experiment.Scenario.Name;
     }
 
     /// <summary>Set when the player opened another save from the menu.</summary>
@@ -81,7 +78,7 @@ internal sealed class Session
         }
         if (!_ui.Typing) HandleKeys(input);
         // Panels report where they were last frame, which is what the player clicked on.
-        if (!_ui.PointerTaken || _pressedOnMap) HandleMap(input);
+        if (!_menuOpen && (!_ui.PointerTaken || _pressedOnMap)) HandleMap(input);
         if (!_ui.Typing && !_menuOpen) MoveCamera(input, seconds);
         _map.Camera.Update(seconds);
 
@@ -95,28 +92,22 @@ internal sealed class Session
         _ui.End();
 
         _sinceAutosave += seconds;
-        if (_sinceAutosave > AutosaveSeconds) Autosave();
+        if (_sinceAutosave > AutosaveSeconds) Attempt(() => _keeper.Autosave(), "Could not save automatically");
     }
 
-    /// <summary>Writes the autosave if there is unsaved work. Returns false if that work is still unsaved.</summary>
-    private bool Autosave()
-    {
-        _sinceAutosave = 0;
-        if (_experiment.Revision == _safe) return true;
-        if (!Write(_autosave)) return false;
-        _library.PruneAutosaves(_autosave, _source);
-        return true;
-    }
+    /// <summary>Called when the window is about to close.</summary>
+    public bool MayClose() => MayLeave(ToQuit);
 
     /// <summary>
-    /// Makes the work safe before leaving. If that fails, the first attempt to leave is refused and
-    /// explained, and a second one goes ahead.
+    /// Makes the work safe before leaving. If that fails, the first attempt is refused and explained,
+    /// and repeating it goes ahead.
     /// </summary>
-    public bool MayLeave()
+    private bool MayLeave(string way, string? opening = null)
     {
-        if (Autosave() || _mayDiscard && _menuOpen) return true;
+        if (Attempt(() => _keeper.Autosave(opening), "Continuing loses the unsaved part of this simulation. Could not save")) return true;
+        if (_menuOpen && _refused == way) return true;
         if (!_menuOpen) OpenMenu();
-        _mayDiscard = true;
+        _refused = way;
         return false;
     }
 
@@ -125,9 +116,7 @@ internal sealed class Session
     {
         try
         {
-            string path = _library.PathFor($"Recovered {DateTime.Now:yyyy-MM-dd HH-mm-ss}");
-            SaveFile.Write(path, _experiment);
-            return path;
+            return _keeper.Rescue();
         }
         catch (Exception e)
         {
@@ -191,15 +180,17 @@ internal sealed class Session
     private void OpenMenu()
     {
         _menuOpen = true;
-        _overwrite = _mayDiscard = false;
+        _overwrite = false;
+        _refused = null;
+        _pressedOnMap = _dragging = false; // The map must not follow the pointer behind the menu.
         _saves.Refresh();
     }
 
     /// <summary>Updates this session's own save, or asks for a name if it has none.</summary>
     private void QuickSave()
     {
-        if (_owned is null) OpenMenu();
-        else if (Write(_library.PathFor(_owned))) _notify($"Saved as {_owned}.");
+        if (_keeper.Owned is null) OpenMenu();
+        else Attempt(() => _notify($"Saved as {_keeper.SaveOwned()}."));
     }
 
     private void DrawMenu(Canvas c)
@@ -207,7 +198,7 @@ internal sealed class Session
         var t = _ui.Theme;
         _ui.Dim();
         _ui.Enabled = true;
-        float height = Math.Min(560, c.Size.Y - 110); // Leaves room for a notice below.
+        float height = Math.Min(560, c.Size.Y - 130); // Leaves room for a notice below.
         var box = new Rect(c.Size.X / 2 - 270, Math.Max(24, (c.Size.Y - height) / 2 - 20), 540, height);
         _ui.Panel(box);
         float x = box.X + 22, width = box.Width - 44;
@@ -222,36 +213,32 @@ internal sealed class Session
             tooltip: _overwrite ? "A save with this name already exists" : "Keeps every timeline (F5)");
         if (save || entered)
         {
-            string name = Library.FileName(_name);
-            if (_library.Exists(name) && !_overwrite && !name.Equals(_owned, StringComparison.OrdinalIgnoreCase)) _overwrite = true;
-            else if (Write(_library.PathFor(name)))
-            {
-                _owned = name;
-                _notify($"Saved as {name}.");
-                OpenMenu();
-            }
+            if (_keeper.WouldReplace(_name) && !_overwrite) _overwrite = true;
+            else if (Attempt(() => _notify($"Saved as {_name = _keeper.Save(_name)}."))) OpenMenu();
         }
         var list = new Rect(x, y + 50, width, box.Bottom - y - 50 - 64);
-        if (_saves.Draw(c, list, _notify) is { } chosen) Open(chosen);
+        if (_saves.Draw(c, list, _notify, _refused) is { } chosen) Open(chosen);
 
-        string tip = _mayDiscard ? "The simulation could not be saved. Leaving now loses the unsaved part" : "Saves automatically first";
-        if (_ui.Button(new Rect(x, box.Bottom - 50, 130, 34), _mayDiscard ? "Leave anyway" : "Main menu", tooltip: tip) && MayLeave()) Finished = true;
-        if (_ui.Button(new Rect(x + 138, box.Bottom - 50, 110, 34), _mayDiscard ? "Quit anyway" : "Quit", tooltip: tip)) _window.RequestClose();
+        bool menu = _refused == ToMenu, quit = _refused == ToQuit;
+        if (_ui.Button(new Rect(x, box.Bottom - 50, 130, 34), menu ? "Leave anyway" : "Main menu", tooltip: menu ? SaveBrowser.Loses : "Saves automatically first") && MayLeave(ToMenu)) Finished = true;
+        if (_ui.Button(new Rect(x + 138, box.Bottom - 50, 110, 34), quit ? "Quit anyway" : "Quit", tooltip: quit ? SaveBrowser.Loses : "Saves automatically first")) _window.RequestClose();
         if (_ui.Button(new Rect(x + width - 110, box.Bottom - 50, 110, 34), "Resume")) _menuOpen = false;
     }
 
-    private bool Write(string path)
+    /// <summary>Runs something that writes to disk. Returns false, and says why, if it could not.</summary>
+    private bool Attempt(Action write, string failure = "Could not save")
     {
         try
         {
-            SaveFile.Write(path, _experiment);
-            _safe = _experiment.Revision;
-            _mayDiscard = false;
+            write();
+            _sinceAutosave = 0;
+            _refused = null;
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            _notify($"Could not save: {e.Message}");
+            _sinceAutosave = 0;
+            _notify($"{failure}: {e.Message}");
             return false;
         }
     }
@@ -260,9 +247,8 @@ internal sealed class Session
     {
         try
         {
-            // Read first, because making room for another autosave could remove an old one.
-            var other = SaveFile.Read(save.Path);
-            if (MayLeave()) Opened = (other, save);
+            var other = SaveFile.Read(save.Path); // A save that cannot be read is no reason to leave.
+            if (MayLeave(save.Path, save.Path)) Opened = (other, save);
         }
         catch (Exception e) when (e is SaveException or IOException or UnauthorizedAccessException)
         {
