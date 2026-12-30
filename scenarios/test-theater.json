@@ -1,5 +1,5 @@
 {
- "formatVersion": 2,
+ "formatVersion": 3,
  "id": "test-theater",
  "name": "The Sarn Theater",
  "description": "A fictional theater used to prove the simulation. Two loose alliances meet along the river Sarn, with a neutral state to the south.",

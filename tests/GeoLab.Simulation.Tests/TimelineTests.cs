@@ -31,14 +31,23 @@ public class TimelineTests
     {
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         var theater = TestWorlds.Theater with { Headquarters = [new() { Id = "hq", Name = "HQ", ShortName = "HQ", Country = TestWorlds.Theater.Countries[1].Id }] };
+        var place = theater.Regions.First(r => r.Owner == theater.Countries[1].Id);
+        theater = theater with
+        {
+            Politics = new() { Treaties = [new() { Name = "Peace", Members = [theater.Countries[0].Id, theater.Countries[1].Id], NonAggression = true }] },
+            Alliances = [new() { Name = "League", Members = [theater.Countries[1].Id] }],
+            Aircraft = [new() { Id = "plane", Name = "Plane", AirCombat = 100, GroundAttack = 100, RangeKm = 500 }],
+            AirWings = [new() { Id = "wing", Name = "Wing", ShortName = "W", Country = place.Owner, Aircraft = "plane", Region = place.Id, Count = 50 }],
+        };
         // Fixed when the world is built from its scenario, so there is nothing to save.
-        string[] built = ["Region.Links", "World.Depots", "Region.DepotUsers", "Command.Sector", "Command.Objectives", "Country.InitialIndustry", "Country.InitialPersonnel", "Country.SupplyOutput", "Country.EquipmentOutput"];
+        string[] built = ["Region.Links", "World.Depots", "Region.DepotUsers", "Command.Sector", "Command.Objectives", "Country.InitialIndustry", "Country.InitialPersonnel", "Country.SupplyOutput", "Country.EquipmentOutput", "Country.Partners", "Country.PeopleOnMap", "World.UsualOpinion", "World.UsualTension", "World.Friction", "World.TreatyMembers"];
         var sim = new Simulator(theater, 1);
         while (sim.World.Battles.Count == 0 || sim.World.Battles[0].Hours < 5) sim.Step();
         var w = sim.World;
+        w.OpenCrises.Add(new Crisis { A = 0, B = 1, StartTick = 3 });
         var start = sim.Capture();
         int tried = 0;
-        object[] things = [w, w.Countries[1], w.Regions[1], w.Formations[1], w.Formations[1].Order, w.Battles[0], w.Commands[0]];
+        object[] things = [w, w.Countries[1], w.Regions[1], w.Formations[1], w.Formations[1].Order, w.Battles[0], w.Commands[0], w.Wings[0], w.OpenWars[0], w.OpenCrises[0]];
         for (int k = 0; k < things.Length; k++)
         {
             foreach (var p in things[k].GetType().GetProperties(all))
@@ -47,7 +56,7 @@ public class TimelineTests
                 bool settable = p.SetMethod is { } set && !set.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(System.Runtime.CompilerServices.IsExternalInit));
                 bool container = p.PropertyType != typeof(string) && p.GetValue(things[k]) is Ledger<int> or Ledger<long> or Array or IList;
                 if (built.Contains(name) || p.GetValue(things[k]) is IEnumerable and not string && !container || !settable && !container) continue;
-                if (things[k] is World && p.Name is "Countries" or "Regions" or "Connections" or "Formations" or "Commands" or "Battles" or "Ongoing") continue;
+                if (things[k] is World && p.Name is "Countries" or "Regions" or "Connections" or "Formations" or "Commands" or "Battles" or "Ongoing" or "Wings" or "Wars" or "OpenWars" or "Crises" or "OpenCrises") continue;
                 object? old = p.GetValue(things[k]);
                 if (settable && !container) p.SetValue(things[k], Other(old!));
                 else if (settable) p.SetValue(things[k], new[] { 1, 0 });
@@ -61,11 +70,11 @@ public class TimelineTests
 
                 sim.Restore(start, [.. w.Events.All], []);
                 Assert.Equal(start.Hash, sim.StateHash());
-                things[5] = w.Battles[0]; // Battles are rebuilt by a restore.
+                (things[5], things[8], things[9]) = (w.Battles[0], w.OpenWars[0], w.OpenCrises[0]); // A restore rebuilds these.
                 tried++;
             }
         }
-        Assert.InRange(tried, 80, 200);
+        Assert.InRange(tried, 120, 250);
 
         static object Other(object value) => value switch
         {
@@ -83,7 +92,9 @@ public class TimelineTests
             {
                 case Ledger<int> l: l[^1] = (int)Other(l[^1]); break;
                 case Ledger<long> l: l[^1] = (long)Other(l[^1]); break;
-                case bool[,] m: m[0, 1] = !m[0, 1]; break;
+                case bool[,] m: m[0, m.GetLength(1) - 1] = !m[0, m.GetLength(1) - 1]; break;
+                case int[,] m: m[0, 1]++; break;
+                case long[,] m: m[0, 1]++; break;
                 case Array a: a.SetValue(Other(a.GetValue(a.Length - 1)!), a.Length - 1); break;
                 case List<int> l: l.Add(0); break;
                 case List<EventCause> l: l.Add(new EventCause("a", "b", 1)); break;

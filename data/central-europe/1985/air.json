@@ -1,0 +1,2423 @@
+{
+ "about": "Air wings and regiments of mid 1985, collected from public pages and checked by a second reader. countBasis says whether a page that was opened states the number (sourced), only a search excerpt does (excerpt), or it is a judgement (estimate).",
+ "wings": [
+  {
+   "name": "36th Tactical Fighter Wing",
+   "shortName": "36 TFW",
+   "country": "usa",
+   "town": "Bitburg",
+   "lat": 49.945,
+   "lon": 6.565,
+   "aircraft": "F-15C/D Eagle",
+   "count": 72,
+   "role": "fighter",
+   "countBasis": "sourced",
+   "note": "22nd, 53rd and 525th TFS, 3 x 24. The count is from a 1989 order of battle; the F-15C/D had replaced the F-15A from 1980. The wing page gives 79 F-15A at full strength in Dec 1977.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force",
+    "https://en.wikipedia.org/wiki/36th_Wing"
+   ]
+  },
+  {
+   "name": "50th Tactical Fighter Wing",
+   "shortName": "50 TFW",
+   "country": "usa",
+   "town": "Hahn",
+   "lat": 49.95,
+   "lon": 7.264,
+   "aircraft": "F-16A/B Fighting Falcon",
+   "count": 72,
+   "role": "multirole",
+   "countBasis": "estimate",
+   "note": "10th, 313th and 496th TFS. The type is sourced: F-16A/B from Dec 1981, F-16C only from 1986. The count carries back the 1989 figure of 3 x 24 F-16C.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/50th_Space_Wing",
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force"
+   ]
+  },
+  {
+   "name": "52nd Tactical Fighter Wing",
+   "shortName": "52 TFW",
+   "country": "usa",
+   "town": "Spangdahlem",
+   "lat": 49.973,
+   "lon": 6.693,
+   "aircraft": "F-4G Wild Weasel and F-4E Phantom II",
+   "count": 72,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "23rd, 81st and 480th TFS. The 480th squadron page says that from late 1983 each squadron had 8 F-4G and 16 F-4E, so 24 F-4G and 48 F-4E in all. Suppression of air defences: whole wing tasked with it from late 1983 (squadron page), sole mission after Oct 1985 (wing page). The F-16 replaced the F-4E only from 1987.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/480th_Fighter_Squadron",
+    "https://en.wikipedia.org/wiki/52nd_Fighter_Wing",
+    "https://en.wikipedia.org/wiki/81st_Fighter_Squadron",
+    "https://en.wikipedia.org/wiki/23rd_Fighter_Squadron"
+   ]
+  },
+  {
+   "name": "86th Tactical Fighter Wing",
+   "shortName": "86 TFW",
+   "country": "usa",
+   "town": "Ramstein",
+   "lat": 49.437,
+   "lon": 7.6,
+   "aircraft": "F-4E Phantom II",
+   "count": 48,
+   "role": "multirole",
+   "countBasis": "estimate",
+   "note": "512th and 526th TFS. First F-16C arrived 20 Sep 1985; the 526th retired its F-4E in June 1986, so in mid 1985 the wing was still on the F-4E. The count assumes 2 x 24 as in 1989.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/86th_Airlift_Wing",
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force"
+   ]
+  },
+  {
+   "name": "26th Tactical Reconnaissance Wing",
+   "shortName": "26 TRW",
+   "country": "usa",
+   "town": "Zweibrücken",
+   "lat": 49.209,
+   "lon": 7.401,
+   "aircraft": "RF-4C Phantom II",
+   "count": 22,
+   "role": "reconnaissance",
+   "countBasis": "sourced",
+   "note": "One flying squadron, the 38th TRS (the 17th TRS left on 1 Jan 1979). The count is from a 1989 order of battle; same squadron and type in 1985.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force",
+    "https://en.wikipedia.org/wiki/26th_Information_Operations_Wing"
+   ]
+  },
+  {
+   "name": "32nd Tactical Fighter Squadron",
+   "shortName": "32 TFS",
+   "country": "usa",
+   "town": "Soesterberg",
+   "lat": 52.127,
+   "lon": 5.276,
+   "aircraft": "F-15C/D Eagle",
+   "count": 18,
+   "role": "fighter",
+   "countBasis": "sourced",
+   "note": "16 F-15C + 2 F-15D in 1985, on a Dutch base under Second Allied Tactical Air Force command, two aircraft always on alert. A 1989 list gives 24.",
+   "sources": [
+    "https://www.orbat85.nl/order-of-battle/royal-air-force/ctl/ctl.html",
+    "https://en.wikipedia.org/wiki/32nd_Air_Operations_Squadron"
+   ]
+  },
+  {
+   "name": "Detachment 1, 81st Tactical Fighter Wing (forward operating location)",
+   "shortName": "FOL Sembach",
+   "country": "usa",
+   "town": "Sembach",
+   "lat": 49.508,
+   "lon": 7.866,
+   "aircraft": "A-10A Thunderbolt II",
+   "count": 8,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "The forward location is sourced (operations from May 1979); 8 aircraft is assumed from the 1989 figure for other locations. Aircraft rotate from the wing in Britain: do not count them twice.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Sembach_Kaserne",
+    "https://en.wikipedia.org/wiki/81st_Training_Wing",
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force"
+   ]
+  },
+  {
+   "name": "81st Tactical Fighter Wing detachment Leipheim (forward operating location)",
+   "shortName": "FOL Leipheim",
+   "country": "usa",
+   "town": "Leipheim",
+   "lat": 48.44,
+   "lon": 10.235,
+   "aircraft": "A-10A Thunderbolt II",
+   "count": 8,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "The location is sourced; 8 aircraft is assumed from the 1989 figure for other locations. Aircraft belong to the wing in Britain: do not count them twice.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/81st_Training_Wing",
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force"
+   ]
+  },
+  {
+   "name": "81st Tactical Fighter Wing detachment Ahlhorn (forward operating location)",
+   "shortName": "FOL Ahlhorn",
+   "country": "usa",
+   "town": "Ahlhorn",
+   "lat": 52.888,
+   "lon": 8.231,
+   "aircraft": "A-10A Thunderbolt II",
+   "count": 8,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "The count of 8 is for 1989. Aircraft belong to the wing in Britain: do not count them twice.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+    "https://en.wikipedia.org/wiki/81st_Training_Wing"
+   ]
+  },
+  {
+   "name": "81st Tactical Fighter Wing detachment Nörvenich (forward operating location)",
+   "shortName": "FOL Nörvenich",
+   "country": "usa",
+   "town": "Nörvenich",
+   "lat": 50.831,
+   "lon": 6.658,
+   "aircraft": "A-10A Thunderbolt II",
+   "count": 8,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "The count of 8 is for 1989. Shares the base with Jagdbombergeschwader 31. Aircraft belong to the wing in Britain: do not count them twice.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+    "https://en.wikipedia.org/wiki/81st_Training_Wing"
+   ]
+  },
+  {
+   "name": "RAF Brüggen strike wing (14, 17 and 31 Squadrons)",
+   "shortName": "RAF Brüggen",
+   "country": "gbr",
+   "town": "Elmpt (Brüggen)",
+   "lat": 51.2,
+   "lon": 6.129,
+   "aircraft": "Tornado GR1 (17, 31 Sqn) and Jaguar GR1 (14 Sqn)",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "31 Sqn converted to Tornado Nov 1984, 17 Sqn on 1 Mar 1985, 14 Sqn only on 1 Nov 1985; 9 Sqn arrived 1 Oct 1986. A Feb 1985 Commons debate (excerpt) gives five Tornado GR1 squadrons in RAF Germany, which fits. The count assumes 12 per squadron, the 1989 figure. Nuclear capable (WE.177, per the 1989 list).",
+   "sources": [
+    "https://en.wikipedia.org/wiki/RAF_Br%C3%BCggen",
+    "https://en.wikipedia.org/wiki/Royal_Air_Force_Germany",
+    "https://api.parliament.uk/historic-hansard/commons/1985/feb/21/royal-air-force"
+   ]
+  },
+  {
+   "name": "RAF Laarbruch strike and reconnaissance wing (2, 15, 16 and 20 Squadrons)",
+   "shortName": "RAF Laarbruch",
+   "country": "gbr",
+   "town": "Weeze (Laarbruch)",
+   "lat": 51.602,
+   "lon": 6.142,
+   "aircraft": "Tornado GR1 (15, 16, 20 Sqn) and Jaguar GR1 (2 Sqn, reconnaissance)",
+   "count": 48,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "15 and 16 Sqn on Tornado since 1983, 20 Sqn since 1984; 2 Sqn still on reconnaissance Jaguars (until 1988). The count assumes 12 per squadron, the 1989 figure. The three Tornado squadrons were nuclear capable.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/RAF_Laarbruch",
+    "https://en.wikipedia.org/wiki/Royal_Air_Force_Germany"
+   ]
+  },
+  {
+   "name": "RAF Gütersloh Harrier force (3 and 4 Squadrons)",
+   "shortName": "RAF Gütersloh",
+   "country": "gbr",
+   "town": "Gütersloh",
+   "lat": 51.923,
+   "lon": 8.306,
+   "aircraft": "Harrier GR3",
+   "count": 32,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "Close support from dispersed sites. The count carries back the 1989 figure of 2 x 16 Harrier GR5; undated forum excerpts give 16-18 GR3 per squadron. That the squadrons still had the GR3 in 1985 follows from the later GR5, no opened page dates the change. Chinook and Puma helicopters at the base are not counted.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/RAF_G%C3%BCtersloh",
+    "https://en.wikipedia.org/wiki/Royal_Air_Force_Germany"
+   ]
+  },
+  {
+   "name": "RAF Wildenrath air defence wing (19 and 92 Squadrons)",
+   "shortName": "RAF Wildenrath",
+   "country": "gbr",
+   "town": "Wegberg (Wildenrath)",
+   "lat": 51.115,
+   "lon": 6.218,
+   "aircraft": "Phantom FGR2",
+   "count": 24,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "Squadrons and type are sourced (both on the Phantom here since 1976-77). The count is a judgement of 12 per squadron: a Wikipedia list for 1989 gives 2 x 16 (32), but two forum excerpts give 10-12 per squadron (12 + 10 undated; 10 plus 1 in reserve up to at least 1980).",
+   "sources": [
+    "https://en.wikipedia.org/wiki/RAF_Wildenrath",
+    "https://en.wikipedia.org/wiki/Royal_Air_Force_Germany",
+    "https://fightercontrol.co.uk/forum/viewtopic.php?p=893387"
+   ]
+  },
+  {
+   "name": "1 Canadian Air Group",
+   "shortName": "1 CAG",
+   "country": "can",
+   "town": "Baden-Söllingen",
+   "lat": 48.779,
+   "lon": 8.08,
+   "aircraft": "CF-104 Starfighter, first CF-18 arriving",
+   "count": 32,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "Changing over in mid 1985: 421 and 441 Sqn still on the CF-104 (last operational day 1 Mar 1986); first CF-18s for 409 Sqn arrived in June 1985 (6 or 10 June); 439 Sqn stood down Nov 1984 (excerpt) and changed to the CF-18 on 29 Nov 1985. No 1985 count was found. The estimate is 2 x 14 CF-104 (14 per squadron is the establishment set in 1970) plus a few CF-18. Headquarters at Lahr. Conventional role only since the end of 1971.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/1_Canadian_Air_Division",
+    "https://en.wikipedia.org/wiki/CFB_Baden%E2%80%93Soellingen",
+    "https://www.canada.ca/en/air-force/corporate/squadrons/439-squadron.html"
+   ]
+  },
+  {
+   "name": "Jagdbombergeschwader 31 \"Boelcke\"",
+   "shortName": "JaboG 31",
+   "country": "frg",
+   "town": "Nörvenich",
+   "lat": 50.831,
+   "lon": 6.658,
+   "aircraft": "Tornado IDS",
+   "count": 38,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "2 x 16 plus 6 in reserve, from a 1989 list. First Luftwaffe wing on the Tornado. Listed as nuclear capable with US weapons.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+    "https://de.wikipedia.org/wiki/Taktisches_Luftwaffengeschwader_31_%E2%80%9EBoelcke%E2%80%9C"
+   ]
+  },
+  {
+   "name": "Jagdbombergeschwader 32",
+   "shortName": "JaboG 32",
+   "country": "frg",
+   "town": "Lechfeld",
+   "lat": 48.185,
+   "lon": 10.861,
+   "aircraft": "Tornado IDS",
+   "count": 38,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "F-104G flown until April 1984, Tornado from 1984. The count of 2 x 16 plus 6 in reserve is for 1989; in mid 1985 the wing may not have been complete. A third squadron flew 7 HFB 320 jamming aircraft, not counted.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force",
+    "https://de.wikipedia.org/wiki/Jagdbombergeschwader_32"
+   ]
+  },
+  {
+   "name": "Jagdbombergeschwader 33",
+   "shortName": "JaboG 33",
+   "country": "frg",
+   "town": "Büchel",
+   "lat": 50.174,
+   "lon": 7.063,
+   "aircraft": "Tornado IDS (converting from F-104G)",
+   "count": 38,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "The F-104G was retired on 30 May 1985 and the Tornado came in during 1985, so readiness was reduced in mid 1985. The count is the 1989 establishment. Nuclear capable with US weapons.",
+   "sources": [
+    "https://de.wikipedia.org/wiki/Taktisches_Luftwaffengeschwader_33",
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force"
+   ]
+  },
+  {
+   "name": "Jagdbombergeschwader 34",
+   "shortName": "JaboG 34",
+   "country": "frg",
+   "town": "Memmingen",
+   "lat": 47.989,
+   "lon": 10.24,
+   "aircraft": "F-104G Starfighter",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "Last Luftwaffe wing on the F-104G; Tornado only from Oct 1987. No 1985 count was found; estimated from the 1989 Tornado establishment of 38. Listed as nuclear capable with US weapons in 1989.",
+   "sources": [
+    "https://de.wikipedia.org/wiki/Jagdbombergeschwader_34",
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force"
+   ]
+  },
+  {
+   "name": "Jagdbombergeschwader 35",
+   "shortName": "JaboG 35",
+   "country": "frg",
+   "town": "Pferdsfeld (Bad Sobernheim)",
+   "lat": 49.855,
+   "lon": 7.602,
+   "aircraft": "F-4F Phantom II",
+   "count": 34,
+   "role": "multirole",
+   "countBasis": "sourced",
+   "note": "2 x 15 plus 4 in reserve, from a 1989 list. F-4F since 1975.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force",
+    "https://de.wikipedia.org/wiki/Taktisches_Luftwaffengeschwader_73_%E2%80%9ESteinhoff%E2%80%9C"
+   ]
+  },
+  {
+   "name": "Jagdbombergeschwader 36 \"Westfalen\"",
+   "shortName": "JaboG 36",
+   "country": "frg",
+   "town": "Rheine-Hopsten",
+   "lat": 52.338,
+   "lon": 7.541,
+   "aircraft": "F-4F Phantom II",
+   "count": 45,
+   "role": "multirole",
+   "countBasis": "sourced",
+   "note": "2 x 15 plus 15 in reserve, from a 1989 list. Also ran the central F-4F crew training from Feb 1981, a third squadron from Jan 1984, which may explain the large reserve. Named Westfalen in May 1984.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+    "https://de.wikipedia.org/wiki/Jagdgeschwader_72_%E2%80%9EWestfalen%E2%80%9C"
+   ]
+  },
+  {
+   "name": "Jagdbombergeschwader 38",
+   "shortName": "JaboG 38",
+   "country": "frg",
+   "town": "Jever (Schortens)",
+   "lat": 53.533,
+   "lon": 7.889,
+   "aircraft": "Tornado IDS",
+   "count": 24,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "Formed 26 Aug 1983 with one squadron, mainly for weapons training; the second squadron came only in 1989. The count of 24 is that first squadron in 1989. The name Friesland was added only in April 1988.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+    "https://de.wikipedia.org/wiki/Jagdbombergeschwader_38"
+   ]
+  },
+  {
+   "name": "Jagdbombergeschwader 41",
+   "shortName": "JaboG 41",
+   "country": "frg",
+   "town": "Husum",
+   "lat": 54.51,
+   "lon": 9.138,
+   "aircraft": "Alpha Jet A",
+   "count": 44,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "2 x 18 plus 8 in reserve, late 1980s list. The wing page gives 51 Alpha Jets, 14 of them two-seaters, when conversion ended in Dec 1982. Under the Baltic Approaches command.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Allied_Forces_Baltic_Approaches",
+    "https://de.wikipedia.org/wiki/Jagdbombergeschwader_41"
+   ]
+  },
+  {
+   "name": "Jagdbombergeschwader 43",
+   "shortName": "JaboG 43",
+   "country": "frg",
+   "town": "Oldenburg",
+   "lat": 53.178,
+   "lon": 8.162,
+   "aircraft": "Alpha Jet A",
+   "count": 44,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "2 x 18 plus 8 in reserve, from a 1989 list. Alpha Jet in use since 1981 (first one handed over 23 Oct 1980).",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+    "https://de.wikipedia.org/wiki/Jagdbombergeschwader_43"
+   ]
+  },
+  {
+   "name": "Jagdbombergeschwader 49",
+   "shortName": "JaboG 49",
+   "country": "frg",
+   "town": "Fürstenfeldbruck",
+   "lat": 48.206,
+   "lon": 11.267,
+   "aircraft": "Alpha Jet A",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "2 x 18 in a 1989 list, plus 24 in reserve that are not counted here (18 of them for the second squadron of JaboG 44, Leipheim). Largely a training wing in peace. Alpha Jet since 1980.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force",
+    "https://de.wikipedia.org/wiki/Jagdbombergeschwader_49"
+   ]
+  },
+  {
+   "name": "Jagdgeschwader 71 \"Richthofen\"",
+   "shortName": "JG 71",
+   "country": "frg",
+   "town": "Wittmund",
+   "lat": 53.548,
+   "lon": 7.667,
+   "aircraft": "F-4F Phantom II",
+   "count": 34,
+   "role": "fighter",
+   "countBasis": "sourced",
+   "note": "2 x 15 plus 4 in reserve, from a 1989 list. The F-4F had arrived from 1974. Provides alert fighters in the north.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+    "https://de.wikipedia.org/wiki/Taktisches_Luftwaffengeschwader_71_%E2%80%9ERichthofen%E2%80%9C"
+   ]
+  },
+  {
+   "name": "Jagdgeschwader 74 \"Mölders\"",
+   "shortName": "JG 74",
+   "country": "frg",
+   "town": "Neuburg an der Donau",
+   "lat": 48.711,
+   "lon": 11.212,
+   "aircraft": "F-4F Phantom II",
+   "count": 34,
+   "role": "fighter",
+   "countBasis": "sourced",
+   "note": "2 x 15 plus 4 in reserve, from a 1989 list; the wing page says JG 71 and JG 74 were each planned to get 30.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force",
+    "https://de.wikipedia.org/wiki/Taktisches_Luftwaffengeschwader_74"
+   ]
+  },
+  {
+   "name": "Aufklärungsgeschwader 51 \"Immelmann\"",
+   "shortName": "AG 51",
+   "country": "frg",
+   "town": "Bremgarten (Hartheim)",
+   "lat": 47.903,
+   "lon": 7.618,
+   "aircraft": "RF-4E Phantom II",
+   "count": 30,
+   "role": "reconnaissance",
+   "countBasis": "sourced",
+   "note": "2 squadrons with 15 RF-4E, from a 1989 list (read as 15 each).",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force",
+    "https://de.wikipedia.org/wiki/Taktisches_Luftwaffengeschwader_51_%E2%80%9EImmelmann%E2%80%9C"
+   ]
+  },
+  {
+   "name": "Aufklärungsgeschwader 52",
+   "shortName": "AG 52",
+   "country": "frg",
+   "town": "Leck",
+   "lat": 54.79,
+   "lon": 8.951,
+   "aircraft": "RF-4E Phantom II",
+   "count": 30,
+   "role": "reconnaissance",
+   "countBasis": "sourced",
+   "note": "2 squadrons with 15 RF-4E, late 1980s list (read as 15 each). The wing page gives 44 RF-4E delivered in 1971-72, so some more were in reserve. Since 1979/80 the RF-4E could also serve as a fighter-bomber.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Allied_Forces_Baltic_Approaches",
+    "https://de.wikipedia.org/wiki/Aufkl%C3%A4rungsgeschwader_52"
+   ]
+  },
+  {
+   "name": "Marinefliegergeschwader 1",
+   "shortName": "MFG 1",
+   "country": "frg",
+   "town": "Jagel (Schleswig)",
+   "lat": 54.459,
+   "lon": 9.516,
+   "aircraft": "Tornado IDS",
+   "count": 48,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "Navy wing for the Baltic. Operational on Tornado since 2 July 1982. The count of 2 x 24 is from a late 1980s list.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Allied_Forces_Baltic_Approaches",
+    "https://de.wikipedia.org/wiki/Marinefliegergeschwader_1"
+   ]
+  },
+  {
+   "name": "Marinefliegergeschwader 2",
+   "shortName": "MFG 2",
+   "country": "frg",
+   "town": "Eggebek",
+   "lat": 54.625,
+   "lon": 9.342,
+   "aircraft": "F-104G / RF-104G Starfighter",
+   "count": 40,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "Navy wing. Starfighters were given up by summer 1986 and Tornado followed from 11 Sep 1986. No 1985 count was found; the late 1980s list gives 2 x 24 Tornado.",
+   "sources": [
+    "https://de.wikipedia.org/wiki/Marinefliegergeschwader_2",
+    "https://en.wikipedia.org/wiki/Allied_Forces_Baltic_Approaches"
+   ]
+  },
+  {
+   "name": "Leeuwarden Air Base (322 and 323 Squadrons)",
+   "shortName": "Vlb Leeuwarden",
+   "country": "nld",
+   "town": "Leeuwarden",
+   "lat": 53.229,
+   "lon": 5.761,
+   "aircraft": "F-16A/B Fighting Falcon",
+   "count": 36,
+   "role": "multirole",
+   "countBasis": "sourced",
+   "note": "1985: 2 x (16 F-16A + 2 F-16B), about 70% attack and 30% air defence. A conversion unit with 7 more F-16s is not counted.",
+   "sources": [
+    "https://www.orbat85.nl/order-of-battle/royal-air-force/ctl/ctl.html"
+   ]
+  },
+  {
+   "name": "Volkel Air Base (306, 311 and 312 Squadrons)",
+   "shortName": "Vlb Volkel",
+   "country": "nld",
+   "town": "Volkel (Uden)",
+   "lat": 51.656,
+   "lon": 5.708,
+   "aircraft": "F-16A/B Fighting Falcon",
+   "count": 27,
+   "role": "multirole",
+   "countBasis": "sourced",
+   "note": "Mid 1985: 311 Sqn with 18 (conventional and nuclear strike) plus 306 Sqn with 9 reconnaissance F-16 (18 by May 1986). 312 Sqn was not operational until 1 Oct 1985, when it added 18. The base stored US nuclear bombs. In war 306 Sqn would move to De Peel.",
+   "sources": [
+    "https://www.orbat85.nl/order-of-battle/royal-air-force/ctl/ctl.html"
+   ]
+  },
+  {
+   "name": "Gilze-Rijen Air Base (316 Squadron)",
+   "shortName": "Vlb Gilze-Rijen",
+   "country": "nld",
+   "town": "Gilze-Rijen",
+   "lat": 51.567,
+   "lon": 4.932,
+   "aircraft": "NF-5A/B Freedom Fighter",
+   "count": 21,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "1985: 18 NF-5A + 3 NF-5B. Two US F-15 squadrons were planned to reinforce the base in a crisis.",
+   "sources": [
+    "https://www.orbat85.nl/order-of-battle/royal-air-force/ctl/ctl.html"
+   ]
+  },
+  {
+   "name": "Eindhoven Air Base (314 Squadron)",
+   "shortName": "Vlb Eindhoven",
+   "country": "nld",
+   "town": "Eindhoven",
+   "lat": 51.45,
+   "lon": 5.374,
+   "aircraft": "NF-5A/B Freedom Fighter",
+   "count": 21,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "1985: 18 NF-5A + 3 NF-5B. Assigned to the NATO mobile force, mainly for Norway and Denmark.",
+   "sources": [
+    "https://www.orbat85.nl/order-of-battle/royal-air-force/ctl/ctl.html"
+   ]
+  },
+  {
+   "name": "Twenthe Air Base (313 and 315 Squadrons)",
+   "shortName": "Vlb Twenthe",
+   "country": "nld",
+   "town": "Enschede (Twenthe)",
+   "lat": 52.276,
+   "lon": 6.889,
+   "aircraft": "NF-5A/B Freedom Fighter",
+   "count": 42,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "1985: 313 Sqn 11 NF-5A + 10 NF-5B (training in peace), 315 Sqn 18 + 3. 313 Sqn flew from Soesterberg from April to August 1985 during runway work.",
+   "sources": [
+    "https://www.orbat85.nl/order-of-battle/royal-air-force/ctl/ctl.html"
+   ]
+  },
+  {
+   "name": "1 Wing (349 and 350 Squadrons)",
+   "shortName": "1 Wing",
+   "country": "bel",
+   "town": "Beauvechain",
+   "lat": 50.759,
+   "lon": 4.768,
+   "aircraft": "F-16A/B Fighting Falcon",
+   "count": 48,
+   "role": "fighter",
+   "countBasis": "sourced",
+   "note": "2 x 24 in a 1989 list. 349 Sqn is described as the first operational F-16 squadron in NATO; that both F-16 wings were equipped in 1984 is an excerpt. The real 1985 strength may have been lower.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+    "https://en.wikipedia.org/wiki/349th_Squadron_(Belgium)",
+    "https://www.globalsecurity.org/military/world/europe/be-aircomp.htm"
+   ]
+  },
+  {
+   "name": "2 Wing (2 and 42 Squadrons)",
+   "shortName": "2 Wing",
+   "country": "bel",
+   "town": "Florennes",
+   "lat": 50.243,
+   "lon": 4.646,
+   "aircraft": "Mirage 5BA (2 Sqn) and Mirage 5BR (42 Sqn)",
+   "count": 36,
+   "role": "multirole",
+   "countBasis": "estimate",
+   "note": "One attack and one reconnaissance squadron; 42 Sqn was here until it changed bases with 1 Sqn in 1989. Conversion to F-16 is said to have begun in 1986 or later (excerpt). No 1985 count was found; estimated at 18 per squadron. The 1989 list gives 42 Sqn, by then at Bierset, 22 Mirage 5BR.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/1st_Squadron_(Belgium)",
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+    "https://www.belgian-wings.be/dassault-mirage-5br",
+    "https://www.globalsecurity.org/military/world/europe/be-aircomp.htm"
+   ]
+  },
+  {
+   "name": "3 Wing (1 and 8 Squadrons)",
+   "shortName": "3 Wing",
+   "country": "bel",
+   "town": "Bierset (Liège)",
+   "lat": 50.637,
+   "lon": 5.443,
+   "aircraft": "Mirage 5BA",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "1 Sqn moved to Bierset in July 1971 to form 3 Wing with 8 Sqn and changed bases with 42 Sqn in 1989. No 1985 count was found; estimated at 18 per squadron. By 1989 8 Sqn alone is listed with 36.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/1st_Squadron_(Belgium)",
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+    "https://www.belgian-wings.be/dasault-mirage-5ba-part-ii/ba-46"
+   ]
+  },
+  {
+   "name": "10 Wing (23 and 31 Squadrons)",
+   "shortName": "10 Wing",
+   "country": "bel",
+   "town": "Kleine-Brogel",
+   "lat": 51.168,
+   "lon": 5.47,
+   "aircraft": "F-16A/B Fighting Falcon",
+   "count": 48,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "2 x 24 in a 1989 list. 31 Sqn was operational on the F-16 from Sep 1983 (excerpt). Listed as nuclear capable with US weapons in 1989.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+    "https://kbam.be/e_vliegveld6.php"
+   ]
+  },
+  {
+   "name": "9 Wing (Alpha Jet)",
+   "shortName": "9 Wing",
+   "country": "bel",
+   "town": "Sint-Truiden (Brustem)",
+   "lat": 50.792,
+   "lon": 5.202,
+   "aircraft": "Alpha Jet B",
+   "count": 32,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "7 and 11 Sqn, 2 x 16 in a 1989 list. Advanced trainers with little combat value, so it can be left out.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force"
+   ]
+  },
+  {
+   "name": "Aalborg Air Station (Eskadrille 723 and 726)",
+   "shortName": "FSN Aalborg",
+   "country": "dnk",
+   "town": "Aalborg",
+   "lat": 57.093,
+   "lon": 9.849,
+   "aircraft": "F-16A/B (723) and F-104G Starfighter (726)",
+   "count": 32,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "726 changed to the F-16 only in 1986 (F-104 withdrawn 30 April 1986, excerpt); 723 had changed in 1984. The count assumes 16 per squadron, as listed for the late 1980s when both had F-16.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/List_of_Lockheed_F-104_Starfighter_operators",
+    "https://en.wikipedia.org/wiki/Allied_Forces_Baltic_Approaches",
+    "https://916-starfighter.de/F-104_RDAF_serial.htm"
+   ]
+  },
+  {
+   "name": "Karup Air Station (Eskadrille 725 and 729)",
+   "shortName": "FSN Karup",
+   "country": "dnk",
+   "town": "Karup",
+   "lat": 56.297,
+   "lon": 9.125,
+   "aircraft": "Saab F-35 and RF-35 Draken",
+   "count": 34,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "16 F-35 attack and 18 RF-35 reconnaissance in a 1989 inventory; 9 two-seat TF-35 not counted. Another page lists 20 + 20, but 20 F-35 is the number delivered in 1970-71, so it ignores losses.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Outline_of_the_Danish_Armed_Forces_at_the_end_of_the_Cold_War",
+    "https://en.wikipedia.org/wiki/Allied_Forces_Baltic_Approaches",
+    "https://en.wikipedia.org/wiki/Royal_Danish_Air_Force"
+   ]
+  },
+  {
+   "name": "Skrydstrup Air Station (Eskadrille 727 and 730)",
+   "shortName": "FSN Skrydstrup",
+   "country": "dnk",
+   "town": "Skrydstrup (Vojens)",
+   "lat": 55.226,
+   "lon": 9.264,
+   "aircraft": "F-16A/B Fighting Falcon",
+   "count": 32,
+   "role": "multirole",
+   "countBasis": "sourced",
+   "note": "2 x 16, late 1980s list. Denmark had 70 F-16 in 1989, the last 12 delivered that year.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Allied_Forces_Baltic_Approaches",
+    "https://en.wikipedia.org/wiki/Outline_of_the_Danish_Armed_Forces_at_the_end_of_the_Cold_War"
+   ]
+  },
+  {
+   "name": "2e Escadre de Chasse",
+   "shortName": "EC 2",
+   "country": "fra",
+   "town": "Dijon-Longvic",
+   "lat": 47.269,
+   "lon": 5.09,
+   "aircraft": "Mirage 2000C and Mirage IIIE/B/R (converting)",
+   "count": 45,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "EC 1/2 had 15 Mirage 2000 (3 of them two-seaters) by early 1985 (excerpt). ECT 2/2 (conversion training) kept the Mirage III until 1986. EC 3/2 gave up the Mirage IIIE on 26 July 1985 (excerpt), so it was changing over in mid 1985. The count assumes 15 per squadron.",
+   "sources": [
+    "https://fr.wikipedia.org/wiki/2e_escadre_de_chasse",
+    "https://www.globalsecurity.org/military/world/europe/mirage-2000-ops.htm",
+    "https://traditions-air.fr/unit_en/escadre/002EC.htm"
+   ]
+  },
+  {
+   "name": "3e Escadre de Chasse",
+   "shortName": "EC 3",
+   "country": "fra",
+   "town": "Nancy-Ochey",
+   "lat": 48.583,
+   "lon": 5.955,
+   "aircraft": "Mirage IIIE (1/3, 2/3) and Jaguar (3/3)",
+   "count": 45,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "3/3 Ardennes flew the Jaguar from April 1977 until 1 June 1987. The count assumes 15 per squadron: a 1990 Senate report (excerpt) gives the tactical force 270 aircraft in 18 squadrons.",
+   "sources": [
+    "https://fr.wikipedia.org/wiki/3e_escadre_de_chasse",
+    "https://www.senat.fr/rap/1990-1991/i1990_1991_0032.pdf"
+   ]
+  },
+  {
+   "name": "4e Escadre de Chasse",
+   "shortName": "EC 4",
+   "country": "fra",
+   "town": "Luxeuil-les-Bains",
+   "lat": 47.783,
+   "lon": 6.364,
+   "aircraft": "Mirage IIIE",
+   "count": 30,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "EC 1/4 and 2/4, Mirage IIIE until 1988. Tactical nuclear role with the Mirage IIIE since 1972 (excerpt). The count assumes 15 per squadron.",
+   "sources": [
+    "https://fr.wikipedia.org/wiki/4e_escadre_de_chasse",
+    "https://www.senat.fr/rap/1990-1991/i1990_1991_0032.pdf"
+   ]
+  },
+  {
+   "name": "7e Escadre de Chasse",
+   "shortName": "EC 7",
+   "country": "fra",
+   "town": "Saint-Dizier",
+   "lat": 48.636,
+   "lon": 4.899,
+   "aircraft": "Jaguar A/E",
+   "count": 45,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "EC 1/7, 2/7 (conversion training) and 3/7 at Saint-Dizier; EC 4/7 was at Istres in the south and is not counted. 1/7, 3/7 and 4/7 had a tactical nuclear role (excerpt). The count assumes 15 per squadron.",
+   "sources": [
+    "https://fr.wikipedia.org/wiki/7e_escadre_de_chasse",
+    "https://www.senat.fr/rap/1990-1991/i1990_1991_0032.pdf"
+   ]
+  },
+  {
+   "name": "11e Escadre de Chasse",
+   "shortName": "EC 11",
+   "country": "fra",
+   "town": "Toul-Rosières",
+   "lat": 48.78,
+   "lon": 5.98,
+   "aircraft": "Jaguar A/E",
+   "count": 45,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "EC 1/11, 2/11 and 3/11 at Toul; EC 4/11 was at Bordeaux and is not counted. The count assumes 15 per squadron.",
+   "sources": [
+    "https://fr.wikipedia.org/wiki/11e_escadre_de_chasse",
+    "https://www.senat.fr/rap/1990-1991/i1990_1991_0032.pdf"
+   ]
+  },
+  {
+   "name": "12e Escadre de Chasse",
+   "shortName": "EC 12",
+   "country": "fra",
+   "town": "Cambrai-Épinoy",
+   "lat": 50.221,
+   "lon": 3.154,
+   "aircraft": "Mirage F1C",
+   "count": 45,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "EC 1/12, 2/12 and 3/12, air defence. The count assumes 15 per squadron, the figure given for the sister wing at Reims.",
+   "sources": [
+    "https://fr.wikipedia.org/wiki/12e_escadre_de_chasse",
+    "https://fr.wikipedia.org/wiki/30e_escadre_de_chasse"
+   ]
+  },
+  {
+   "name": "13e Escadre de Chasse",
+   "shortName": "EC 13",
+   "country": "fra",
+   "town": "Colmar-Meyenheim",
+   "lat": 47.922,
+   "lon": 7.4,
+   "aircraft": "Mirage IIIE (1/13) and Mirage 5F (2/13, 3/13)",
+   "count": 45,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "A French fighter wing very close to the Rhine. The count assumes 15 per squadron; the 1990 Senate report (excerpt) gives 30 Mirage 5F in the force, which fits two squadrons.",
+   "sources": [
+    "https://fr.wikipedia.org/wiki/13e_escadre_de_chasse",
+    "https://www.senat.fr/rap/1990-1991/i1990_1991_0032.pdf"
+   ]
+  },
+  {
+   "name": "30e Escadre de Chasse",
+   "shortName": "EC 30",
+   "country": "fra",
+   "town": "Reims",
+   "lat": 49.31,
+   "lon": 4.05,
+   "aircraft": "Mirage F1C",
+   "count": 45,
+   "role": "fighter",
+   "countBasis": "sourced",
+   "note": "3 squadrons x 15 after 1/30 Valois joined from Creil. That move is dated to mid 1985 (the old 1/10 ended on 1 April 1985, Creil closed in June 1985). Air defence.",
+   "sources": [
+    "https://fr.wikipedia.org/wiki/30e_escadre_de_chasse",
+    "https://fr.wikipedia.org/wiki/10e_escadre_de_chasse"
+   ]
+  },
+  {
+   "name": "33e Escadre de Reconnaissance",
+   "shortName": "ER 33",
+   "country": "fra",
+   "town": "Strasbourg-Entzheim",
+   "lat": 48.538,
+   "lon": 7.628,
+   "aircraft": "Mirage IIIR/RD and Mirage F1CR",
+   "count": 45,
+   "role": "reconnaissance",
+   "countBasis": "estimate",
+   "note": "ER 1/33, 2/33 and 3/33. The F1CR came in from July 1983 while the Mirage III versions served until 1988; 1/33 received its first F1CR only on 27 Nov 1985 (excerpt), so in mid 1985 most of the wing still flew the Mirage III. The count assumes 15 per squadron.",
+   "sources": [
+    "https://fr.wikipedia.org/wiki/33e_escadre_de_reconnaissance",
+    "https://www.techno-science.net/fr/definitions/escadron-de-reconnaissance-1-33-belfort"
+   ]
+  },
+  {
+   "name": "Escadron de Bombardement 2/94 \"Marne\" (94e Escadre de Bombardement)",
+   "shortName": "EB 2/94",
+   "country": "fra",
+   "town": "Saint-Dizier",
+   "lat": 48.636,
+   "lon": 4.899,
+   "aircraft": "Mirage IVA",
+   "count": 6,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "Strategic nuclear bombers, active until 1988 beside EC 7. The base page says the squadron was created in 1965 with six Mirage IVA that served until 1988; an excerpt gives four. The other squadron of the wing, EB 1/94 at Avord, is outside the area.",
+   "sources": [
+    "https://fr.wikipedia.org/wiki/Base_a%C3%A9rienne_113_Saint-Dizier-Robinson",
+    "https://fr.wikipedia.org/wiki/94e_escadre_de_bombardement"
+   ]
+  },
+  {
+   "name": "33rd Fighter Aviation Regiment",
+   "shortName": "33 IAP",
+   "country": "ussr",
+   "town": "Wittstock",
+   "lat": 53.201,
+   "lon": 12.523,
+   "aircraft": "MiG-23M/ML",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "East Germany, 16th Guards Fighter Aviation Division. MiG-23 until 1985, MiG-29 only from December 1985. Count assumes three squadrons of 12; the page gives 31 MiG-29 for November 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/iap/33iap.htm",
+    "https://www.ww2.dk/new/air%20force/division/iad/16gviad.htm"
+   ]
+  },
+  {
+   "name": "773rd Fighter Aviation Regiment",
+   "shortName": "773 IAP",
+   "country": "ussr",
+   "town": "Damgarten (Ribnitz-Damgarten)",
+   "lat": 54.264,
+   "lon": 12.442,
+   "aircraft": "MiG-21bis, converting to MiG-23ML/MLD",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "East Germany, 16th Guards Fighter Aviation Division. 1985 is the changeover year (MiG-23 taken over from the 33rd regiment), month not stated. 31 MiG-29 in November 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/iap/773iap.htm"
+   ]
+  },
+  {
+   "name": "787th Fighter Aviation Regiment",
+   "shortName": "787 IAP",
+   "country": "ussr",
+   "town": "Finow (Eberswalde)",
+   "lat": 52.828,
+   "lon": 13.694,
+   "aircraft": "MiG-23M/ML and MiG-25PD",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "East Germany, 16th Guards Fighter Aviation Division. MiG-25PD/PU 1982-1989 beside the MiG-23; split not stated. 31 MiG-29 in November 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/iap/787iap.htm"
+   ]
+  },
+  {
+   "name": "31st Guards Fighter Aviation Regiment",
+   "shortName": "31 Gv IAP",
+   "country": "ussr",
+   "town": "Falkenberg/Elster",
+   "lat": 51.548,
+   "lon": 13.217,
+   "aircraft": "MiG-23M",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "East Germany, 6th Guards Fighter Aviation Division. MiG-23M 1973-1989. 32 MiG-29 in 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/iap/31gviap.htm",
+    "https://www.ww2.dk/new/air%20force/division/iad/6gviad.htm"
+   ]
+  },
+  {
+   "name": "85th Guards Fighter Aviation Regiment",
+   "shortName": "85 Gv IAP",
+   "country": "ussr",
+   "town": "Merseburg",
+   "lat": 51.363,
+   "lon": 11.952,
+   "aircraft": "MiG-23M",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "East Germany, 6th Guards Fighter Aviation Division. MiG-23M 1976-1988, MiG-29 from March 1986. 31 MiG-29 in November 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/iap/85gviap.htm"
+   ]
+  },
+  {
+   "name": "73rd Guards Fighter Aviation Regiment",
+   "shortName": "73 Gv IAP",
+   "country": "ussr",
+   "town": "Köthen",
+   "lat": 51.723,
+   "lon": 11.963,
+   "aircraft": "MiG-23ML",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "East Germany, 126th Fighter Aviation Division. MiG-23ML 1984-1987. 37 MiG-29 in 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/iap/73gviap.htm",
+    "https://www.ww2.dk/new/air%20force/division/iad/126iad.htm"
+   ]
+  },
+  {
+   "name": "35th Fighter Aviation Regiment",
+   "shortName": "35 IAP",
+   "country": "ussr",
+   "town": "Zerbst",
+   "lat": 52.001,
+   "lon": 12.144,
+   "aircraft": "MiG-23ML",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "East Germany, 126th Fighter Aviation Division. MiG-23ML 1975-1988. 31 MiG-29 in November 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/iap/35iap.htm"
+   ]
+  },
+  {
+   "name": "833rd Fighter Aviation Regiment",
+   "shortName": "833 IAP",
+   "country": "ussr",
+   "town": "Jüterbog (Altes Lager)",
+   "lat": 51.996,
+   "lon": 12.983,
+   "aircraft": "MiG-23ML/MLD",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "sourced",
+   "note": "East Germany, 126th Fighter Aviation Division. The figure is for 1984: 12 MiG-23MLD and 24 MiG-23ML. 36 MiG-23MLD in November 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/iap/833iap.htm"
+   ]
+  },
+  {
+   "name": "296th Fighter-Bomber Aviation Regiment",
+   "shortName": "296 APIB",
+   "country": "ussr",
+   "town": "Altenburg (Nobitz)",
+   "lat": 50.982,
+   "lon": 12.508,
+   "aircraft": "MiG-27/MiG-27D",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "East Germany, 6th Guards Fighter Aviation Division. Converted from the MiG-21SMT in 1984. 32 MiG-27D and 10 MiG-23UM in 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/shap/296apib.htm"
+   ]
+  },
+  {
+   "name": "116th Guards Bomber Aviation Regiment",
+   "shortName": "116 Gv BAP",
+   "country": "ussr",
+   "town": "Brand (Briesen)",
+   "lat": 52.035,
+   "lon": 13.747,
+   "aircraft": "Su-24/Su-24M",
+   "count": 30,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "East Germany, 105th Fighter-Bomber Aviation Division. Su-24 from 1982, Su-24M from 1984. The page gives 30 Su-24 for October 1991; sister regiments in Poland had 30 in 1982-83.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/bap/116gvbap.htm",
+    "https://www.ww2.dk/new/air%20force/division/adib/105adib.htm"
+   ]
+  },
+  {
+   "name": "497th Bomber Aviation Regiment",
+   "shortName": "497 BAP",
+   "country": "ussr",
+   "town": "Großenhain",
+   "lat": 51.308,
+   "lon": 13.554,
+   "aircraft": "Su-24, converting from Su-17M2",
+   "count": 30,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "East Germany, 105th Fighter-Bomber Aviation Division. Su-17M2 until 1985, Su-24 from 1984, renamed a bomber regiment in 1985. 29 Su-24 in November 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/bap/497bap.htm"
+   ]
+  },
+  {
+   "name": "559th Fighter-Bomber Aviation Regiment",
+   "shortName": "559 APIB",
+   "country": "ussr",
+   "town": "Finsterwalde",
+   "lat": 51.606,
+   "lon": 13.741,
+   "aircraft": "MiG-27D/K",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "East Germany, 105th Fighter-Bomber Aviation Division. Two squadrons of MiG-27D 1983-1988 plus MiG-27K. 32 MiG-27K and 9 MiG-23UM in November 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/shap/559apib.htm"
+   ]
+  },
+  {
+   "name": "19th Guards Fighter-Bomber Aviation Regiment",
+   "shortName": "19 Gv APIB",
+   "country": "ussr",
+   "town": "Lärz (Rechlin)",
+   "lat": 53.305,
+   "lon": 12.754,
+   "aircraft": "MiG-27K/D",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "East Germany, 125th Fighter-Bomber Aviation Division. 32 MiG-27D and 7 MiG-23UM in October 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/shap/19gvapib.htm",
+    "https://www.ww2.dk/new/air%20force/division/adib/125adib.htm"
+   ]
+  },
+  {
+   "name": "20th Guards Fighter-Bomber Aviation Regiment",
+   "shortName": "20 Gv APIB",
+   "country": "ussr",
+   "town": "Templin (Groß Dölln)",
+   "lat": 53.031,
+   "lon": 13.542,
+   "aircraft": "Su-17M3",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "East Germany, 125th Fighter-Bomber Aviation Division. Su-17M3 1981-1991, Su-17M4 only from April 1987. 39 Su-17M4 in 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/shap/20gvapib.htm"
+   ]
+  },
+  {
+   "name": "730th Fighter-Bomber Aviation Regiment",
+   "shortName": "730 APIB",
+   "country": "ussr",
+   "town": "Neuruppin",
+   "lat": 52.941,
+   "lon": 12.788,
+   "aircraft": "Su-17M/M3",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "East Germany, 125th Fighter-Bomber Aviation Division. Su-17M4 from 1986. 22 Su-17M4 in October 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/shap/730apib.htm"
+   ]
+  },
+  {
+   "name": "11th independent Reconnaissance Aviation Regiment",
+   "shortName": "11 ORAP",
+   "country": "ussr",
+   "town": "Welzow (Neu-Welzow)",
+   "lat": 51.577,
+   "lon": 14.138,
+   "aircraft": "Yak-28R and Yak-28PP",
+   "count": 30,
+   "role": "reconnaissance",
+   "countBasis": "estimate",
+   "note": "East Germany. Two squadrons of Yak-28R and one of Yak-28PP (jamming) until 1986. The page has no 1985 inventory.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/orap/11orap.htm"
+   ]
+  },
+  {
+   "name": "294th independent Reconnaissance Aviation Regiment",
+   "shortName": "294 ORAP",
+   "country": "ussr",
+   "town": "Allstedt",
+   "lat": 51.382,
+   "lon": 11.449,
+   "aircraft": "Su-17M3R",
+   "count": 24,
+   "role": "reconnaissance",
+   "countBasis": "estimate",
+   "note": "East Germany. Su-17M3R 1979-1991. Count carried back from November 1990 (24 plus 5 Su-17UM trainers).",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/orap/294orap.htm"
+   ]
+  },
+  {
+   "name": "931st independent Guards Reconnaissance Aviation Regiment",
+   "shortName": "931 Gv ORAP",
+   "country": "ussr",
+   "town": "Werneuchen",
+   "lat": 52.632,
+   "lon": 13.779,
+   "aircraft": "Yak-28R and MiG-25RB",
+   "count": 24,
+   "role": "reconnaissance",
+   "countBasis": "estimate",
+   "note": "East Germany. One squadron MiG-25RB; Yak-28R until June 1986; Yak-28PP and MiG-25BM only from June 1986. The page has no 1985 inventory.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/orap/931ograp.htm"
+   ]
+  },
+  {
+   "name": "159th Guards Fighter Aviation Regiment",
+   "shortName": "159 Gv IAP",
+   "country": "ussr",
+   "town": "Kluczewo (Stargard)",
+   "lat": 53.282,
+   "lon": 14.966,
+   "aircraft": "MiG-21bis/SMT",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "Poland, 239th Fighter Aviation Division, 4th Air Army. MiG-21SM/SMT/bis until 1988, Su-27 from July 1987. 35 Su-27 in November 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/iap/159gviap.htm",
+    "https://www.ww2.dk/new/air%20force/division/iad/239iad.htm"
+   ]
+  },
+  {
+   "name": "582nd Fighter Aviation Regiment",
+   "shortName": "582 IAP",
+   "country": "ussr",
+   "town": "Chojna",
+   "lat": 52.941,
+   "lon": 14.422,
+   "aircraft": "MiG-21SMT/bis",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "Poland, 239th Fighter Aviation Division, 4th Air Army. 32 Su-27 in November 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/iap/582iap.htm"
+   ]
+  },
+  {
+   "name": "871st Fighter Aviation Regiment",
+   "shortName": "871 IAP",
+   "country": "ussr",
+   "town": "Kołobrzeg (Bagicz)",
+   "lat": 54.2,
+   "lon": 15.685,
+   "aircraft": "MiG-23M/MLA",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "Poland, 239th Fighter Aviation Division, 4th Air Army. 39 MiG-23MLD in November 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/iap/871iap.htm"
+   ]
+  },
+  {
+   "name": "3rd Bomber Aviation Regiment",
+   "shortName": "3 BAP",
+   "country": "ussr",
+   "town": "Krzywa",
+   "lat": 51.309,
+   "lon": 15.728,
+   "aircraft": "Su-24",
+   "count": 30,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "Poland, 149th Bomber Aviation Division, 4th Air Army. The page gives 30 Su-24 for 1983 and 40 for 1988; the 1985 figure may lie between them.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/bap/3bap.htm",
+    "https://www.ww2.dk/new/air%20force/division/bad/149bad.htm"
+   ]
+  },
+  {
+   "name": "42nd Guards Bomber Aviation Regiment",
+   "shortName": "42 Gv BAP",
+   "country": "ussr",
+   "town": "Żagań",
+   "lat": 51.627,
+   "lon": 15.407,
+   "aircraft": "Su-24/Su-24M",
+   "count": 30,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "Poland, 149th Bomber Aviation Division, 4th Air Army. 40 in 1988, 25 in November 1990.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/bap/42gvbap.htm"
+   ]
+  },
+  {
+   "name": "89th Bomber Aviation Regiment",
+   "shortName": "89 BAP",
+   "country": "ussr",
+   "town": "Szprotawa",
+   "lat": 51.561,
+   "lon": 15.59,
+   "aircraft": "Su-24",
+   "count": 30,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "Poland, 149th Bomber Aviation Division, 4th Air Army. 30 in 1982, 40 in 1988.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/bap/89bap.htm"
+   ]
+  },
+  {
+   "name": "164th independent Guards Reconnaissance Aviation Regiment",
+   "shortName": "164 Gv ORAP",
+   "country": "ussr",
+   "town": "Brzeg",
+   "lat": 50.837,
+   "lon": 17.415,
+   "aircraft": "MiG-25RB/BM and Yak-28R",
+   "count": 30,
+   "role": "reconnaissance",
+   "countBasis": "estimate",
+   "note": "Poland, 4th Air Army. One squadron MiG-25RB; MiG-25BM arrived during 1985; Yak-28R left in 1985; Su-24MR from November 1985. 14 MiG-25RB and 12 Su-24MR in November 1990. No 1985 inventory.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/orap/164ograp.htm"
+   ]
+  },
+  {
+   "name": "114th Fighter Aviation Regiment",
+   "shortName": "114 IAP",
+   "country": "ussr",
+   "town": "Milovice",
+   "lat": 50.236,
+   "lon": 14.922,
+   "aircraft": "MiG-23M",
+   "count": 45,
+   "role": "fighter",
+   "countBasis": "sourced",
+   "note": "Czechoslovakia, 131st Mixed Aviation Division. The page gives 45 MiG-23M for 1985.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/iap/114iap.htm",
+    "https://www.ww2.dk/new/air%20force/division/iad/131sad.htm"
+   ]
+  },
+  {
+   "name": "236th Fighter-Bomber Aviation Regiment",
+   "shortName": "236 APIB",
+   "country": "ussr",
+   "town": "Mimoň (Hradčany)",
+   "lat": 50.62,
+   "lon": 14.734,
+   "aircraft": "MiG-27K and MiG-23BM",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "Czechoslovakia, 131st Mixed Aviation Division. Replaced the 192nd Fighter Regiment in August 1984. Two squadrons MiG-27K, the third converted only in 1986.",
+   "sources": [
+    "https://www.ww2.dk/new/air%20force/regiment/shap/236apib.htm",
+    "https://www.ww2.dk/new/air%20force/division/iad/131sad.htm"
+   ]
+  },
+  {
+   "name": "Jagdfliegergeschwader 1 Fritz Schmenkel",
+   "shortName": "JG-1",
+   "country": "gdr",
+   "town": "Holzdorf",
+   "lat": 51.768,
+   "lon": 13.168,
+   "aircraft": "MiG-21SPS/SPS-K",
+   "count": 40,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "1st Air Defence Division. Moved from Cottbus in November 1982. The MiG-21MF came only in 1987. Count by analogy with JG-7 and with 42 MiG-21 (plus 9 trainers) on 30 September 1990.",
+   "sources": [
+    "https://de.wikipedia.org/wiki/Jagdfliegergeschwader_1",
+    "https://de.wikipedia.org/wiki/1._Luftverteidigungsdivision_(NVA)",
+    "https://armada.vojenstvi.cz/vase-dotazy/83.htm"
+   ]
+  },
+  {
+   "name": "Jagdfliegergeschwader 2 Juri Gagarin",
+   "shortName": "JG-2",
+   "country": "gdr",
+   "town": "Trollenhagen (Neubrandenburg)",
+   "lat": 53.602,
+   "lon": 13.306,
+   "aircraft": "MiG-21M and MiG-21SPS-K",
+   "count": 40,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "3rd Air Defence Division. The SPS-K were exchanged for aircraft of the disbanded JG-7 in 1989. 43 MiG-21 (plus 8 trainers) on 30 September 1990.",
+   "sources": [
+    "https://de.wikipedia.org/wiki/Jagdfliegergeschwader_2",
+    "https://en.wikipedia.org/wiki/Air_Forces_of_the_National_People%27s_Army",
+    "https://armada.vojenstvi.cz/vase-dotazy/83.htm"
+   ]
+  },
+  {
+   "name": "Jagdfliegergeschwader 3 Wladimir Komarow",
+   "shortName": "JG-3",
+   "country": "gdr",
+   "town": "Preschen",
+   "lat": 51.664,
+   "lon": 14.634,
+   "aircraft": "MiG-21MF",
+   "count": 40,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "1st Air Defence Division. MiG-21MF 1972-1990, MiG-29 from 1988. Count by analogy with JG-7.",
+   "sources": [
+    "https://de.wikipedia.org/wiki/Jagdfliegergeschwader_3"
+   ]
+  },
+  {
+   "name": "Jagdfliegergeschwader 7 Wilhelm Pieck",
+   "shortName": "JG-7",
+   "country": "gdr",
+   "town": "Drewitz",
+   "lat": 51.889,
+   "lon": 14.532,
+   "aircraft": "MiG-21M",
+   "count": 40,
+   "role": "fighter",
+   "countBasis": "sourced",
+   "note": "1st Air Defence Division. The page says 40 MiG-21M and 6 MiG-21U trainers for 1983 to 1986. Shares the airfield with JBG-37.",
+   "sources": [
+    "https://de.wikipedia.org/wiki/Jagdfliegergeschwader_7",
+    "https://armada.vojenstvi.cz/vase-dotazy/83.htm"
+   ]
+  },
+  {
+   "name": "Jagdfliegergeschwader 8 Hermann Matern",
+   "shortName": "JG-8",
+   "country": "gdr",
+   "town": "Marxwalde (Neuhardenberg)",
+   "lat": 52.613,
+   "lon": 14.243,
+   "aircraft": "MiG-21bis",
+   "count": 41,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "1st Air Defence Division. Carried back from 41 aircraft (plus 8 trainers) on 30 September 1990; 46 MiG-21bis were delivered in all.",
+   "sources": [
+    "https://de.wikipedia.org/wiki/Jagdfliegergeschwader_8",
+    "https://de.wikipedia.org/wiki/Liste_von_Luftfahrzeugen_der_Nationalen_Volksarmee",
+    "https://en.wikipedia.org/wiki/Air_Forces_of_the_National_People%27s_Army",
+    "https://armada.vojenstvi.cz/vase-dotazy/83.htm"
+   ]
+  },
+  {
+   "name": "Jagdfliegergeschwader 9 Heinrich Rau",
+   "shortName": "JG-9",
+   "country": "gdr",
+   "town": "Peenemünde",
+   "lat": 54.158,
+   "lon": 13.774,
+   "aircraft": "MiG-23MF/ML",
+   "count": 40,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "3rd Air Defence Division. 12 MiG-23MF and 32 MiG-23ML delivered in all; 37 left on 30 September 1990. One MF was lost in February 1983 (search excerpt).",
+   "sources": [
+    "https://de.wikipedia.org/wiki/Jagdfliegergeschwader_9",
+    "https://de.wikipedia.org/wiki/Liste_von_Luftfahrzeugen_der_Nationalen_Volksarmee",
+    "https://armada.vojenstvi.cz/vase-dotazy/83.htm"
+   ]
+  },
+  {
+   "name": "Jagdbombenfliegergeschwader 37 Klement Gottwald",
+   "shortName": "JBG-37",
+   "country": "gdr",
+   "town": "Drewitz",
+   "lat": 51.889,
+   "lon": 14.532,
+   "aircraft": "MiG-23BN",
+   "count": 20,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "Two squadrons. 22 MiG-23BN delivered, 18 left on 30 September 1990; the page says it was not at full strength in the 1980s. Shares the airfield with JG-7.",
+   "sources": [
+    "https://de.wikipedia.org/wiki/Jagdbombenfliegergeschwader_37",
+    "https://de.wikipedia.org/wiki/Liste_von_Luftfahrzeugen_der_Nationalen_Volksarmee",
+    "https://armada.vojenstvi.cz/vase-dotazy/83.htm"
+   ]
+  },
+  {
+   "name": "Jagdbombenfliegergeschwader 77",
+   "shortName": "JBG-77",
+   "country": "gdr",
+   "town": "Laage (Rostock)",
+   "lat": 53.918,
+   "lon": 12.279,
+   "aircraft": "Su-22M4",
+   "count": 24,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "Formed at the end of 1984 and still working up in mid 1985. The page gives 24 aircraft and 4 trainers as full equipment without a date; search excerpts disagree on when that was reached. 23 Su-22 on 30 September 1990.",
+   "sources": [
+    "https://de.wikipedia.org/wiki/Jagdbombenfliegergeschwader_77",
+    "https://armada.vojenstvi.cz/vase-dotazy/83.htm"
+   ]
+  },
+  {
+   "name": "1st Fighter Air Regiment",
+   "shortName": "1. slp",
+   "country": "csk",
+   "town": "České Budějovice",
+   "lat": 48.946,
+   "lon": 14.427,
+   "aircraft": "MiG-23ML and MiG-21MF",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "3rd Air Defence Division. All 17 MiG-23ML (delivered 1981-1983) served here. The MiG-23MF were here only until 1981 and again from 1989. The MiG-21MF type rests on a search excerpt. The number of MiG-21 is assumed.",
+   "sources": [
+    "https://armada.vojenstvi.cz/vase-dotazy/60.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/63.htm",
+    "https://www.vhu.cz/exhibit/mikojan-gurjevic-mig-23-mf/",
+    "https://www.armedconflicts.com/topic/view/51840/"
+   ]
+  },
+  {
+   "name": "5th Fighter Air Regiment",
+   "shortName": "5. slp",
+   "country": "csk",
+   "town": "Dobřany (Plzeň-Líně)",
+   "lat": 49.675,
+   "lon": 13.275,
+   "aircraft": "MiG-21MF/MA (partly MiG-21F-13)",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "1st Fighter Division, 10th Air Army; it went to the Air Defence command only on 30 June 1990. Types from the structure of 1989; a search excerpt shows MiG-21F-13 until 1989.",
+   "sources": [
+    "https://armada.vojenstvi.cz/povalecna/chronologie/vojenske-letectvo.htm",
+    "https://en.wikipedia.org/wiki/Outline_of_the_Czechoslovak_People%27s_Army_at_the_end_of_the_Cold_War",
+    "https://forgottenairfields.com/airfield-dobzany-1167.html"
+   ]
+  },
+  {
+   "name": "11th Fighter Air Regiment",
+   "shortName": "11. slp",
+   "country": "csk",
+   "town": "Žatec",
+   "lat": 50.373,
+   "lon": 13.595,
+   "aircraft": "MiG-23MF and MiG-21PF/PFM",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "3rd Air Defence Division. The 13 MiG-23MF served here 1981-1989. The rest were MiG-21; the variant PF/PFM is inferred from a 1985 plan for 1986-1990 that keeps 18 MiG-21PF/PFM here.",
+   "sources": [
+    "https://armada.vojenstvi.cz/vase-dotazy/60.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/63.htm",
+    "https://www.vhu.cz/exhibit/mikojan-gurjevic-mig-23-mf/",
+    "https://en.wikipedia.org/wiki/Czechoslovak_Air_Force"
+   ]
+  },
+  {
+   "name": "8th Fighter Air Regiment",
+   "shortName": "8. slp",
+   "country": "csk",
+   "town": "Brno (Tuřany)",
+   "lat": 49.151,
+   "lon": 16.694,
+   "aircraft": "MiG-21PF/PFM",
+   "count": 40,
+   "role": "fighter",
+   "countBasis": "sourced",
+   "note": "2nd Air Defence Division. The page gives 40 MiG-21PF/PFM and 4 MiG-21US trainers on 1 April 1985. Moved from Mošnov to Brno between late 1983 and March 1984.",
+   "sources": [
+    "https://armada.vojenstvi.cz/vase-dotazy/61.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/30.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/15.htm"
+   ]
+  },
+  {
+   "name": "4th Fighter Air Regiment",
+   "shortName": "4. slp",
+   "country": "csk",
+   "town": "Pardubice",
+   "lat": 50.013,
+   "lon": 15.739,
+   "aircraft": "MiG-21MF/MA",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "1st Fighter Division, 10th Air Army. A page gives 36 MiG-21MF at its disbandment (31 July 1989); carried back to 1985. MiG-21MA lent to the 47th regiment came back 1984-1986.",
+   "sources": [
+    "https://armada.vojenstvi.cz/vase-dotazy/63.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/153.htm",
+    "https://armada.vojenstvi.cz/povalecna/chronologie/vojenske-letectvo.htm",
+    "https://en.wikipedia.org/wiki/Outline_of_the_Czechoslovak_People%27s_Army_at_the_end_of_the_Cold_War"
+   ]
+  },
+  {
+   "name": "9th Fighter Air Regiment",
+   "shortName": "9. slp",
+   "country": "csk",
+   "town": "Bechyně",
+   "lat": 49.272,
+   "lon": 14.503,
+   "aircraft": "MiG-21PF/PFM/MF",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "1st Fighter Division, 10th Air Army. The 1989 structure lists MiG-21PF/PFM; search excerpts also mention the MF.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Outline_of_the_Czechoslovak_People%27s_Army_at_the_end_of_the_Cold_War",
+    "https://armada.vojenstvi.cz/povalecna/chronologie/vojenske-letectvo.htm"
+   ]
+  },
+  {
+   "name": "6th Fighter-Bomber Air Regiment",
+   "shortName": "6. sbolp",
+   "country": "csk",
+   "town": "Přerov",
+   "lat": 49.426,
+   "lon": 17.405,
+   "aircraft": "MiG-21MF",
+   "count": 28,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "34th Fighter-Bomber Division, 10th Air Army. The Su-22M4 came later. Dlouhá Lhota was its reserve airfield. The type in 1985 rests mainly on a search excerpt.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Outline_of_the_Czechoslovak_People%27s_Army_at_the_end_of_the_Cold_War",
+    "https://armada.vojenstvi.cz/vase-dotazy/23.htm",
+    "https://cdn.shopify.com/s/files/1/0024/8617/3749/files/2127.pdf?276124"
+   ]
+  },
+  {
+   "name": "20th Fighter-Bomber Air Regiment",
+   "shortName": "20. sbolp",
+   "country": "csk",
+   "town": "Náměšť nad Oslavou",
+   "lat": 49.166,
+   "lon": 16.125,
+   "aircraft": "Su-7BM/BKL",
+   "count": 40,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "34th Fighter-Bomber Division, 10th Air Army. Carried forward from November 1982 (24 Su-7BM and 16 Su-7BKL plus 5 Su-7U trainers). The first Su-22 came in summer 1987.",
+   "sources": [
+    "https://armada.vojenstvi.cz/povalecna/studie-a-materialy/20-stihaci-bombardovaci-letecky-pluk-namest-nad-oslavou-v-letech-1961-1994-vyvoj-organizacniho-usporadani-a-materialniho-vybaveni.htm"
+   ]
+  },
+  {
+   "name": "28th Fighter-Bomber Air Regiment",
+   "shortName": "28. sbolp",
+   "country": "csk",
+   "town": "Čáslav",
+   "lat": 49.94,
+   "lon": 15.382,
+   "aircraft": "MiG-23BN",
+   "count": 30,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "34th Fighter-Bomber Division, 10th Air Army. 32 MiG-23BN delivered 1977-1983; the count allows for losses.",
+   "sources": [
+    "https://armada.vojenstvi.cz/vase-dotazy/60.htm",
+    "https://www.vhu.cz/bojovy-prapor-28-stihaciho-bombardovaciho-leteckeho-pluku-ve-sbirkach-vhu/",
+    "https://en.wikipedia.org/wiki/Outline_of_the_Czechoslovak_People%27s_Army_at_the_end_of_the_Cold_War"
+   ]
+  },
+  {
+   "name": "30th Fighter-Bomber Air Regiment",
+   "shortName": "30. sbolp",
+   "country": "csk",
+   "town": "Pardubice",
+   "lat": 50.013,
+   "lon": 15.739,
+   "aircraft": "Su-25K, Su-7BM and L-39ZA",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "sourced",
+   "note": "The figure is for 31 December 1984: 12 Su-25K, 12 Su-7BM, 12 L-39ZA (plus 1 Su-7U). The Su-25K share grew in 1985. Moved from Hradec Králové in June 1985; renamed 30th Ground Attack Air Regiment (30. bilp) on 1 November 1985.",
+   "sources": [
+    "https://www.vhu.cz/en/zavedeni-bitevniku-su-25k-do-vojenskeho-letectva/",
+    "https://armada.vojenstvi.cz/vase-dotazy/23.htm",
+    "https://armada.vojenstvi.cz/povalecna/chronologie/vojenske-letectvo.htm"
+   ]
+  },
+  {
+   "name": "47th Reconnaissance Air Regiment",
+   "shortName": "47. pzlp",
+   "country": "csk",
+   "town": "Hradec Králové",
+   "lat": 50.253,
+   "lon": 15.845,
+   "aircraft": "MiG-21R/MA and Su-22M4",
+   "count": 28,
+   "role": "reconnaissance",
+   "countBasis": "estimate",
+   "note": "Two squadrons planned at 10 MiG-21 each (12 before 1984) plus 8 Su-22M4 delivered 1984-1985. Not counted: a detached squadron of L-29R trainers at Líně (11 planned in 1975). Moved from Pardubice during summer 1985.",
+   "sources": [
+    "https://armada.vojenstvi.cz/vase-dotazy/153.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/23.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/53.htm",
+    "https://en.wikipedia.org/wiki/Outline_of_the_Czechoslovak_People%27s_Army_at_the_end_of_the_Cold_War"
+   ]
+  },
+  {
+   "name": "1st Fighter Air Regiment Warszawa",
+   "shortName": "1 plm",
+   "country": "pol",
+   "town": "Mińsk Mazowiecki",
+   "lat": 52.196,
+   "lon": 21.656,
+   "aircraft": "MiG-21PFM/M",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "1st Air Defence Corps. Types from the structure of 1989 without the later MiG-29.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Polish_Air_Defence_Force"
+   ]
+  },
+  {
+   "name": "10th Fighter Air Regiment",
+   "shortName": "10 plm",
+   "country": "pol",
+   "town": "Łask",
+   "lat": 51.552,
+   "lon": 19.179,
+   "aircraft": "MiG-21PF/PFM",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "1st Air Defence Corps. A search excerpt has the MiG-21PF in service until 1989 at the latest.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Polish_Air_Defence_Force",
+    "https://polot.net/en/mikojan-i-guriewicz-mig-21-pf-2009-197"
+   ]
+  },
+  {
+   "name": "26th Fighter Air Regiment",
+   "shortName": "26 plm",
+   "country": "pol",
+   "town": "Zegrze Pomorskie (Koszalin)",
+   "lat": 54.039,
+   "lon": 16.264,
+   "aircraft": "MiG-21bis and MiG-21MF",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "2nd Air Defence Corps. Search excerpts: MiG-21MF transferred in mid 1980, MiG-21bis received in July 1981. Took the number 9 in 1988-89.",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/26_Pu%C5%82k_Lotnictwa_My%C5%9Bliwskiego",
+    "https://en.wikipedia.org/wiki/Polish_Air_Defence_Force",
+    "https://polot.net/?p=3561",
+    "https://polot.net/?p=7091"
+   ]
+  },
+  {
+   "name": "28th Fighter Air Regiment",
+   "shortName": "28 plm",
+   "country": "pol",
+   "town": "Słupsk (Redzikowo)",
+   "lat": 54.479,
+   "lon": 17.108,
+   "aircraft": "MiG-23MF",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "2nd Air Defence Corps. 36 MiG-23MF and 6 MiG-23UB is the number taken over 1979-1982, not a strength for 1985; four were lost over the whole service life.",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/28_Pu%C5%82k_Lotnictwa_My%C5%9Bliwskiego",
+    "https://en.wikipedia.org/wiki/Mikoyan-Gurevich_MiG-23"
+   ]
+  },
+  {
+   "name": "34th Fighter Air Regiment",
+   "shortName": "34 plm",
+   "country": "pol",
+   "town": "Gdynia (Babie Doły)",
+   "lat": 54.58,
+   "lon": 18.517,
+   "aircraft": "MiG-21bis",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "2nd Air Defence Corps. A search excerpt says the MiG-21bis were bought in 1980-81.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Polish_Air_Defence_Force",
+    "https://pl.wikipedia.org/wiki/34_Pu%C5%82k_Lotnictwa_My%C5%9Bliwskiego"
+   ]
+  },
+  {
+   "name": "11th Fighter Air Regiment",
+   "shortName": "11 plm",
+   "country": "pol",
+   "town": "Wrocław (Strachowice)",
+   "lat": 51.103,
+   "lon": 16.886,
+   "aircraft": "MiG-21MF",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "3rd Air Defence Corps. Type from the structure of 1989; some MiG-21MF went to the 26th regiment in 1980 (search excerpt).",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Polish_Air_Defence_Force",
+    "https://polot.net/?p=3568"
+   ]
+  },
+  {
+   "name": "39th Fighter Air Regiment",
+   "shortName": "39 plm",
+   "country": "pol",
+   "town": "Mierzęcice (Katowice-Pyrzowice)",
+   "lat": 50.474,
+   "lon": 19.08,
+   "aircraft": "MiG-21",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "3rd Air Defence Corps. Disbanded in 1987. Variant of the MiG-21 not found.",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/39_Pu%C5%82k_Lotnictwa_My%C5%9Bliwskiego",
+    "https://en.wikipedia.org/wiki/Polish_Air_Defence_Force"
+   ]
+  },
+  {
+   "name": "62nd Fighter Air Regiment",
+   "shortName": "62 plm",
+   "country": "pol",
+   "town": "Poznań (Krzesiny)",
+   "lat": 52.332,
+   "lon": 16.967,
+   "aircraft": "MiG-21PFM",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "3rd Air Defence Corps. A search excerpt confirms use of the MiG-21PFM in the 1980s.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Polish_Air_Defence_Force",
+    "https://pl.wikipedia.org/wiki/62_Pu%C5%82k_Lotnictwa_My%C5%9Bliwskiego",
+    "https://polot.net/?p=7741"
+   ]
+  },
+  {
+   "name": "2nd Fighter Air Regiment Kraków",
+   "shortName": "2 plm",
+   "country": "pol",
+   "town": "Goleniów",
+   "lat": 53.585,
+   "lon": 14.902,
+   "aircraft": "MiG-21PFM",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "4th Fighter Division. Type as of January 1983 (search excerpt); three squadrons of 12 as the norm (search excerpt).",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/4_Dywizja_Lotnictwa_My%C5%9Bliwskiego",
+    "https://easternorbat.com/html/poland_tactical_air_force_83_e.html",
+    "https://polot.net/?p=3971"
+   ]
+  },
+  {
+   "name": "9th Fighter Air Regiment",
+   "shortName": "9 plm",
+   "country": "pol",
+   "town": "Debrzno",
+   "lat": 53.525,
+   "lon": 17.26,
+   "aircraft": "MiG-21M/MF",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "4th Fighter Division. Type as of January 1983 (search excerpt). Disbanded about 1988-89. Airfield position approximate.",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/4_Dywizja_Lotnictwa_My%C5%9Bliwskiego",
+    "https://easternorbat.com/html/poland_tactical_air_force_83_e.html",
+    "https://polot.net/?p=3971"
+   ]
+  },
+  {
+   "name": "41st Fighter Air Regiment",
+   "shortName": "41 plm",
+   "country": "pol",
+   "town": "Malbork",
+   "lat": 54.027,
+   "lon": 19.134,
+   "aircraft": "MiG-21MF",
+   "count": 36,
+   "role": "fighter",
+   "countBasis": "estimate",
+   "note": "4th Fighter Division. Type as of January 1983 (search excerpt).",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/41_Pu%C5%82k_Lotnictwa_My%C5%9Bliwskiego",
+    "https://pl.wikipedia.org/wiki/4_Dywizja_Lotnictwa_My%C5%9Bliwskiego",
+    "https://easternorbat.com/html/poland_tactical_air_force_83_e.html"
+   ]
+  },
+  {
+   "name": "3rd Fighter-Bomber Air Regiment",
+   "shortName": "3 plmb",
+   "country": "pol",
+   "town": "Bydgoszcz",
+   "lat": 53.097,
+   "lon": 17.978,
+   "aircraft": "Su-7BKL/BM",
+   "count": 30,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "3rd Fighter-Bomber Division. The only Polish Su-7 regiment; 6 BM and 33 BKL delivered in all. Became a school regiment in September 1988.",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/3_Dywizja_Lotnictwa_My%C5%9Bliwsko-Bombowego",
+    "https://en.wikipedia.org/wiki/Sukhoi_Su-7",
+    "https://easternorbat.com/html/poland_su-7_in_the_eighties_en.html",
+    "https://armada.vojenstvi.cz/vase-dotazy/91.htm"
+   ]
+  },
+  {
+   "name": "6th Fighter-Bomber Air Regiment",
+   "shortName": "6 plmb",
+   "country": "pol",
+   "town": "Piła",
+   "lat": 53.17,
+   "lon": 16.713,
+   "aircraft": "Su-22M4, converting from Lim-6bis",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "2nd Fighter-Bomber Division. First Su-22M4 on 28 August 1984; the page's 31 Su-22M4 and 5 trainers are undated. The mix in mid 1985 is unknown.",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/6_Pu%C5%82k_Lotnictwa_My%C5%9Bliwsko-Bombowego",
+    "https://en.wikipedia.org/wiki/Sukhoi_Su-17",
+    "https://easternorbat.com/html/poland_tactical_air_force_83_e.html"
+   ]
+  },
+  {
+   "name": "8th Fighter-Bomber Air Regiment",
+   "shortName": "8 plmb",
+   "country": "pol",
+   "town": "Mirosławiec",
+   "lat": 53.395,
+   "lon": 16.083,
+   "aircraft": "Lim-6bis (MiG-17 type)",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "3rd Fighter-Bomber Division. The Su-22 was introduced between 1985 and 1988.",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/3_Dywizja_Lotnictwa_My%C5%9Bliwsko-Bombowego",
+    "https://pl.wikipedia.org/wiki/8_Pu%C5%82k_Lotnictwa_My%C5%9Bliwsko-Bombowego",
+    "https://easternorbat.com/html/poland_tactical_air_force_83_e.html"
+   ]
+  },
+  {
+   "name": "40th Fighter-Bomber Air Regiment",
+   "shortName": "40 plmb",
+   "country": "pol",
+   "town": "Świdwin",
+   "lat": 53.791,
+   "lon": 15.826,
+   "aircraft": "Lim-5M (MiG-17 type)",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "3rd Fighter-Bomber Division. Type as of January 1983 (search excerpt). First Su-22 in August 1985 (search excerpt), so after mid 1985.",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/3_Dywizja_Lotnictwa_My%C5%9Bliwsko-Bombowego",
+    "https://pl.wikipedia.org/wiki/40_Pu%C5%82k_Lotnictwa_My%C5%9Bliwsko-Bombowego",
+    "https://easternorbat.com/html/poland_tactical_air_force_83_e.html"
+   ]
+  },
+  {
+   "name": "45th Fighter-Bomber Air Regiment",
+   "shortName": "45 plmb",
+   "country": "pol",
+   "town": "Babimost",
+   "lat": 52.139,
+   "lon": 15.799,
+   "aircraft": "Lim-6bis (MiG-17 type)",
+   "count": 36,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "2nd Fighter-Bomber Division from 1982. Became a training and combat regiment in 1988.",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/45_Pu%C5%82k_Lotnictwa_My%C5%9Bliwsko-Bombowego",
+    "https://easternorbat.com/html/poland_tactical_air_force_83_e.html"
+   ]
+  },
+  {
+   "name": "7th Bomber-Reconnaissance Air Regiment",
+   "shortName": "7 plbr",
+   "country": "pol",
+   "town": "Powidz",
+   "lat": 52.379,
+   "lon": 17.854,
+   "aircraft": "Su-20 (and first Su-22M4)",
+   "count": 24,
+   "role": "attack",
+   "countBasis": "estimate",
+   "note": "Also flew reconnaissance. 27 Su-20 delivered from 1974; first Su-22M4 in 1984-85 (search excerpts). Shares the airfield with the 21st regiment.",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/7_Pu%C5%82k_Lotnictwa_Bombowo-Rozpoznawczego",
+    "https://en.wikipedia.org/wiki/Polish_Air_Force",
+    "https://polot.net/?p=3622"
+   ]
+  },
+  {
+   "name": "21st Fighter-Bomber Air Regiment",
+   "shortName": "21 plmb",
+   "country": "pol",
+   "town": "Powidz",
+   "lat": 52.379,
+   "lon": 17.854,
+   "aircraft": "Lim-6bisR/Lim-5R (MiG-17 type)",
+   "count": 36,
+   "role": "reconnaissance",
+   "countBasis": "estimate",
+   "note": "Former tactical reconnaissance regiment, renamed in 1982, disbanded at the end of 1986. Types as of January 1983 (search excerpt).",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/21_Pu%C5%82k_Lotnictwa_Rozpoznania_Taktycznego",
+    "https://easternorbat.com/html/poland_tactical_air_force_83_e.html"
+   ]
+  },
+  {
+   "name": "32nd Tactical Reconnaissance Air Regiment",
+   "shortName": "32 plrt",
+   "country": "pol",
+   "town": "Sochaczew (Bielice)",
+   "lat": 52.199,
+   "lon": 20.29,
+   "aircraft": "MiG-21R",
+   "count": 30,
+   "role": "reconnaissance",
+   "countBasis": "estimate",
+   "note": "36 MiG-21R delivered 1968-1972; the count allows for losses.",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/32_Pu%C5%82k_Lotnictwa_Rozpoznania_Taktycznego",
+    "https://en.wikipedia.org/wiki/List_of_Mikoyan-Gurevich_MiG-21_operators"
+   ]
+  },
+  {
+   "name": "7th Naval Fighter-Bomber Air Regiment",
+   "shortName": "7 plmb MW",
+   "country": "pol",
+   "town": "Siemirowice (Cewice)",
+   "lat": 54.417,
+   "lon": 17.764,
+   "aircraft": "Lim-6bis (MiG-17 type)",
+   "count": 39,
+   "role": "attack",
+   "countBasis": "excerpt",
+   "note": "Polish Navy. It had this name from 15 February 1983 to 1 July 1988. The 39 Lim-6bis (plus 7 SBLim-2 and 3 TS-11 trainers) come from a search excerpt for the 1980s without a year. Position from general knowledge, not checked on a page.",
+   "sources": [
+    "https://pl.wikipedia.org/wiki/7_Pu%C5%82k_Lotnictwa_Specjalnego_Marynarki_Wojennej",
+    "https://defence24.pl/sily-zbrojne/od-migow-do-patrolowych-bryz-30-lat-gdynskich-skrzydel-raport"
+   ]
+  }
+ ],
+ "airDefence": [
+  {
+   "country": "frg",
+   "summary": "The Luftwaffe held sectors of the NATO missile belt with Nike Hercules (high altitude, fixed sites) and HAWK (low and medium altitude). German Wikipedia gives 24 German Nike batteries (normally 9 launchers each, so about 216; an excerpt for the late 1980s has the same 216) and, at the height of the Cold War, 36 HAWK batteries in 9 battalions (6 launchers each, about 216). Six Nike battalions follows from an excerpt for 1972. Neither count is dated to 1985, but Nike was still in service: Patriot replaced it from 1989 according to the German page, so there was no German Patriot in mid 1985. For 1989 a list gives 6 Patriot wings, 9 HAWK wings of 4 squadrons and 84 Roland systems at air bases; Roland was probably not yet at the airfields in 1985. The 1985 reading of 24 Nike and 36 HAWK batteries is an estimate.",
+   "basis": "estimate",
+   "sources": [
+    "https://de.wikipedia.org/wiki/MIM-14_Nike_Hercules",
+    "https://de.wikipedia.org/wiki/MIM-23_HAWK",
+    "https://de.wikipedia.org/wiki/MIM-104_Patriot",
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force",
+    "https://www.globalsecurity.org/military/world/europe/de-airforce-1989.htm"
+   ]
+  },
+  {
+   "country": "usa",
+   "summary": "32nd Army Air Defense Command (Darmstadt) covered the southern part of West Germany, with the 10th, 69th, 94th and 108th groups or brigades in the 1989 list. Patriot was first issued to it in 1985, so it was only starting. Nike Hercules had just gone: the last battalion is said to have left in Feb 1985 (excerpt), one site near Pforzheim is dated to April 1985. HAWK was therefore the main system in mid 1985; no 1985 battery count was found. For 1989 a list gives 5 HAWK battalions (24 launchers each), 7 Patriot battalions (48 each) and 2 Chaparral/Vulcan battalions at Ramstein and Spangdahlem; HAWK was probably more numerous in 1985.",
+   "basis": "estimate",
+   "sources": [
+    "https://en.wikipedia.org/wiki/32nd_Army_Air_and_Missile_Defense_Command",
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force",
+    "https://en.wikipedia.org/wiki/List_of_Nike_missile_sites",
+    "https://usarmygermany.com/Units/Air%20Defense/USAREUR_ADA%20Overview%202.htm"
+   ]
+  },
+  {
+   "country": "gbr",
+   "summary": "RAF Regiment Rapier squadrons defended the four RAF bases in Germany: 37 Sqn Brüggen, 63 Sqn Gütersloh, 26 Sqn Laarbruch and 16 Sqn Wildenrath, each with 8 launchers in 1989 (32 in all). The Bloodhound missiles of 25 Sqn at Brüggen, Laarbruch and Wildenrath had already gone: the squadron moved to RAF Wyton in Britain in 1983. British Army Rapier in Germany was not researched here.",
+   "basis": "sourced",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+    "https://en.wikipedia.org/wiki/No._25_Squadron_RAF",
+    "https://en.wikipedia.org/wiki/RAF_Laarbruch",
+    "https://en.wikipedia.org/wiki/RAF_Br%C3%BCggen",
+    "https://en.wikipedia.org/wiki/RAF_Wildenrath"
+   ]
+  },
+  {
+   "country": "nld",
+   "summary": "1985 figures. In West Germany: 3 Guided Weapons Group (Blomberg) and 5 Guided Weapons Group (Stolzenau), each 4 squadrons with 6 I-HAWK launchers (48 launchers), plus 12 Guided Weapons Group (Hesepe) with 2 Nike Hercules squadrons, at Vörden and Schöppingen, 9 launchers each (18). In the Netherlands every fighter base, Soesterberg and De Peel had 3 I-HAWK launchers with radar-directed 40 mm guns (7 units, 21 launchers), plus one more unit to mobilise. Patriot came only later, about 1987; the 1989 list shows it in 4 squadrons.",
+   "basis": "sourced",
+   "sources": [
+    "https://www.orbat85.nl/order-of-battle/royal-air-force/ctl/ctl.html",
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force"
+   ]
+  },
+  {
+   "country": "bel",
+   "summary": "The air force ran Nike Hercules squadrons in the Rhineland until 1989-90. By the closing years on the Nike site list, five sites were open through mid 1985: Düren, Blankenheim, Euskirchen (to 1986), Xanten and Hinsbeck/Grefrath. Hombroich and Kaster closed during 1985, Erle in 1984. So 5 to 7 squadrons with 9 launchers each, 45 to 63 launchers (launchers per squadron from the 1989 list). The army had two HAWK battalions in West Germany, the 43rd (Brakel) and 62nd (Essentho), each 4 companies with 6 launchers in 1989, 48 launchers in all.",
+   "basis": "estimate",
+   "sources": [
+    "https://en.wikipedia.org/wiki/List_of_Nike_missile_sites",
+    "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force"
+   ]
+  },
+  {
+   "country": "dnk",
+   "summary": "Nike Hercules had been withdrawn: the Nike site list closes the four sites in 1981, an excerpt says 1983. In the late 1980s there were 8 HAWK squadrons with one battery of 6 launchers each, 48 in all: 541-544 around Copenhagen and Stevns, 531-534 at Odense (two), Skrydstrup and Karup. The western squadrons carry the numbers of the closed Nike squadrons and were set up after them; whether all eight were ready in mid 1985 was not confirmed.",
+   "basis": "sourced",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Outline_of_the_Danish_Armed_Forces_at_the_end_of_the_Cold_War",
+    "https://en.wikipedia.org/wiki/List_of_Nike_missile_sites",
+    "https://en.wikipedia.org/wiki/Royal_Danish_Air_Force",
+    "https://english.military-history-denmark.dk/?p=166"
+   ]
+  },
+  {
+   "country": "can",
+   "summary": "No 1985 information was found on ground based air defence of the Canadian bases. The two batteries at Lahr and Baden-Söllingen with 4 ADATS and 8 twin 35 mm guns each are in a 1989 list. From memory ADATS is a system of the late 1980s, so assume guns and shoulder-fired missiles at most in 1985.",
+   "basis": "estimate",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force"
+   ]
+  },
+  {
+   "country": "fra",
+   "summary": "National system outside the NATO belt. The air force protected its main bases with short range missile squadrons: Colmar had one from Feb 1980 and Toul-Rosières one from March 1982 (Crotale is named for both units later), and at Colmar the units were regrouped and renamed in 1987. The army had HAWK regiments, among them the 402nd at Châlons-sur-Marne, and Roland regiments with the field army (both excerpts). No battery counts for 1985 were found.",
+   "basis": "excerpt",
+   "sources": [
+    "https://fr.wikipedia.org/wiki/Base_a%C3%A9rienne_136_Toul-Rosi%C3%A8res",
+    "https://fr.wikipedia.org/wiki/Escadron_de_d%C3%A9fense_sol-air_6/950_Riquewihr",
+    "https://www.senat.fr/rap/1982-1983/i1982_1983_0041.pdf"
+   ]
+  },
+  {
+   "country": "lux",
+   "summary": "From memory, no combat aircraft and no missile air defence units of its own; its airspace was covered by its allies. This was not looked up.",
+   "basis": "estimate",
+   "sources": []
+  },
+  {
+   "country": "ussr",
+   "summary": "Sourced (www.ww2.dk): eight army-level missile brigades in East Germany in 1985. 49th Guards Planken, 53rd Altenburg, 61st Staats, 67th Elstal (since June 1984), 133rd Guards Jüterbog-Damm, 202nd Magdeburg and 252nd Gera all still had the Krug (SA-4); they changed to Buk or S-300V only from 1986 onward. The 18th at Gotha converted to the Buk (SA-11) in 1985 as the first in Germany and activated a fourth battalion that year. In Poland the 140th brigade at Trzebień (Krug until 1989), in Czechoslovakia the 5th brigade at Kuřívody (Krug until 1989). Most brigades had three missile battalions in 1985. No S-300V before 1989. Estimate, not on a page: each Soviet division also had an air defence regiment, normally with about 20 Kub (SA-6) or Osa (SA-8) launchers, and its manoeuvre regiments had Strela-1/Strela-10 and ZSU-23-4. A search excerpt also mentions fixed S-75, S-125 and S-200 battalions; owner and number in 1985 are not confirmed.",
+   "basis": "sourced",
+   "sources": [
+    "https://www.ww2.dk/new/army/zrbr/18zrbr.htm",
+    "https://www.ww2.dk/new/army/zrbr/49gvzrbr.htm",
+    "https://www.ww2.dk/new/army/zrbr/53zrbr.htm",
+    "https://www.ww2.dk/new/army/zrbr/61zrbr.htm",
+    "https://www.ww2.dk/new/army/zrbr/67zrbr.htm",
+    "https://www.ww2.dk/new/army/zrbr/133gvzrbr.htm",
+    "https://www.ww2.dk/new/army/zrbr/202zrbr.htm",
+    "https://www.ww2.dk/new/army/zrbr/252zrbr.htm",
+    "https://www.ww2.dk/new/army/zrbr/140zrbr.htm",
+    "https://www.ww2.dk/new/army/zrbr/5zrbr.htm"
+   ]
+  },
+  {
+   "country": "gdr",
+   "summary": "Structure sourced, but the numbers describe the late 1980s, not 1985. 1st Air Defence Division (Cottbus): 41st brigade Ladeburg, 51st brigade Sprötau, 31st regiment Straßgräbchen. 3rd Air Defence Division (Trollenhagen): 43rd brigade Sanitz, 13th regiment Parchim, 23rd regiment Stallberg. The brigades mix S-75 (SA-2) and S-125 (SA-3) battalions and later an S-200 (SA-5) group each; the regiments have only S-75. Launchers in 1989: 48 S-75 Dvina, 174 S-75 Volkhov, 40 S-125, 24 S-200, 12 S-300. For mid 1985 the S-200 number is an upper limit (readiness date not found) and there was no S-300. Army units in the late 1980s: 3rd regiment Hohenmölsen and 5th regiment Basepohl with 20 Krug launchers each; divisional regiments with 20 Kub launchers in the 1st, 4th, 7th and 9th divisions and 20 Osa-AK in the 8th.",
+   "basis": "sourced",
+   "sources": [
+    "https://de.wikipedia.org/wiki/Luftstreitkr%C3%A4fte_der_NVA",
+    "https://de.wikipedia.org/wiki/1._Luftverteidigungsdivision_(NVA)",
+    "https://de.wikipedia.org/wiki/3._Luftverteidigungsdivision_(NVA)",
+    "https://en.wikipedia.org/wiki/Air_Forces_of_the_National_People%27s_Army",
+    "https://armada.vojenstvi.cz/vase-dotazy/83.htm"
+   ]
+  },
+  {
+   "country": "pol",
+   "summary": "Structure of 1989, sourced: 3rd missile brigade Warsaw, 4th brigade Gdynia, 26th brigade Gryfice, 1st brigade Bytom, 79th regiment Poznań. The page lists 34 S-75 (SA-2) and 19 S-125 (SA-3) battalions (own count of its list). The 78th regiment at Mrzeżyno had the S-200 (SA-5); the start date was not found, so it is uncertain for mid 1985. Another page also gives the S-200 to the 79th regiment in Poznań, which conflicts. Estimate, not on a page: the field army had Krug (SA-4) regiments and divisional regiments with Kub (SA-6) or Osa (SA-8).",
+   "basis": "sourced",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Polish_Air_Defence_Force",
+    "https://armada.vojenstvi.cz/vase-dotazy/91.htm"
+   ]
+  },
+  {
+   "country": "csk",
+   "summary": "Sourced for 1985: the national air defence had 6 SA-75M Dvina, 18 S-75M Volkhov, 16 S-125M Neva and 3 S-200VE Vega battalions, with 6 launchers per battalion (4 for the S-125), that is 144, 64 and 18 launchers. The three S-200 battalions at Dobříš were formed on 1 April 1985, got their equipment in the summer and were combat ready only at the end of 1985, so in mid 1985 they do not count yet. The second S-200 group near Brno came on 1 April 1989. Units: 71st brigade Drnov (Prague), 185th regiment Kralovice, 76th brigade Brno, 77th regiment Ostrava, 186th brigade Pezinok. Two battalions of the 76th brigade changed from Dvina to Volkhov during 1985. Ground forces: 82nd brigade Jihlava with Krug (three battalions of nine launchers). Kub regiments: 171st Rožmitál and 251st Kroměříž since 1975, 12th Mariánské Lázně since 1978, 11th Stříbro since 1979, 2nd Janovice since 1980, 4th Jihlava since 1983-84, 9th Strakonice starting in 1985; 20 launchers each (five batteries of four). The structure of 1989 also has the 5th regiment Žatec with Osa and the 10th regiment with Kub; their dates were not found.",
+   "basis": "sourced",
+   "sources": [
+    "https://armada.vojenstvi.cz/vase-dotazy/157.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/6.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/8.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/33.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/15.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/13.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/26.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/75.htm",
+    "https://armada.vojenstvi.cz/vase-dotazy/99.htm",
+    "https://en.wikipedia.org/wiki/Outline_of_the_Czechoslovak_People%27s_Army_at_the_end_of_the_Cold_War"
+   ]
+  }
+ ],
+ "leftOut": [
+  "US wings in Britain (strengths from a 1989 list): 20th TFW Upper Heyford, about 72 F-111E; 48th TFW Lakenheath, about 96 F-111F; 42nd Electronic Combat Squadron at Upper Heyford, 18 EF-111A. https://en.wikipedia.org/wiki/User:Noclador/sandbox/United_States_Air_Force_in_Europe_1989 (not reopened by the second reader)",
+  "81st TFW, RAF Bentwaters and Woodbridge: the A-10 parent wing of the four forward locations listed under wings. It had 6 A-10 squadrons in 1985; at 18-24 aircraft each that is roughly 108-144 (estimate). https://en.wikipedia.org/wiki/81st_Training_Wing",
+  "A further A-10 forward location at Jever: 8 aircraft in the 1989 list, but the wing page only calls it believed, so it is not listed for 1985.",
+  "RAF Alconbury: from memory an RF-4C reconnaissance squadron; the F-5E aggressor squadron (527th) there until 1988 is sourced. The A-10s listed there in 1989 came only in 1988.",
+  "401st TFW, Torrejón, Spain: 3 squadrons, F-16C in the 1989 list; the 1985 type was not checked.",
+  "Royal Air Force units in Britain: Tornado GR1, Buccaneer, Jaguar, Lightning and Phantom squadrons, part of which would have reinforced the continent (from memory, not researched).",
+  "US reinforcement squadrons planned for the continent, for example a second F-15 squadron at Soesterberg and two at Gilze-Rijen (sourced, orbat85.nl). Tirstrup and Vandel in Denmark were kept for US or British reinforcements.",
+  "French units outside the area: 5e Escadre at Orange (Mirage F1C) and 8e Escadre at Cazaux (training), both from memory; EC 4/7 at Istres and EC 4/11 at Bordeaux (Jaguar); other Mirage IV squadrons at Avord, Mont-de-Marsan, Cazaux and possibly elsewhere (sources conflict).",
+  "EB 3/94 \"Arbois\" at Luxeuil (Mirage IVA), which would lie inside the area: left out because the French wing page ends it in 1983; an English page still lists it for 1985. https://fr.wikipedia.org/wiki/94e_escadre_de_bombardement and https://en.wikipedia.org/wiki/Strategic_Air_Forces_Command",
+  "10e Escadre de Chasse, Creil (Mirage IIIC and F1C): dissolved 31 May 1985, just before the date. Its first squadron went to Reims and is counted there. https://fr.wikipedia.org/wiki/10e_escadre_de_chasse",
+  "French Navy carrier aircraft (Super Étendard, Crusader): not researched.",
+  "West German Alpha Jet squadron at Beja, Portugal, for weapons training (18 aircraft in 1989).",
+  "Missile units, not aircraft: Pershing 1a wings of the Luftwaffe at Landsberg and Geilenkirchen (36 launchers each in 1989), and US cruise missile wings, among them Florennes in Belgium (48 missiles in 1989) and the Hunsrück in West Germany (state in mid 1985 not checked).",
+  "Support aircraft: NATO E-3A radar aircraft at Geilenkirchen, US EC-130H at Sembach (66th Electronic Combat Wing, created 1 June 1985), HFB 320 jammers at Lechfeld, transport aircraft and helicopters.",
+  "357th Assault Aviation Regiment (Su-25): at Brandis only from October 1985; 32 aircraft in November 1990.",
+  "368th Assault Aviation Regiment: in East Germany only from December 1988.",
+  "192nd Fighter Aviation Regiment: left Mimoň in August 1984.",
+  "151st electronic warfare regiment (Yak-28) of the 4th Air Army in Poland: its base in 1985 is not confirmed, the regiment page is missing.",
+  "Soviet helicopter, transport, target-towing and special reconnaissance units.",
+  "East German naval wing MFG-28 at Laage: set up only from August 1985.",
+  "East German reconnaissance squadrons TAFS-47 Preschen (13 MiG-21 in September 1990) and TAFS-87 Drewitz (12): squadrons, not wings.",
+  "East German training wings FAG-15 Rothenburg (MiG-21) and FAG-25 Bautzen (L-39).",
+  "Czechoslovak 1st Air School Regiment Přerov (MiG-21F-13) and other school units; the L-29R squadron of the 47th regiment at Líně.",
+  "Polish naval 15th reconnaissance squadron at Siemirowice and the Polish school regiments.",
+  "Soviet regiments in the western USSR, which were outside the area."
+ ],
+ "notes": [
+  "BASIS OF THE COUNTS. Only the Dutch bases and the US squadron at Soesterberg have true 1985 counts (orbat85.nl). The Spangdahlem count describes late 1983 onward. Most other counts marked 'sourced' come from Wikipedia lists for 1989 or the late 1980s and were kept only where squadrons and aircraft type were the same in 1985; each note says so. Where the type changed between 1985 and 1989, or sources conflict (Wildenrath), the count is marked 'estimate'. The 1989 figures are establishment numbers, sometimes with reserves, so usable aircraft would be fewer.\n\nFRANCE. The aircraft counts rest on 15 per squadron. That is stated for Reims, matches an excerpt for EC 1/2 in early 1985, and matches an excerpt of a 1990 Senate report (270 tactical aircraft in 18 squadrons). Real 1985 numbers per wing were not found.\n\nWINGS IN TRANSITION in mid 1985, which could be given lower readiness: JaboG 33 Büchel, EC 2 Dijon, 1 Canadian Air Group, RAF Brüggen (one squadron still on Jaguar), Volkel (312 Squadron not operational until 1 October), and possibly JaboG 32 Lechfeld and EC 30 Reims (third squadron just arriving).\n\nDOUBLE COUNTING. The four A-10 forward locations hold aircraft of the 81st wing in Britain. Remove them if that wing is ever added. The easiest entries to drop are the four A-10 locations, 9 Wing (Belgian trainers) and EB 2/94. Saint-Dizier (EC 7 and EB 2/94) and Nörvenich (JaboG 31 and the A-10 location) each hold two entries on one airfield.\n\nCOORDINATES are airfield positions. The British, Dutch, Belgian (except Kleine-Brogel, where the list has a copying error), Canadian and Schleswig-Holstein bases, Hahn, Ramstein, Sembach and Aalborg were compared with coordinates on opened or saved pages and agree within about 2 km. Karup differs from the list value (56.464, 9.208), which looks wrong and was not used. The French and most other German bases are from knowledge only; the coordinate service refused the queries with a rate limit.\n\nCOULD NOT OPEN. armee-francaise-1989.wifeo.com failed its certificate check for the first researcher. The senat.fr, globalsecurity.org, belgian-wings.be, kbam.be, canada.ca, usarmygermany.com, 916-starfighter.de, traditions-air.fr, techno-science.net, fightercontrol.co.uk and api.parliament.uk links were seen only as search excerpts.\n\nGAPS. No 1985 battery counts for US or French missile units; no dated 1985 count for West German units, for the Canadian group, for the Belgian Mirage squadrons or for the Starfighter wings JaboG 34 and MFG 2.\n",
+  "Second reading. 66 entries: 27 Soviet (915 aircraft: 606 in East Germany, 228 in Poland, 81 in Czechoslovakia), 8 East German (285), 11 Czechoslovak (382), 20 Polish (699). The field country names the owner; the host state is in the note. Trainers are not counted where a page lists them separately. Five counts are sourced (114 IAP, 833 IAP, JG-7, 8. slp, 30. sbolp), one is from a search excerpt (7 plmb MW), and the other 60 are estimates, mostly regiments of three squadrons. A page may still support the base and type where the count is an estimate. Cross-checks for other years: Czechoslovakia declared 407 combat aircraft on 1 July 1988; East Germany had 307 on 1 December 1989 including 24 naval; Poland declared 480 on 1 July 1988, 108 of them fighter-bombers; Soviet combat aircraft in Poland were 222 in early 1990; Soviet combat aircraft in East Germany were 625 in early 1990. In mid 1985 the Soviet air force in East Germany was officially the Air Forces of the Group of Forces (16th Air Army before May 1980 and after April 1988). Several units changed type during 1985: 773 IAP, 497 BAP, 164 Gv ORAP, JBG-77, 30. sbolp, 47. pzlp, 6 plmb, 7 plbr. Base moves in summer 1985: 30. sbolp to Pardubice, 47. pzlp to Hradec Králové. ww2.dk contradicts itself on some Su-17M4 dates; the regiment pages were followed. Shared airfields: Drewitz (JG-7, JBG-37), Pardubice (4. slp, 30. sbolp), Powidz (7 plbr, 21 plmb). Coordinates not checked on a page: Holzdorf, Preschen, Marxwalde, Líně, Žatec, Bechyně, Přerov, Náměšť, Čáslav, Zegrze, Bydgoszcz, Świdwin, Siemirowice; Debrzno is approximate. Attack helicopters, not in the list: Soviet units with Mi-24 in all three countries, mostly under army aviation since 1980; East German 5th helicopter wing Basepohl with 20 Mi-24D and 12 Mi-24P in the late 1980s; Czechoslovak 11th helicopter regiment Plzeň-Bory with Mi-24D/V in 1989. Not usable: the Wilson Center archive could not be reached, www.cia.gov returned only a generic page, Wikipedia refused some requests because of rate limits."
+ ],
+ "corrections": [
+  "52nd TFW: count of 72 upgraded from estimate to sourced. The 480th Fighter Squadron page says each squadron had 8 F-4G and 16 F-4E from late 1983. The old note assumed 24 per squadron from the 1989 mix of 12 F-4G and 12 F-16C.",
+  "RAF Wildenrath: count changed from 32 (sourced) to 24 (estimate). The 2 x 16 comes only from a 1989 Wikipedia list; two forum excerpts give 10-12 Phantoms per squadron.",
+  "1 Canadian Air Group: estimate lowered from 36 to 32 and given a basis. The 1 Canadian Air Division page sets 14 CF-104 per squadron from 1970, so two squadrons make 28, plus a few CF-18. Added that the headquarters was at Lahr.",
+  "Karup: count changed from 40 to 34. The 1989 inventory gives 16 F-35 and 18 RF-35. The other list's 20 F-35 equals the number delivered in 1970-71 and so ignores losses.",
+  "The Danish source URL Structure_of_the_Danish_Armed_Forces_in_1989 is now only a redirect; replaced with Outline_of_the_Danish_Armed_Forces_at_the_end_of_the_Cold_War.",
+  "JaboG 38: name Friesland removed, because the wing received it only on 26 April 1988.",
+  "JaboG 36: name Westfalen added, awarded in May 1984.",
+  "British air defence: the open question on Bloodhound is settled. 25 Squadron moved to RAF Wyton in Britain in 1983, so there were no Bloodhounds in Germany in mid 1985. The Wildenrath flight, missing before, is now mentioned.",
+  "Belgian air defence: Nike squadrons in mid 1985 changed from 4 to 6 into 5 to 7, based on the closing year of each site.",
+  "West German air defence: 24 Nike batteries and 36 HAWK batteries now rest on opened German pages instead of only a 1972 excerpt. German Patriot is dated from 1989 on the German Patriot page; the 1986 date was dropped.",
+  "Danish air defence: added that the Nike site list ends the four sites in 1981, against 1983 in the excerpt.",
+  "US air defence: added the Pforzheim Nike site dated to April 1985, beside the February 1985 excerpt, and replaced the redirecting page link.",
+  "French air defence: added the Colmar squadron of Feb 1980 and corrected the Toul date (section June 1981, missile squadron 3 March 1982). The 1987 regrouping is stated only for Colmar, not for all squadrons.",
+  "EC 2: added that EC 1/2 had 15 Mirage 2000 in early 1985 and that EC 3/2 gave up the Mirage IIIE on 26 July 1985 (both excerpts).",
+  "ER 33: added that 1/33 received its first Mirage F1CR only on 27 Nov 1985 (excerpt), so most of the wing still flew the Mirage III.",
+  "EB 2/94: note corrected. The base page does tie the six Mirage IVA to the squadron's creation in 1965 and service until 1988; an excerpt gives four.",
+  "EB 3/94 at Luxeuil added under leftOut, with the conflict between sources.",
+  "JaboG 41: added the wing page figure of 51 Alpha Jets, including 14 two-seaters, in Dec 1982. JaboG 32 and AG 52 notes were also extended.",
+  "3 Wing: the base history of 1 Squadron is stated on an opened page, so it is no longer called an excerpt.",
+  "9 Wing: removed the claim of 33 Alpha Jets delivered and its source, which I did not find on the page opened.",
+  "Small coordinate changes for Brüggen, Wildenrath and Baden-Söllingen to match the pages.",
+  "JG-7: the page itself dates the 40 MiG-21M and 6 trainers to 1983-1986, so the count is sourced and not only an excerpt.",
+  "JBG-77: downgraded from sourced to estimate. The 24 aircraft are the full equipment without a date, and the wing was formed only at the end of 1984.",
+  "28 plm: downgraded from sourced to estimate. 36 MiG-23MF is the number taken over 1979-1982, not a strength for 1985.",
+  "1. slp and 11. slp: the original put all 30 MiG-23 fighters at Žatec. In 1985 the 17 MiG-23ML were at České Budějovice (1. slp) and the 13 MiG-23MF at Žatec (11. slp). Types, notes and the 11. slp count (now 36, estimate) changed.",
+  "5. slp Líně: belonged to the 1st Fighter Division of the 10th Air Army until 30 June 1990, not to the 3rd Air Defence Division.",
+  "8. slp: moved to Brno between late 1983 and March 1984, not on 1 April 1985. Count changed to 40 MiG-21PF/PFM (sourced, 1 April 1985).",
+  "30th regiment: in mid 1985 still named 30th Fighter-Bomber Regiment (30. sbolp); renamed 30. bilp on 1 November 1985. Types and count changed to 12 Su-25K, 12 Su-7BM and 12 L-39ZA (36, sourced for 31 December 1984).",
+  "20. sbolp: count raised from 30 to 40 (24 Su-7BM and 16 Su-7BKL in November 1982; first Su-22 only in 1987).",
+  "28. sbolp: count raised from 28 to 30 (32 MiG-23BN delivered).",
+  "47. pzlp: now 28, built from two squadrons planned at 10 MiG-21 each and 8 Su-22M4 delivered 1984-1985; MiG-21MA added to the types.",
+  "4. slp: the 36 MiG-21MF are supported by a page for 1989; still an estimate for 1985.",
+  "JG-1, JG-2 and JG-3 raised from 36 to 40, JG-8 from 36 to 41, by comparison with JG-7 and the strengths of 30 September 1990. All remain estimates.",
+  "26 plm: types changed to MiG-21bis and MiG-21MF (excerpts for 1980 and 1981).",
+  "40 plmb: first Su-22 only in August 1985 (excerpt), so Lim-5M for mid 1985.",
+  "6. sbolp: Dlouhá Lhota was its reserve airfield, which explains a photo from there; the home base stays Přerov.",
+  "Added: Polish Navy 7th Fighter-Bomber Air Regiment at Siemirowice (39 Lim-6bis, excerpt).",
+  "Czechoslovak air defence: the 1989 figures (26 S-75, 14 S-125, 5 S-200 battalions) replaced by a table for 1985 (6 Dvina, 18 Volkhov, 16 S-125, 3 S-200). The S-200 was combat ready only at the end of 1985 and at Brno only from 1989.",
+  "Czechoslovak army air defence: added the Krug brigade and the dates when each regiment got the Kub.",
+  "Polish air defence: 34 S-75 battalions counted on the page instead of about 35.",
+  "East German air defence: battalion mix and the army's Krug, Kub and Osa units added from a page; marked as late 1980s.",
+  "Soviet air defence: 18th brigade headquarters at Gotha since 1984 and a fourth battalion activated in 1985 added.",
+  "All 27 Soviet air regiments were checked against ww2.dk: bases, types and inventories agree, no count was changed."
+ ],
+ "doubts": [
+  "RAF Wildenrath strength: 22-24 or 32 aircraft. Only forum excerpts and an unsourced 1989 list were found.",
+  "EB 3/94 at Luxeuil: the French wing page ends it in 1983, the English Strategic Air Forces page lists it for 1985. The English page also omits Avord, so it looks less reliable.",
+  "439 Squadron: the stand-down in Nov 1984 is only an excerpt from the first researcher. How many CF-18s were at Baden by mid 1985 is unknown.",
+  "JaboG 32 and JaboG 33: the 1989 Tornado establishment may not have been reached by mid 1985.",
+  "Belgian F-16 strength of 24 per squadron describes 1989; the 1985 number may be lower. The date when 2 Wing began converting to the F-16 is unconfirmed.",
+  "Belgian Nike sites Hombroich and Kaster closed in 1985, but the month is unknown. The site list is itself marked as needing more citations.",
+  "West German Nike and HAWK battery counts are not dated to 1985 on the pages. The start of Roland at German airfields was not confirmed.",
+  "No 1985 number of US HAWK battalions in Germany was found; the five in the 1989 list are probably too few.",
+  "Date of Danish Nike closure (1981 or 1983) and readiness of the four western HAWK squadrons in mid 1985.",
+  "Eskadrille 723 changing to the F-16 in 1984: the search excerpts agree, but in the page text I read closely only the 726 line for 1986.",
+  "The exact month when 1/30 Valois became active at Reims is unclear (between April and June 1985).",
+  "The wing pages for JaboG 31, JaboG 35, JG 71, AG 51 and MFG 1 were checked only in copies saved by the first researcher, not fetched again. Coordinates of French and most southern German bases could not be compared with a source.",
+  "Mix of old and new aircraft in mid 1985 is unknown for 773 IAP, 497 BAP, 164 Gv ORAP, 6 plmb, 7 plbr and JBG-77.",
+  "Polish total: the 699 aircraft here are well above the 480 declared for 1 July 1988. Part of the gap is explained by regiments disbanded or turned into school units in 1986-1988 and by the naval regiment, but the assumed 36 per regiment may be too high, mainly for the old Lim types.",
+  "39 plm: MiG-21 variant not found. 11. slp: MiG-21PF/PFM is inferred from a plan made in 1985.",
+  "5. slp, 6. sbolp and 9. slp: types in 1985 rest on the structure of 1989 and on search excerpts.",
+  "Su-24 regiments in Poland: 30 in 1982-83 and 40 in 1988, so 1985 could be higher than 30.",
+  "236 APIB: aircraft of the third squadron before 1986.",
+  "S-200 in Poland (Mrzeżyno) and East Germany: start dates not found. One page gives the S-200 also to the 79th regiment in Poznań.",
+  "East German 51st brigade: one page gives 8 S-125 battalions, which does not fit the 40 S-125 launchers in the whole country.",
+  "Czechoslovak S-125: 16 battalions in the table for 1985, but 14 in the en.wikipedia structure of 1989. The table was followed.",
+  "Kub at the 9th (Strakonice) regiment: started in 1985, month unknown. Dates for the 5th and 10th regiments not found.",
+  "34 plm: one page puts it in the 4th Fighter Division; the other sources give the 2nd Air Defence Corps, which was kept.",
+  "East German strengths of 1990 may already include aircraft of the disbanded JG-7.",
+  "Exact move date of 30. sbolp and 47. pzlp: June 1985 on one page, summer 1985 on another.",
+  "Number and owner of Soviet fixed missile battalions in East Germany in 1985 not confirmed.",
+  "Coordinates of 13 airfields (listed in the notes) were not checked on a page."
+ ],
+ "pagesRead": [
+  "Not fetched again, read only from the first researcher's saved copies: the other ww2.dk regiment and division pages, the de.wikipedia wing and division pages and the aircraft list, the pl.wikipedia pages of 6, 7, 8, 21, 26, 28, 32, 34, 39, 40, 41, 45 and the 3rd division, and the en.wikipedia pages on the Czechoslovak army outline, Su-7, Su-17, MiG-23 and MiG-21 operators",
+  "https://armada.vojenstvi.cz/povalecna/chronologie/protivzdusna-obrana-statu.htm",
+  "https://armada.vojenstvi.cz/povalecna/chronologie/vojenske-letectvo.htm",
+  "https://armada.vojenstvi.cz/povalecna/sovetska-armada-za-hranicemi/severni-skupina-sovetskych-vojsk-v-polsku.htm",
+  "https://armada.vojenstvi.cz/povalecna/sovetska-armada-za-hranicemi/stredni-skupina-sovetskych-vojsk-v-ceskoslovensku.htm",
+  "https://armada.vojenstvi.cz/povalecna/sovetska-armada-za-hranicemi/zapadni-skupina-sovetskych-vojsk-v-ndr.htm",
+  "https://armada.vojenstvi.cz/povalecna/studie-a-materialy/20-stihaci-bombardovaci-letecky-pluk-namest-nad-oslavou-v-letech-1961-1994-vyvoj-organizacniho-usporadani-a-materialniho-vybaveni.htm",
+  "https://armada.vojenstvi.cz/vase-dotazy/ (pages 1.htm to 175.htm downloaded and searched by keyword; read in part: 5, 6, 8, 13, 14, 15, 23, 26, 30, 33, 35, 42, 53, 60, 61, 63, 75, 83, 91, 99, 105, 139, 141, 144, 153, 157)",
+  "https://de.wikipedia.org/wiki/Aufkl%C3%A4rungsgeschwader_52",
+  "https://de.wikipedia.org/wiki/Jagdbombergeschwader_32",
+  "https://de.wikipedia.org/wiki/Jagdbombergeschwader_34",
+  "https://de.wikipedia.org/wiki/Jagdbombergeschwader_38",
+  "https://de.wikipedia.org/wiki/Jagdbombergeschwader_41",
+  "https://de.wikipedia.org/wiki/Jagdbombergeschwader_43",
+  "https://de.wikipedia.org/wiki/Jagdbombergeschwader_49",
+  "https://de.wikipedia.org/wiki/Jagdgeschwader_72_%E2%80%9EWestfalen%E2%80%9C",
+  "https://de.wikipedia.org/wiki/Luftstreitkr%C3%A4fte_der_NVA",
+  "https://de.wikipedia.org/wiki/MIM-104_Patriot",
+  "https://de.wikipedia.org/wiki/MIM-14_Nike_Hercules",
+  "https://de.wikipedia.org/wiki/MIM-23_HAWK",
+  "https://de.wikipedia.org/wiki/Marinefliegergeschwader_2",
+  "https://de.wikipedia.org/wiki/Taktisches_Luftwaffengeschwader_33",
+  "https://de.wikipedia.org/wiki/Taktisches_Luftwaffengeschwader_74",
+  "https://en.wikipedia.org/wiki/10th_Tactical_Wing",
+  "https://en.wikipedia.org/wiki/16th_Air_Army (saved, not read closely)",
+  "https://en.wikipedia.org/wiki/1_Canadian_Air_Division",
+  "https://en.wikipedia.org/wiki/1st_Squadron_(Belgium)",
+  "https://en.wikipedia.org/wiki/23rd_Fighter_Squadron",
+  "https://en.wikipedia.org/wiki/26th_Information_Operations_Wing",
+  "https://en.wikipedia.org/wiki/32nd_Air_Operations_Squadron",
+  "https://en.wikipedia.org/wiki/32nd_Army_Air_and_Missile_Defense_Command",
+  "https://en.wikipedia.org/wiki/349th_Squadron_(Belgium)",
+  "https://en.wikipedia.org/wiki/36th_Wing",
+  "https://en.wikipedia.org/wiki/480th_Fighter_Squadron",
+  "https://en.wikipedia.org/wiki/4th_Air_and_Air_Defence_Forces_Army (saved, not read closely)",
+  "https://en.wikipedia.org/wiki/50th_Space_Wing",
+  "https://en.wikipedia.org/wiki/52nd_Fighter_Wing",
+  "https://en.wikipedia.org/wiki/81st_Fighter_Squadron",
+  "https://en.wikipedia.org/wiki/81st_Training_Wing",
+  "https://en.wikipedia.org/wiki/86th_Airlift_Wing",
+  "https://en.wikipedia.org/wiki/Aalborg_Airport",
+  "https://en.wikipedia.org/wiki/Air_Forces_of_the_National_People%27s_Army",
+  "https://en.wikipedia.org/wiki/Allied_Forces_Baltic_Approaches",
+  "https://en.wikipedia.org/wiki/Belgian_Air_Force",
+  "https://en.wikipedia.org/wiki/Bitburg_Airport",
+  "https://en.wikipedia.org/wiki/CFB_Baden%E2%80%93Soellingen",
+  "https://en.wikipedia.org/wiki/Czechoslovak_Air_Force",
+  "https://en.wikipedia.org/wiki/Fourth_Allied_Tactical_Air_Force",
+  "https://en.wikipedia.org/wiki/List_of_Lockheed_F-104_Starfighter_operators",
+  "https://en.wikipedia.org/wiki/List_of_Nike_missile_sites",
+  "https://en.wikipedia.org/wiki/No._25_Squadron_RAF",
+  "https://en.wikipedia.org/wiki/Northern_Group_of_Forces (saved, not read closely)",
+  "https://en.wikipedia.org/wiki/Operational_history_of_the_Sukhoi_Su-25",
+  "https://en.wikipedia.org/wiki/Outline_of_the_Danish_Armed_Forces_at_the_end_of_the_Cold_War",
+  "https://en.wikipedia.org/wiki/Polish_9th_Fighter_Regiment",
+  "https://en.wikipedia.org/wiki/Polish_Air_Defence_Force",
+  "https://en.wikipedia.org/wiki/Polish_Air_Force (saved, not read closely)",
+  "https://en.wikipedia.org/wiki/RAF_Br%C3%BCggen",
+  "https://en.wikipedia.org/wiki/RAF_G%C3%BCtersloh",
+  "https://en.wikipedia.org/wiki/RAF_Laarbruch",
+  "https://en.wikipedia.org/wiki/RAF_Wildenrath",
+  "https://en.wikipedia.org/wiki/Royal_Air_Force_Germany",
+  "https://en.wikipedia.org/wiki/Royal_Danish_Air_Force",
+  "https://en.wikipedia.org/wiki/Second_Allied_Tactical_Air_Force",
+  "https://en.wikipedia.org/wiki/Sembach_Kaserne",
+  "https://en.wikipedia.org/wiki/Strategic_Air_Forces_Command",
+  "https://fr.wikipedia.org/wiki/10e_escadre_de_chasse",
+  "https://fr.wikipedia.org/wiki/11e_escadre_de_chasse",
+  "https://fr.wikipedia.org/wiki/12e_escadre_de_chasse",
+  "https://fr.wikipedia.org/wiki/13e_escadre_de_chasse",
+  "https://fr.wikipedia.org/wiki/2e_escadre_de_chasse",
+  "https://fr.wikipedia.org/wiki/30e_escadre_de_chasse",
+  "https://fr.wikipedia.org/wiki/33e_escadre_de_reconnaissance",
+  "https://fr.wikipedia.org/wiki/3e_escadre_de_chasse",
+  "https://fr.wikipedia.org/wiki/4e_escadre_de_chasse",
+  "https://fr.wikipedia.org/wiki/7e_escadre_de_chasse",
+  "https://fr.wikipedia.org/wiki/94e_escadre_de_bombardement",
+  "https://fr.wikipedia.org/wiki/Base_a%C3%A9rienne_113_Saint-Dizier-Robinson",
+  "https://fr.wikipedia.org/wiki/Base_a%C3%A9rienne_136_Toul-Rosi%C3%A8res",
+  "https://fr.wikipedia.org/wiki/Escadron_de_d%C3%A9fense_sol-air_6/950_Riquewihr",
+  "https://pl.wikipedia.org/wiki/10_Pu%C5%82k_Lotnictwa_My%C5%9Bliwskiego",
+  "https://pl.wikipedia.org/wiki/11_Pu%C5%82k_Lotnictwa_My%C5%9Bliwskiego",
+  "https://pl.wikipedia.org/wiki/4_Dywizja_Lotnictwa_My%C5%9Bliwskiego",
+  "https://pl.wikipedia.org/wiki/62_Pu%C5%82k_Lotnictwa_My%C5%9Bliwskiego",
+  "https://pl.wikipedia.org/wiki/7_Pu%C5%82k_Lotnictwa_Specjalnego_Marynarki_Wojennej",
+  "https://www.orbat85.nl/order-of-battle/royal-air-force/ctl/ctl.html",
+  "https://www.vhu.cz/bojovy-prapor-28-stihaciho-bombardovaciho-leteckeho-pluku-ve-sbirkach-vhu/",
+  "https://www.vhu.cz/en/zavedeni-bitevniku-su-25k-do-vojenskeho-letectva/",
+  "https://www.vhu.cz/exhibit/mikojan-gurjevic-mig-23-mf/",
+  "https://www.ww2.dk/new/air%20force/division/iad/131sad.htm",
+  "https://www.ww2.dk/new/air%20force/regiment/iap/114iap.htm",
+  "https://www.ww2.dk/new/air%20force/regiment/iap/773iap.htm",
+  "https://www.ww2.dk/new/air%20force/regiment/iap/833iap.htm",
+  "https://www.ww2.dk/new/air%20force/regiment/orap/11orap.htm",
+  "https://www.ww2.dk/new/air%20force/regiment/orap/164ograp.htm",
+  "https://www.ww2.dk/new/air%20force/regiment/orap/931ograp.htm",
+  "https://www.ww2.dk/new/air%20force/regiment/shap/357oshap.htm",
+  "https://www.ww2.dk/new/army/zrbr/133gvzrbr.htm",
+  "https://www.ww2.dk/new/army/zrbr/140zrbr.htm",
+  "https://www.ww2.dk/new/army/zrbr/18zrbr.htm",
+  "https://www.ww2.dk/new/army/zrbr/202zrbr.htm",
+  "https://www.ww2.dk/new/army/zrbr/252zrbr.htm",
+  "https://www.ww2.dk/new/army/zrbr/49gvzrbr.htm",
+  "https://www.ww2.dk/new/army/zrbr/53zrbr.htm",
+  "https://www.ww2.dk/new/army/zrbr/5zrbr.htm",
+  "https://www.ww2.dk/new/army/zrbr/61zrbr.htm",
+  "https://www.ww2.dk/new/army/zrbr/67zrbr.htm",
+  "www.vhu.cz exhibit page on the Su-25K, serial 25508109098"
+ ]
+}

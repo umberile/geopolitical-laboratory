@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using GeoLab.Simulation.Ai;
 using GeoLab.Simulation.Events;
 using GeoLab.Simulation.Model;
 using GeoLab.Simulation.Scenario;
@@ -44,14 +45,60 @@ public class CentralEuropeTests
         Assert.Equal(peace.Regions.Select(r => (r.Id, r.Owner)), war.Regions.Select(r => (r.Id, r.Owner)));
     }
 
+    /// <summary>Peace is not switched on anywhere. It lasts because every leader who could attack finds more against it than for it.</summary>
     [Fact]
-    public void PeaceLastsUntilSomeoneChangesSomething()
+    public void PeaceLastsForReasonsThatCanBeRead()
     {
-        var sim = new Simulator(Load("1985-peace"), 1);
-        sim.Run(120 * 24);
-        Assert.Empty(sim.World.Events.All);
-        Assert.All(sim.World.Regions, r => Assert.Equal(r.Owner, r.Controller));
-        Assert.All(sim.World.Formations, f => Assert.False(f.Destroyed));
+        var peace = Load("1985-peace");
+        var years = Enumerable.Range(1, 8).AsParallel().Select(seed =>
+        {
+            var sim = new Simulator(peace, (ulong)seed);
+            sim.Run(365 * 24);
+            return sim.World;
+        }).ToList();
+        // War is possible in any one year, so only a clear majority must stay at peace.
+        var quiet = years.Where(w => w.Events.All.All(e => e.Kind != EventKind.WarBegan)).ToList();
+        Assert.InRange(quiet.Count, 6, 8);
+        Assert.All(years, w => Assert.Contains(w.Events.All, e => e.Kind == EventKind.Incident));
+        foreach (var w in quiet)
+        {
+            Assert.All(w.Regions, r => Assert.Equal(r.Owner, r.Controller));
+            var balance = new BalanceOfPower(w);
+            var tempted = w.Countries.Select(c => Diplomacy.Closest(w, balance, c.Index)).OfType<WarAssessment>().ToList();
+            Assert.NotEmpty(tempted);
+            Assert.All(tempted, a =>
+            {
+                Assert.True(a.Balance < 0);
+                Assert.True(a.Against.Count >= 2);
+                Assert.All(a.Against.Concat(a.For), r => Assert.False(string.IsNullOrWhiteSpace(r.Detail)));
+            });
+        }
+    }
+
+    /// <summary>The same world with the fears that hold it back removed does not stay at peace.</summary>
+    [Fact]
+    public void WithoutThoseReasonsPeaceBreaks()
+    {
+        var bold = Load("1985-peace");
+        bold = bold with
+        {
+            Countries = [.. bold.Countries.Select(c => c with { BattlefieldWeapons = 0, StrategicWeapons = 0, Aggression = 10_000 })],
+            Politics = bold.Politics! with { Treaties = [], Relations = [.. bold.Politics.Relations.Select(r => r.Opinion < 5000 ? r with { Opinion = 500, Tension = 9000 } : r)] },
+        };
+        var sim = new Simulator(bold, 1);
+        for (int day = 0; day < 365 && sim.World.Wars.Count == 0; day++) sim.Run(24);
+        Assert.NotEmpty(sim.World.Wars);
+    }
+
+    [Fact]
+    public void EveryCountryHasAnEconomyAPopulationAndAUsefulRelationToTheOthers()
+    {
+        var s = Load("1985-peace");
+        Assert.All(s.Countries, c => Assert.True(c.Economy > 0 && c.Population > 0 && c.Stability > 0, c.Id));
+        Assert.Equal(s.Countries.Count * (s.Countries.Count - 1) / 2, s.Politics!.Relations.Count);
+        Assert.All(s.Countries, c => Assert.Contains(s.Politics.Trade, t => t.From == c.Id || t.To == c.Id));
+        Assert.True(s.AirWings.Count >= 90);
+        Assert.All(s.AirWings, a => Assert.False(string.IsNullOrWhiteSpace(a.Note)));
     }
 
     [Fact]

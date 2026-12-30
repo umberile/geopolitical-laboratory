@@ -9,7 +9,7 @@ namespace GeoLab.Simulation.Scenario;
 /// </summary>
 public sealed record ScenarioFile
 {
-    public const int CurrentFormat = 2;
+    public const int CurrentFormat = 3;
 
     public required int FormatVersion { get; init; }
     public required string Id { get; init; }
@@ -22,6 +22,8 @@ public sealed record ScenarioFile
     public required List<CountryDef> Countries { get; init; }
     public List<AllianceDef> Alliances { get; init; } = [];
     public List<WarDef> Wars { get; init; } = [];
+    /// <summary>Relations between countries. Without it nobody decides about war and peace, and a war lasts until someone outside ends it.</summary>
+    public PoliticsDef? Politics { get; init; }
     public required List<RegionDef> Regions { get; init; }
     public required List<ConnectionDef> Connections { get; init; }
     /// <summary>The kinds of equipment that exist here: tanks, or spears, or anything else.</summary>
@@ -31,6 +33,9 @@ public sealed record ScenarioFile
     public required List<TemplateDef> Templates { get; init; }
     public List<HeadquartersDef> Headquarters { get; init; } = [];
     public required List<FormationDef> Formations { get; init; }
+    /// <summary>The kinds of aircraft that exist here. None in most of history.</summary>
+    public List<AircraftDef> Aircraft { get; init; } = [];
+    public List<AirWingDef> AirWings { get; init; } = [];
     /// <summary>Where the data comes from, for the reader. Never read by the simulation.</summary>
     public List<string> Sources { get; init; } = [];
 }
@@ -81,6 +86,28 @@ public sealed record CountryDef
     public Dictionary<string, int> EquipmentPer100Days { get; init; } = [];
 
     public List<ObjectiveDef> Objectives { get; init; } = [];
+
+    // Politics. Only used when the scenario has a politics section.
+    /// <summary>How secure the government is in normal times.</summary>
+    public int Stability { get; init; } = 7000;
+    /// <summary>Size of the economy, in the unit the scenario's trade uses.</summary>
+    public int Economy { get; init; }
+    /// <summary>All its people, including those living off the map. Zero means only those on the map.</summary>
+    public long Population { get; init; }
+    /// <summary>Days from the order until every reservist is with a formation.</summary>
+    public int MobilizationDays { get; init; } = 14;
+    /// <summary>How far reservists have been called up when the scenario begins.</summary>
+    public int Mobilization { get; init; }
+    /// <summary>Nuclear weapons for use against armies.</summary>
+    public int BattlefieldWeapons { get; init; }
+    /// <summary>Nuclear weapons that can reach the homeland of any enemy.</summary>
+    public int StrategicWeapons { get; init; }
+    /// <summary>How desperate a war must become before its leaders use nuclear weapons first.</summary>
+    public int NuclearRestraint { get; init; } = 7000;
+
+    /// <summary>Aircraft in reserve, and new ones per 100 days.</summary>
+    public int AircraftStock { get; init; }
+    public int AircraftPer100Days { get; init; }
 }
 
 public sealed record EquipmentDef
@@ -116,7 +143,96 @@ public sealed record SupplyDef
 public sealed record ObjectiveDef
 {
     public required string Region { get; init; }
+    /// <summary>How much the region matters once there is a war.</summary>
     public int Priority { get; init; } = 5000;
+    /// <summary>How far the wish to have the region could be a reason to start a war.</summary>
+    public int Claim { get; init; }
+}
+
+/// <summary>What stands between countries, and what binds them.</summary>
+public sealed record PoliticsDef
+{
+    public List<RelationDef> Relations { get; init; } = [];
+    public List<TreatyDef> Treaties { get; init; } = [];
+    public List<TradeDef> Trade { get; init; } = [];
+    public List<SanctionDef> Sanctions { get; init; } = [];
+    /// <summary>What can go wrong between rivals. Without any, plain descriptions are used.</summary>
+    public List<IncidentDef> Incidents { get; init; } = [];
+}
+
+/// <summary>Two countries that are not indifferent to each other. All others start with an opinion of 50% and no tension.</summary>
+public sealed record RelationDef
+{
+    public required string A { get; init; }
+    public required string B { get; init; }
+    /// <summary>From hatred to friendship.</summary>
+    public int Opinion { get; init; } = 5000;
+    /// <summary>The level of tension that is normal between them. It returns there when nothing happens.</summary>
+    public int Tension { get; init; }
+    /// <summary>Incidents between them in ten years, at half tension.</summary>
+    public int IncidentsPerDecade { get; init; }
+}
+
+public sealed record TreatyDef
+{
+    public required string Name { get; init; }
+    public required List<string> Members { get; init; }
+    /// <summary>Members have promised not to attack each other. Breaking the promise weighs against a war.</summary>
+    public bool NonAggression { get; init; }
+}
+
+/// <summary>Exports from one country to another in a year, in the unit of the countries' economies.</summary>
+public sealed record TradeDef
+{
+    public required string From { get; init; }
+    public required string To { get; init; }
+    /// <summary>In thousandths of the unit.</summary>
+    public required int Value { get; init; }
+}
+
+public sealed record SanctionDef
+{
+    public required string By { get; init; }
+    public required string Against { get; init; }
+}
+
+public sealed record IncidentDef
+{
+    /// <summary>One sentence without a full stop. {a} and {b} stand for the two countries.</summary>
+    public required string Text { get; init; }
+    /// <summary>Tension added, or taken away if negative.</summary>
+    public int Severity { get; init; } = 600;
+    /// <summary>How often it happens compared with the others.</summary>
+    public int Weight { get; init; } = 10;
+    /// <summary>The only countries that can be {a} or {b}. Empty means any rivals.</summary>
+    public List<string> OnlyA { get; init; } = [];
+    public List<string> OnlyB { get; init; } = [];
+}
+
+public sealed record AircraftDef
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    /// <summary>Value of one aircraft against other aircraft.</summary>
+    public int AirCombat { get; init; }
+    /// <summary>Value of one aircraft against ground forces, on the scale of equipment attack values.</summary>
+    public int GroundAttack { get; init; }
+    public required int RangeKm { get; init; }
+}
+
+public sealed record AirWingDef
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public required string ShortName { get; init; }
+    public required string Country { get; init; }
+    public required string Aircraft { get; init; }
+    /// <summary>Where it is based.</summary>
+    public required string Region { get; init; }
+    public required int Count { get; init; }
+    public int Readiness { get; init; } = 7500;
+    public int Training { get; init; } = 6000;
+    public string Note { get; init; } = "";
 }
 
 public sealed record AllianceDef
@@ -182,6 +298,8 @@ public sealed record TemplateDef
     public Dictionary<string, SupplyUseDef> Supplies { get; init; } = [];
     public int Quality { get; init; } = 10_000;
     public required int SpeedKmPerDay { get; init; }
+    /// <summary>Danger to aircraft attacking near it.</summary>
+    public int AirDefense { get; init; }
     /// <summary>Days of combat supply the formation carries itself.</summary>
     public int CarriedDays { get; init; } = 4;
 }
@@ -225,6 +343,8 @@ public sealed record FormationDef
     /// <summary>For the reader, such as which figures are estimates.</summary>
     public string Note { get; init; } = "";
     public int Strength { get; init; } = 10_000;
+    /// <summary>Share of its people serving when the country is not mobilized. The rest are reservists.</summary>
+    public int PeacetimeManning { get; init; } = 10_000;
     public int Readiness { get; init; } = 8500;
     public int Organization { get; init; } = 9000;
     public int Morale { get; init; } = 7500;

@@ -73,7 +73,7 @@ public readonly record struct SimDate : IComparable<SimDate>
     public string ToShortDisplay()
     {
         var (_, month, day) = Split();
-        return $"{day:00} {Months[month - 1]}, {Hour:00}:00";
+        return $"{day} {Months[month - 1]}, {Hour:00}:00";
     }
 
     /// <summary>The form used in files, such as "-0479-08-27T06:00".</summary>

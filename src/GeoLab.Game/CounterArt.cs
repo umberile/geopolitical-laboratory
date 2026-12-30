@@ -46,6 +46,14 @@ internal static class CounterArt
         }
     }
 
+    /// <summary>An aircraft seen from above, pointing up.</summary>
+    public static void Plane(Canvas c, Vector2 at, float size, Color color)
+    {
+        c.FillTriangle(at + new Vector2(0, -size), at + new Vector2(size * 0.24f, size * 0.9f), at + new Vector2(-size * 0.24f, size * 0.9f), color);
+        c.FillTriangle(at + new Vector2(0, -size * 0.35f), at + new Vector2(size, size * 0.45f), at + new Vector2(-size, size * 0.45f), color);
+        c.FillTriangle(at + new Vector2(0, size * 0.45f), at + new Vector2(size * 0.5f, size), at + new Vector2(-size * 0.5f, size), color);
+    }
+
     public static void Symbol(Canvas c, Rect r, IReadOnlyList<SymbolMark> marks, Color ink, float width)
     {
         foreach (var mark in marks)

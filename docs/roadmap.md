@@ -56,7 +56,7 @@ reproducible, explained results.
 | 60 to 80 regions and 100 or more formations | `TheTheaterHasTheSizeItPromises`: 79 regions, 116 formations, 13 countries |
 | No 1985 name or rule appears in the program | `TheProgramKnowsNoNameFromThisScenario` and `TheProgramNamesNoEra` |
 | A year simulates in under a minute | About 5 seconds for a year of war in 1985. 1.5 seconds with 120 regions and 200 formations |
-| The start at peace stays quiet | `PeaceLastsUntilSomeoneChangesSomething` |
+| The start at peace stays quiet | Replaced in milestone 5, where peace has to last on its own |
 | The war is not decided in advance | `TheWarHasNoFixedEnding` |
 | Headquarters plan for themselves | `CommandTests` |
 
@@ -65,19 +65,34 @@ Limits that remain:
 - Strengths are partly estimated. About 200 of 300 pages were read, the others seen only as search excerpts.
   Many Western figures describe 1989, and readiness is a judgement everywhere.
   [Sources for 1985](sources-1985.md) shows what was found for each formation.
-- Reserve divisions stand filled even at peace. Calling people up needs a rule for mobilization.
-- The Warsaw Pact starts much stronger on the ground, and without air power nothing offsets that.
+- The Warsaw Pact starts much stronger on the ground.
 
-## 5. A world beyond the battlefield (next)
+## 5. A world beyond the battlefield (done)
 
-Government stability, trade, treaties, sanctions, mobilization, alliances that can hold or break,
-decisions for war and peace, simplified air operations, and nuclear escalation as a political decision.
+- Stability, an economy with named trading partners, sanctions, and governments that can fall.
+- Relations, incidents and crises. Leaders weigh war and peace every day.
+- Mobilization, alliances whose members decide whether to fight, armistices and countries leaving a war.
+- Air wings that choose their own missions, and nuclear escalation in steps.
+- Panels that show the reasons with the same numbers the leaders used, and controls to change them.
 
-The 1985 start at peace is quiet today only because nobody can decide to go to war.
+| Accepted when | Checked by |
+| --- | --- |
+| The 1985 scenario starts at peace and stays there for understandable reasons | `PeaceLastsForReasonsThatCanBeRead` |
+| Those reasons are what keeps it | `WithoutThoseReasonsPeaceBreaks` |
+| War is rare but possible, and each step names its cause | A sweep of 800 simulated years: a crisis in 125, war in 9. Events carry their causes |
+| Alliances can hold or break | `PoliticsTests` |
+| Nuclear use is a decision with causes, and the simulation continues | `PoliticsTests` |
+| Scenarios without politics behave as before | Runs compared line by line with the version before |
 
-Accepted when the 1985 scenario can start at peace and stay at peace for understandable reasons.
+Limits that remain:
 
-## 6. The laboratory
+- How rare war is follows from weights that were chosen, not measured. It says nothing about how close the
+  real 1985 was to war.
+- Most air strengths and much of the trade are estimates. See [the sources](sources-1985.md).
+- Soviet and American homelands are not on the map, so they can be struck but not fought over.
+- No divisions or aircraft arrive from overseas, and there is no war at sea.
+
+## 6. The laboratory (next)
 
 The full scenario editor, repeated experiments from inside the game, and tools to compare outcomes.
 

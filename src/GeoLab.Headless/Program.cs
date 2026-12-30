@@ -1,6 +1,8 @@
+using GeoLab.Simulation.Systems;
 using System.Diagnostics;
 using System.Globalization;
 using GeoLab.Simulation;
+using GeoLab.Simulation.Ai;
 using GeoLab.Simulation.Core;
 using GeoLab.Simulation.Events;
 using GeoLab.Simulation.Model;
@@ -74,6 +76,7 @@ static int Run(ScenarioFile scenario, Options o)
         int formations = w.Formations.Count(f => f.Country == c.Index && !f.Destroyed);
         Console.WriteLine($"{c.Name,-10}{regions,8}{formations,12}{c.Casualties,10:N0}{Fx.Percent(c.WarSupport),9}{string.Concat(c.Supplies.Select(s => $"{s / 1000,14:N0}"))}  {c.Stance}");
     }
+    if (w.HasPolitics) Politics(w);
     if (o.Forces)
     {
         Console.WriteLine();
@@ -84,6 +87,24 @@ static int Run(ScenarioFile scenario, Options o)
     }
     Console.WriteLine($"State {sim.StateHash():X16}. {w.Tick:N0} hours simulated in {clock.ElapsedMilliseconds} ms.");
     return 0;
+}
+
+/// <summary>The state of each country at home, and what its leadership weighs if it is still at peace.</summary>
+static void Politics(World w)
+{
+    Console.WriteLine();
+    Console.WriteLine($"{"",-16}{"Stability",10}{"Economy",9}{"Called up",11}{"Aircraft",10}{"Civilians",12}  Closest to war");
+    var balance = new BalanceOfPower(w);
+    foreach (var c in w.Countries)
+    {
+        string closest = "fighting";
+        if (!w.IsAtWar(c.Index))
+        {
+            closest = Diplomacy.Closest(w, balance, c.Index) is not { } a ? "nobody within reach"
+                : $"{w.Countries[a.Target].Name}: {a.Balance / 100} ({string.Join(", ", a.For.Take(3).Select(x => $"{x.Factor} +{x.Weight / 100}"))}; {string.Join(", ", a.Against.Take(3).Select(x => $"{x.Factor} -{x.Weight / 100}"))})";
+        }
+        Console.WriteLine($"{c.Name,-16}{Fx.Percent(c.Stability),10}{Fx.Percent(c.Economy),9}{Fx.Percent(c.Mobilization),11}{w.Wings.Where(a => a.Country == c.Index).Sum(a => a.Aircraft),10}{c.CivilianDeaths,12:N0}  {closest}");
+    }
 }
 
 static int Verify(ScenarioFile scenario, Options o)
@@ -148,6 +169,16 @@ static int Sweep(ScenarioFile scenario, Options o)
         var losses = results.Select(s => s.World.Countries[c].Casualties).Order().ToArray();
         int fallen = results.Count(s => s.World.Regions.Any(r => r.Def.Capital && r.Owner == c && r.Controller != c));
         Console.WriteLine($"{scenario.Countries[c].Name,-10}{held[0],18}{held[o.Runs / 2],8}{held[^1],6}{losses[o.Runs / 2],15:N0}{$"{fallen}/{o.Runs}",14}");
+    }
+    if (scenario.Politics is not null)
+    {
+        int Having(EventKind kind) => results.Count(s => s.World.Events.All.Any(e => e.Kind == kind));
+        Console.WriteLine();
+        Console.WriteLine($"War in {Having(EventKind.WarBegan)}/{o.Runs} runs, a crisis in {Having(EventKind.CrisisBegan)}, peace made in {Having(EventKind.PeaceMade)}, nuclear weapons used in {Having(EventKind.NuclearStrike)}, all-out attack in {results.Count(s => s.World.Events.All.Any(e => e.Kind == EventKind.NuclearStrike && e.Changes.Any(x => x.To == NuclearSystem.Label(NuclearStep.AllOut))))}, a government fell in {Having(EventKind.GovernmentFell)}.");
+        ulong[] wars = [.. results.Where(s => s.World.Events.All.Any(e => e.Kind == EventKind.WarBegan)).Select(s => s.World.Seed)];
+        if (wars.Length > 0) Console.WriteLine($"Seeds with a war: {string.Join(", ", wars.Take(30))}{(wars.Length > 30 ? ", ..." : "")}");
+        long peak = results.Max(s => s.World.Countries.Max(a => s.World.Countries.Max(b => (long)s.World.Tension(a.Index, b.Index))));
+        Console.WriteLine($"Highest tension at the end of any run: {peak / 100}%.");
     }
     var kinds = results.SelectMany(s => s.World.Events.All).GroupBy(e => e.Kind).OrderBy(g => g.Key);
     Console.WriteLine();

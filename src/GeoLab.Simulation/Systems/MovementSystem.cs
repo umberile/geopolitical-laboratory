@@ -52,7 +52,7 @@ internal static class MovementSystem
             }
             else
             {
-                Orders.Issue(w, f, OrderKind.Hold, -1, $"{w.Regions[target].Name} was already taken. Awaiting new orders.", f.Order.EventId);
+                Orders.Issue(w, f, OrderKind.Hold, -1, w.IsAtWar(f.Country) ? $"{w.Regions[target].Name} was already taken. Awaiting new orders." : "The fighting has stopped.", f.Order.EventId);
             }
             return;
         }

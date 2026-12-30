@@ -7,6 +7,13 @@ public enum RandomStream
     DeepReconnaissance = 2,
     AttackFriction = 3,
     DefenseFriction = 4,
+    Incident = 5,
+    IncidentKind = 6,
+    CrisisPosture = 7,
+    AllianceDecision = 8,
+    StrategicEstimate = 9,
+    NewGovernment = 10,
+    AirLuck = 11,
 }
 
 /// <summary>

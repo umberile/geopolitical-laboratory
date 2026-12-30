@@ -8,8 +8,10 @@ historical battles, so a result says what this model does, not what would have h
 | --- | --- | --- |
 | Daily | Economy | Adds production, scaled by the home industry still held. Losses lower war support |
 | Every 6 hours | Intelligence | Updates what each country believes about its enemies |
+| Daily | Politics | Home front, tension, incidents, mobilization, crises, wars, sanctions, peace, nuclear decisions |
 | Daily | Leadership | Chooses a stance and a national objective |
 | Every 6 hours | Theater command | Each headquarters rests, attacks, covers gaps, concentrates |
+| Every 6 hours | Air power | Every wing chooses and flies one mission |
 | Hourly | Withdrawal | Re-routes retreats whose destination has fallen |
 | Hourly | Combat | Resolves battles and decides who gives way |
 | Hourly | Movement | Moves formations and changes control |
@@ -76,13 +78,80 @@ dug in for as long as it has held a region. Commands never see the enemy's organ
 morale. Regions in contact give a noisy count.
 Deeper regions are seen now and then, and otherwise the last report grows stale.
 
+## Politics
+
+Only a scenario with a `politics` section has any of this. Without one, countries fight the wars the
+scenario lists and nothing else.
+
+**At home.** Every country has a stability and an economy, both compared with undisturbed peace. The economy
+loses what war, sanctions or a partner's ruin cut from its trade, what mobilization costs, and what is
+destroyed. Hardship, occupation, reservists away from home, an unpopular war and devastation lower stability.
+Below 35% unrest spreads. Below 20% the government falls, and the next one may be bolder or more careful,
+and less loyal to its alliance.
+
+**Between countries.** Each pair has an opinion, a tension and a normal value for both, to which they slowly
+return. Incidents happen at random, more often when tension is high. They raise tension between the two
+countries, and less between their allies. Reservists being called up alarm a rival whatever the reason, so
+fear can feed itself.
+
+**Crises** begin when tension passes 60%. Each side then raises the stakes, stands firm or looks for a way out,
+depending on its boldness, its odds, what it fears, and a mood that lasts for days.
+
+**War.** Every day each leadership weighs a war against every country it could reach. It goes to war when the
+reasons for outweigh the reasons against. The country page shows the same list, with the same numbers.
+
+| For | Against |
+| --- | --- |
+| A claim, or homeland held by the other side | Nuclear retaliation, by the enemy or its ally |
+| Hostility | The weight of the decision itself |
+| Fear of being struck first | Treaties and armistices |
+| Favourable balance of forces | Unfavourable balance of forces |
+| | Trade at stake, reservists still at home, unrest, weak support, another war |
+
+**Alliances.** When a war starts, each ally decides by its commitment, public support and opinion of the
+country that asks. An ally that was attacked is easier to follow than one that started the war. An ally
+that stays out loses the other's trust, and an alliance that has come to mean nothing is left.
+
+**Sanctions** cut 70% of the trade between two countries and hurt both. A country imposes them on a hostile
+rival or an aggressor when it can bear the cost.
+
+**Peace.** Losses, poor prospects, failing support, unrest, devastation, nuclear danger, stalemate and goals
+already reached make a side willing. Two tired sides sign an armistice where the armies stand. A single
+ally can leave on its own.
+
+**Mobilization.** Formations can be partly manned in peace. A call-up fills them over the days the country
+needs, costs part of the economy, and eases again only when the danger has clearly passed.
+
+## Air power
+
+A wing has a type of aircraft, a base and a range. Every six hours it does one thing: controls the air,
+supports a battle, attacks roads and troops behind the front, or attacks an enemy base. Fighter strength
+fades with distance from the base, and the share each side has over a region decides how well attacks there
+work and how many aircraft are lost. Support can add or remove part of a side's strength in battle but does not
+win one alone. A wing whose base falls flies to the nearest friendly one, and leaves some aircraft behind.
+
+## Nuclear weapons
+
+Using them is a political decision with steps: none, a threat, use against armies, an all-out attack. A
+leadership at war compares its desperation with its restraint. Homeland or an ally overrun, a lost capital, a
+destroyed army and enemy use add to the first. The enemy's own weapons add to the second. Allies take a step
+one after another, a day apart. An all-out attack needs far more than use against armies, above all while the enemy
+could destroy the attacker's cities in return, so escalation can stop at any step.
+
+A strike kills soldiers of both sides and civilians, wrecks roads and bases, and leaves lasting devastation.
+In an all-out attack each side that can answer does so in the same hour, and the simulation continues with
+what is left. The effects are deliberately coarse. There is no fallout, famine or change of climate.
+
 ## Known simplifications
 
-- War support is the only political variable, and nobody can negotiate. A war continues until the end
-  of the run unless an intervention ends it.
-- Neutral countries stay neutral. An alliance of mutual defence always holds, and nobody leaves it.
+- An armistice only stops the fighting where the armies stand. Nobody trades land, pays or disarms. Formations
+  caught behind the other side's lines are let through to their own at once.
+- A country is one leadership. There are no parties, elections, coups or dissenting ministers.
+- Alliances are only left, never made, unless an intervention adds a member.
+- Trade is a yearly value between two countries. No goods, ships or routes can be blocked.
+- Without a `politics` section an alliance always holds and a war lasts to the end of the run.
 - Occupied depots cannot be used.
-- There is no air power, weather, naval movement or nuclear escalation, and nothing arrives from outside
+- There is no weather or war at sea, air defences belong to formations, and nothing arrives from outside
   the map except a country's stocks, production and recruits.
 - A headquarters is an organization, not a place. It cannot be attacked, and orders arrive at once.
 - Combat between two regions is resolved separately in each direction.

@@ -20,6 +20,8 @@ public sealed class Region(int index, RegionDef def)
     public int Controller { get; internal set; }
     public int Infrastructure { get; internal set; } = def.Infrastructure;
     public int Fortification { get; internal set; } = def.Fortification;
+    /// <summary>Destruction by nuclear weapons, which lasts.</summary>
+    public int Devastation { get; internal set; }
 }
 
 public sealed class Connection(int index, ConnectionDef def, int a, int b)
@@ -75,10 +77,44 @@ public sealed class Country(int index, CountryDef def, ScenarioFile s)
     /// <summary>How well its own supply network reaches each region.</summary>
     public Ledger<int> SupplyReach { get; } = new(s.Regions.Count);
 
+    // Politics and economy.
+    public int Stability { get; internal set; } = def.Stability;
+    /// <summary>Output compared with undisturbed peace.</summary>
+    public int Economy { get; internal set; } = Fx.One;
+    /// <summary>Share of the reservists who have been called up.</summary>
+    public int Mobilization { get; internal set; } = def.Mobilization;
+    public MobilizationGoal MobilizationGoal { get; internal set; } = def.Mobilization switch { 0 => MobilizationGoal.None, >= Fx.One => MobilizationGoal.Full, _ => MobilizationGoal.Partial };
+    /// <summary>True while unrest at home is serious.</summary>
+    public bool Unrest { get; internal set; }
+    /// <summary>When the present government took over, or -1 if it is the first.</summary>
+    public long GovernmentSince { get; internal set; } = -1;
+    public NuclearStep NuclearStep { get; internal set; }
+    public long NuclearTick { get; internal set; } = -1;
+    public int NuclearEvent { get; internal set; } = -1;
+    public int BattlefieldWeapons { get; internal set; } = def.BattlefieldWeapons;
+    public int StrategicWeapons { get; internal set; } = def.StrategicWeapons;
+    /// <summary>Destruction of the part of the country that lies off the map.</summary>
+    public int HomelandDevastation { get; internal set; }
+    public long CivilianDeaths { get; internal set; }
+    public int AircraftStock { get; internal set; } = def.AircraftStock;
+    internal int AircraftRemainder { get; set; }
+    public long AircraftLost { get; internal set; }
+    /// <summary>Share of the air power over its front that belongs to its own side.</summary>
+    public int AirControl { get; internal set; } = 5000;
+    public AirState AirState { get; internal set; }
+    /// <summary>People living in its regions on the map.</summary>
+    public long PeopleOnMap { get; internal set; }
+    public long Population => Math.Max(PeopleOnMap, Def.Population);
+    /// <summary>Share of the economy that depends on trade with each partner.</summary>
+    public IReadOnlyList<(int Country, int Share)> Partners { get; internal set; } = [];
+
     // Totals.
     public long Casualties { get; internal set; }
     public long CasualtiesYesterday { get; internal set; }
     internal long CasualtiesAtLastReview { get; set; }
+    internal long CasualtiesBeforeWar { get; set; }
+    /// <summary>Lost since the country was last at peace.</summary>
+    public long CasualtiesInWar => Casualties - CasualtiesBeforeWar;
 
     private static Ledger<long> Never(int count)
     {
@@ -118,6 +154,8 @@ public sealed class Formation(int index, FormationDef def, UnitType type, int co
     public bool InBattle { get; internal set; }
 
     public int Personnel { get; internal set; }
+    /// <summary>Reservists who have joined since mobilization began.</summary>
+    public int CalledUp { get; internal set; }
     public Ledger<int> Equipment { get; } = new(type.Equipment.Count);
     public Ledger<int> Damaged { get; } = new(type.Equipment.Count);
     /// <summary>Fractional losses carried between hours, in 1/10,000 of an item. People come last.</summary>
@@ -156,6 +194,8 @@ public sealed class Formation(int index, FormationDef def, UnitType type, int co
         }
     }
     private const int Plenty = 1_000_000;
+    /// <summary>The people it should have when this share of the reservists is called up.</summary>
+    public int Establishment(int mobilization) => (int)Fx.Mul(Template.Personnel, Fx.Lerp(Def.PeacetimeManning, Fx.One, mobilization));
     public int Manning => Fx.Ratio(Personnel, Template.Personnel);
     public bool Retreating => Order.Kind == OrderKind.Retreat;
 }
@@ -176,6 +216,9 @@ public sealed class Battle(int factors)
     public long DefensePower { get; internal set; }
     public int AttackerLosses { get; internal set; }
     public int DefenderLosses { get; internal set; }
+    /// <summary>Power added by aircraft since the last round of missions.</summary>
+    public long AttackSupport { get; internal set; }
+    public long DefenseSupport { get; internal set; }
     /// <summary>Average combat modifiers in the last hour, in the order of <see cref="Systems.CombatModel.FactorName"/>.</summary>
     public IReadOnlyList<int> AttackFactors { get; internal set; } = [];
     public IReadOnlyList<int> DefenseFactors { get; internal set; } = [];
@@ -207,15 +250,38 @@ public sealed class World
     public required ImmutableArray<Connection> Connections { get; init; }
     public required ImmutableArray<Formation> Formations { get; init; }
     public ImmutableArray<Command> Commands { get; init; } = [];
+    public ImmutableArray<AirWing> Wings { get; init; } = [];
     /// <summary>Regions that can hold a depot, which never changes.</summary>
     internal ImmutableArray<Region> Depots { get; init; } = [];
     internal bool[,] AtWar { get; init; } = new bool[0, 0];
     internal bool[,] Allied { get; init; } = new bool[0, 0];
+    /// <summary>Membership of each alliance, by alliance and country.</summary>
+    internal bool[,] Member { get; init; } = new bool[0, 0];
+    /// <summary>Former allies whose forces may stay in each other's countries until they fight.</summary>
+    internal bool[,] Guests { get; init; } = new bool[0, 0];
+    internal bool[,] Sanctioning { get; init; } = new bool[0, 0];
+    /// <summary>What two countries think of each other, and how close they are to blows. Both are the same in either direction.</summary>
+    internal int[,] Opinions { get; init; } = new int[0, 0];
+    internal int[,] Tensions { get; init; } = new int[0, 0];
+    /// <summary>The event that last raised the tension between two countries, or -1.</summary>
+    internal int[,] TensionEvent { get; init; } = new int[0, 0];
+    /// <summary>The hour until which an armistice binds two countries.</summary>
+    internal long[,] TruceUntil { get; init; } = new long[0, 0];
+    internal bool[] TreatyInForce { get; init; } = [];
+    // Normal relations, fixed by the scenario.
+    internal int[,] UsualOpinion { get; init; } = new int[0, 0];
+    internal int[,] UsualTension { get; init; } = new int[0, 0];
+    internal int[,] Friction { get; init; } = new int[0, 0];
+    internal int[][] TreatyMembers { get; init; } = [];
 
     /// <summary>Hours since the scenario started.</summary>
     public long Tick { get; internal set; }
     public IReadOnlyList<Battle> Battles => Ongoing;
     internal List<Battle> Ongoing { get; } = [];
+    public IReadOnlyList<War> Wars => OpenWars;
+    internal List<War> OpenWars { get; } = [];
+    public IReadOnlyList<Crisis> Crises => OpenCrises;
+    internal List<Crisis> OpenCrises { get; } = [];
     public EventLog Events { get; } = new();
     internal int NextBattleId { get; set; }
     /// <summary>The event that last changed control of each region, or -1.</summary>
@@ -228,6 +294,53 @@ public sealed class World
 
     public bool Friendly(int a, int b) => a == b || Allied[a, b];
     public bool Hostile(int a, int b) => AtWar[a, b];
+    /// <summary>True if forces of the first country may stand and march in the second.</summary>
+    public bool Welcome(int a, int b) => a == b || (Allied[a, b] || Guests[a, b]) && !AtWar[a, b];
+
+    public bool HasPolitics => Scenario.Politics is not null;
+    public int Opinion(int a, int b) => Opinions[a, b];
+    public int Tension(int a, int b) => Tensions[a, b];
+    public bool Sanctions(int by, int against) => Sanctioning[by, against];
+    public bool IsMember(int alliance, int country) => Member[alliance, country];
+    public bool InTruce(int a, int b) => TruceUntil[a, b] > Tick;
+
+    /// <summary>True if an alliance that promises mutual defence binds the two.</summary>
+    public bool Sworn(int a, int b)
+    {
+        if (a == b) return false;
+        for (int i = 0; i < Scenario.Alliances.Count; i++) if (Scenario.Alliances[i].MutualDefense && Member[i, a] && Member[i, b]) return true;
+        return false;
+    }
+
+    /// <summary>Treaties in force that forbid these two to attack each other.</summary>
+    public IEnumerable<int> Promises(int a, int b)
+    {
+        for (int i = 0; i < TreatyMembers.Length; i++)
+        {
+            if (TreatyInForce[i] && Scenario.Politics!.Treaties[i].NonAggression && TreatyMembers[i].Contains(a) && TreatyMembers[i].Contains(b)) yield return i;
+        }
+    }
+
+    internal int[] BreakPromises(int a, int b)
+    {
+        int[] broken = [.. Promises(a, b)];
+        foreach (int i in broken) TreatyInForce[i] = false;
+        return broken;
+    }
+
+    /// <summary>Works out who is allied with whom from the alliances' present members.</summary>
+    internal void UpdateAllies()
+    {
+        int n = Countries.Length;
+        for (int a = 0; a < n; a++)
+        {
+            for (int b = 0; b < n; b++)
+            {
+                Allied[a, b] = false;
+                for (int i = 0; i < Scenario.Alliances.Count && a != b; i++) Allied[a, b] |= Member[i, a] && Member[i, b];
+            }
+        }
+    }
 
     /// <summary>True for the country itself, and for allies who are fighting one of its enemies.</summary>
     public bool FightsBeside(int country, int other)
@@ -241,14 +354,19 @@ public sealed class World
     /// <summary>The country, and everyone bound to go to war and make peace together with it.</summary>
     public IReadOnlyList<int> Bloc(int country)
     {
-        string id = Countries[country].Def.Id;
-        var bound = Scenario.Alliances.Where(a => a.MutualDefense && a.Members.Contains(id)).SelectMany(a => a.Members).ToHashSet(StringComparer.Ordinal);
-        return [country, .. Countries.Where(c => c.Index != country && bound.Contains(c.Def.Id)).Select(c => c.Index)];
+        return [country, .. Countries.Where(c => Sworn(country, c.Index)).Select(c => c.Index)];
     }
 
     /// <summary>Starts or ends a war between two countries and everyone bound to them.</summary>
     internal void SetWar(int a, int b, bool war)
     {
+        if (war && !AtWar[a, b])
+        {
+            var begun = new War { Attacker = a, Defender = b, StartTick = Tick };
+            begun.AttackerSide.AddRange([a, .. DrawnInto(a, b).Where(x => Sworn(x, a) && !Sworn(x, b))]);
+            begun.DefenderSide.AddRange([b, .. DrawnInto(a, b).Where(x => Sworn(x, b) && !Sworn(x, a))]);
+            OpenWars.Add(begun);
+        }
         foreach (int x in Bloc(a))
         {
             foreach (int y in Bloc(b))
@@ -257,7 +375,11 @@ public sealed class World
                 if (x != y && !Allied[x, y]) AtWar[x, y] = AtWar[y, x] = war;
             }
         }
+        CloseWars();
     }
+
+    /// <summary>Forgets wars in which nobody fights any more.</summary>
+    internal void CloseWars() => OpenWars.RemoveAll(war => !war.AttackerSide.Exists(x => war.DefenderSide.Exists(y => AtWar[x, y])));
 
     /// <summary>Everyone who starts or ends a war along with these two, because an alliance binds them.</summary>
     internal int[] DrawnInto(int a, int b)
@@ -273,7 +395,7 @@ public sealed class World
         return false;
     }
 
-    public bool CanEnterFreely(int country, int region) => Friendly(country, Regions[region].Controller);
+    public bool CanEnterFreely(int country, int region) => Welcome(country, Regions[region].Controller);
 
     public Connection? ConnectionBetween(int a, int b)
     {

@@ -5,7 +5,7 @@ namespace GeoLab.Simulation.Systems;
 
 /// <summary>
 /// Daily national production, scaled by the share of home industry still held, and the drift of
-/// public support for a war. A deliberate simplification until the economy milestone.
+/// public support for a war. Trade, mobilization and unrest act on it through the state of the economy.
 /// </summary>
 internal static class EconomySystem
 {
@@ -16,7 +16,7 @@ internal static class EconomySystem
     {
         if (c.InitialIndustry == 0) return Fx.One;
         long held = 0;
-        foreach (var r in w.Regions) if (r.Owner == c.Index && r.Controller == c.Index) held += r.Def.Industry;
+        foreach (var r in w.Regions) if (r.Owner == c.Index && r.Controller == c.Index) held += Fx.Mul(r.Def.Industry, Fx.One - r.Devastation);
         return Math.Min(Fx.One, Fx.Ratio(held, c.InitialIndustry));
     }
 
@@ -24,7 +24,7 @@ internal static class EconomySystem
     {
         foreach (var c in w.Countries)
         {
-            int share = IndustryShare(w, c);
+            int share = (int)Fx.Mul(IndustryShare(w, c), c.Economy);
             for (int i = 0; i < c.Supplies.Count; i++)
             {
                 c.Supplies[i] = Math.Min(StockLimit * 1000, c.Supplies[i] + Fx.Mul(c.SupplyOutput[i] * 1000L, share));

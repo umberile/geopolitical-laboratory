@@ -97,6 +97,10 @@ internal static class CombatSystem
         int defenseLuck = Fx.One + w.Random.Range(RandomStream.DefenseFriction, w.Tick, b.Region, 0, -rules.Friction, rules.Friction);
         b.AttackPower = Math.Max(1, Fx.Mul(Fx.Mul(attack.Sum(e => e.Power), flanking), together));
         b.DefensePower = Math.Max(1, Fx.Mul(defense.Sum(e => e.Power), holding));
+        int above = Fx.One + Math.Min(rules.MaxAirSupport, Fx.Ratio(b.AttackSupport, b.AttackPower)), against = Fx.One + Math.Min(rules.MaxAirSupport, Fx.Ratio(b.DefenseSupport, b.DefensePower));
+        foreach (var e in attack) e.Factors[(int)CombatFactor.Air] = above;
+        foreach (var e in defense) e.Factors[(int)CombatFactor.Air] = against;
+        (b.AttackPower, b.DefensePower) = (Fx.Mul(b.AttackPower, above), Fx.Mul(b.DefensePower, against));
         b.Ratio = Fx.Ratio(b.AttackPower, b.DefensePower);
         b.AttackFactors = Average(attack);
         b.DefenseFactors = Average(defense);

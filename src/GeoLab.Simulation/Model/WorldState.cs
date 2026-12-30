@@ -19,11 +19,20 @@ internal static class WorldState
         s.Runs(regions, r => w.LastControlTick[r], (r, v) => w.LastControlTick[r] = v);
         Pass(w.AtWar, s, countries);
         Pass(w.Allied, s, countries);
+        for (int a = 0; a < w.Scenario.Alliances.Count; a++) for (int c = 0; c < countries; c++) w.Member[a, c] = s.Flag(w.Member[a, c]);
+        for (int t = 0; t < w.TreatyInForce.Length; t++) w.TreatyInForce[t] = s.Flag(w.TreatyInForce[t]);
+        Pass(w.Guests, s, countries);
+        Pass(w.Sanctioning, s, countries);
+        Pass(w.Opinions, s, countries);
+        Pass(w.Tensions, s, countries);
+        Pass(w.TensionEvent, s, countries);
+        s.Runs(countries * countries, i => w.TruceUntil[i / countries, i % countries], (i, v) => w.TruceUntil[i / countries, i % countries] = v);
         foreach (var r in w.Regions)
         {
             r.Controller = Held(s.Index(r.Controller, countries));
             r.Infrastructure = s.Int(r.Infrastructure);
             r.Fortification = s.Int(r.Fortification);
+            r.Devastation = s.Int(r.Devastation);
         }
         foreach (var c in w.Countries) Pass(c, s, regions);
         foreach (var h in w.Commands)
@@ -32,6 +41,36 @@ internal static class WorldState
             h.Caution = s.Int(h.Caution);
         }
         foreach (var f in w.Formations) Pass(f, s, regions);
+        foreach (var a in w.Wings) Pass(a, s, regions);
+
+        int wars = s.Length(w.OpenWars.Count);
+        if (s.Loading) w.OpenWars.Clear();
+        for (int i = 0; i < wars; i++)
+        {
+            var old = s.Loading ? null : w.OpenWars[i];
+            int attacker = Held(s.Index(old?.Attacker ?? 0, countries)), defender = Held(s.Index(old?.Defender ?? 0, countries));
+            long begun = s.Number(old?.StartTick ?? 0);
+            var war = old ?? new War { Attacker = attacker, Defender = defender, StartTick = begun };
+            war.StartEvent = s.Int(war.StartEvent);
+            Refill(war.AttackerSide, s, countries);
+            Refill(war.DefenderSide, s, countries);
+            if (s.Loading) w.OpenWars.Add(war);
+        }
+
+        int crises = s.Length(w.OpenCrises.Count);
+        if (s.Loading) w.OpenCrises.Clear();
+        for (int i = 0; i < crises; i++)
+        {
+            var old = s.Loading ? null : w.OpenCrises[i];
+            int a = Held(s.Index(old?.A ?? 0, countries)), b = Held(s.Index(old?.B ?? 0, countries));
+            long since = s.Number(old?.StartTick ?? 0);
+            var crisis = old ?? new Crisis { A = a, B = b, StartTick = since };
+            crisis.StartEvent = s.Int(crisis.StartEvent);
+            crisis.LastEvent = s.Int(crisis.LastEvent);
+            crisis.PostureA = s.Enum(crisis.PostureA);
+            crisis.PostureB = s.Enum(crisis.PostureB);
+            if (s.Loading) w.OpenCrises.Add(crisis);
+        }
 
         int battles = s.Length(w.Ongoing.Count);
         if (s.Loading) w.Ongoing.Clear();
@@ -48,6 +87,9 @@ internal static class WorldState
 
     private static void Pass(bool[,] relation, StateStream s, int n) =>
         s.Runs(n * n, i => relation[i / n, i % n] ? 1 : 0, (i, v) => relation[i / n, i % n] = v != 0);
+
+    private static void Pass(int[,] relation, StateStream s, int n) =>
+        s.Runs(n * n, i => relation[i / n, i % n], (i, v) => relation[i / n, i % n] = checked((int)v));
 
     private static int Held(int index) => index >= 0 ? index : throw new InvalidDataException("The saved state is missing a required reference.");
 
@@ -73,9 +115,39 @@ internal static class WorldState
         s.Runs(c.EstimateTick);
         s.Runs(c.SetbackTick);
         s.Runs(c.SupplyReach);
+        c.Stability = s.Int(c.Stability);
+        c.Economy = s.Int(c.Economy);
+        c.Mobilization = s.Int(c.Mobilization);
+        c.MobilizationGoal = s.Enum(c.MobilizationGoal);
+        c.Unrest = s.Flag(c.Unrest);
+        c.GovernmentSince = s.Number(c.GovernmentSince);
+        c.NuclearStep = s.Enum(c.NuclearStep);
+        c.NuclearTick = s.Number(c.NuclearTick);
+        c.NuclearEvent = s.Int(c.NuclearEvent);
+        c.BattlefieldWeapons = s.Int(c.BattlefieldWeapons);
+        c.StrategicWeapons = s.Int(c.StrategicWeapons);
+        c.HomelandDevastation = s.Int(c.HomelandDevastation);
+        c.CivilianDeaths = s.Number(c.CivilianDeaths);
+        c.AircraftStock = s.Int(c.AircraftStock);
+        c.AircraftRemainder = s.Int(c.AircraftRemainder);
+        c.AircraftLost = s.Number(c.AircraftLost);
+        c.AirControl = s.Int(c.AirControl);
+        c.AirState = s.Enum(c.AirState);
         c.Casualties = s.Number(c.Casualties);
         c.CasualtiesYesterday = s.Number(c.CasualtiesYesterday);
         c.CasualtiesAtLastReview = s.Number(c.CasualtiesAtLastReview);
+        c.CasualtiesBeforeWar = s.Number(c.CasualtiesBeforeWar);
+    }
+
+    private static void Pass(AirWing a, StateStream s, int regions)
+    {
+        a.Base = Held(s.Index(a.Base, regions));
+        a.Aircraft = s.Int(a.Aircraft);
+        a.LossRemainder = s.Int(a.LossRemainder);
+        a.Readiness = s.Int(a.Readiness);
+        a.Mission = s.Enum(a.Mission);
+        a.Target = s.Index(a.Target, regions);
+        a.Destroyed = s.Flag(a.Destroyed);
     }
 
     private static void Pass(Formation f, StateStream s, int regions)
@@ -91,6 +163,7 @@ internal static class WorldState
         f.Destroyed = s.Flag(f.Destroyed);
         f.InBattle = s.Flag(f.InBattle);
         f.Personnel = s.Int(f.Personnel);
+        f.CalledUp = s.Int(f.CalledUp);
         s.Each(f.Equipment);
         s.Each(f.Damaged);
         s.Each(f.LossRemainder);
@@ -120,6 +193,8 @@ internal static class WorldState
         b.DefensePower = s.Number(b.DefensePower);
         b.AttackerLosses = s.Int(b.AttackerLosses);
         b.DefenderLosses = s.Int(b.DefenderLosses);
+        b.AttackSupport = s.Number(b.AttackSupport);
+        b.DefenseSupport = s.Number(b.DefenseSupport);
         b.AttackFactors = s.Numbers(b.AttackFactors);
         b.DefenseFactors = s.Numbers(b.DefenseFactors);
         b.Attackers = s.Indices(b.Attackers, formations);

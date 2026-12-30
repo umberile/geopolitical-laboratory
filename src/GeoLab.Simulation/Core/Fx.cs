@@ -25,6 +25,22 @@ public static class Fx
 
     public static int Lerp(int low, int high, int t) => low + (int)((long)(high - low) * t / One);
 
+    /// <summary>The largest whole number whose square is no larger than the value.</summary>
+    public static long Sqrt(long value)
+    {
+        if (value < 2) return Math.Max(0, value);
+        long x = value, next = (x + 1) / 2;
+        while (next < x) (x, next) = (next, (next + value / next) / 2);
+        return x;
+    }
+
+    /// <summary>Moves a value a share of the way toward another, and always at least one step.</summary>
+    public static int Toward(int value, int goal, int share)
+    {
+        int gap = goal - value;
+        return gap == 0 ? value : value + Math.Sign(gap) * Math.Min(Math.Abs(gap), (int)Math.Max(1, Mul(Math.Abs(gap), share)));
+    }
+
     public static string Percent(int bps) => $"{(bps + (bps >= 0 ? 50 : -50)) / 100}%";
 
     /// <summary>Digits grouped the same way on every computer. Event text is part of the replay hash.</summary>

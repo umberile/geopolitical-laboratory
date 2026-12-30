@@ -41,8 +41,10 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
             if (s.Kind != Selected.Kind) _editing = false;
         }
         Selected = s;
+        // The relations map is about one country, so it follows the one being looked at.
+        if (map.Layer == MapLayer.Relations && s.Kind == SelectionKind.Country) map.Perspective = s.Index;
         if (s.Kind == SelectionKind.Event) _event = (w.Events.All[s.Index].Tick, w.Events.All[s.Index].Headline);
-        if (center && s.Kind is not (SelectionKind.None or SelectionKind.Country or SelectionKind.Headquarters)) map.Camera.LookAt(map.WorldPosition(s));
+        if (center && s.Kind is not (SelectionKind.None or SelectionKind.Country or SelectionKind.Headquarters or SelectionKind.Relation)) map.Camera.LookAt(map.WorldPosition(s));
     }
 
     public void Draw(Canvas canvas, float seconds)
@@ -85,13 +87,15 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         x = r.Right - Pad;
         foreach (var layer in Enum.GetValues<MapLayer>().Reverse())
         {
-            float width = _t.Strong.Measure(layer.ToString(), Body) + 22;
+            if (layer == MapLayer.Relations && !w.HasPolitics) continue;
+            float width = _t.Strong.Measure(layer.ToString(), Body) + (r.Width < 1200 ? 10 : 22);
             x -= width;
             string tip = layer switch
             {
                 MapLayer.Control => "Who holds each region",
                 MapLayer.Terrain => "Ground that slows movement and helps defenders",
                 MapLayer.Supply => "How well one country's depots reach each region",
+                MapLayer.Relations => "One country's allies, and how tense it is with the others",
                 _ => "What one country believes about its enemies",
             };
             if (ui.Button(new Rect(x, y, width, 32), layer.ToString(), map.Layer == layer, tip)) map.Layer = layer;
@@ -103,7 +107,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         _c.Text(_t.Text, _t.Text.Measure(full, Small) <= room ? full : time, new(clock, y + 18), Small, _t.Muted);
         ui.Tooltip(new Rect(clock, y - 2, room, 38), $"Day {w.Tick / 24 + 1} of this simulation. Seed {w.Seed}");
 
-        if (map.Layer is MapLayer.Supply or MapLayer.Intelligence) DrawPerspective(r);
+        if (map.Layer is MapLayer.Supply or MapLayer.Intelligence or MapLayer.Relations) DrawPerspective(r);
     }
 
     private void DrawPerspective(Rect top)
@@ -122,6 +126,18 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
             var b = new Rect(r.X + 80 + country.Index % inRow * (chip + 4), r.Y + 6 + country.Index / inRow * 30, chip, 26);
             if (ui.Button(b, country.Def.Code, map.Perspective == country.Index, country.Name, Small)) map.Perspective = country.Index;
             _c.FillRect(new Rect(b.X, b.Bottom - 3, b.Width, 3), _countries[country.Index]);
+        }
+        if (map.Layer != MapLayer.Relations) return;
+        var legend = map.RelationLegend;
+        float wide = 16 + legend.Sum(l => _t.Text.Measure(l.Label, Small) + 32);
+        var key = new Rect(area.Center.X - wide / 2, r.Bottom + 4, wide, 26);
+        ui.Panel(key);
+        float x = key.X + 12;
+        foreach (var (label, color) in legend)
+        {
+            _c.FillRect(new Rect(x, key.Y + 7, 12, 12), color);
+            _c.Text(_t.Text, label, new(x + 18, key.Y + 5), Small, _t.Ink);
+            x += _t.Text.Measure(label, Small) + 32;
         }
     }
 
@@ -203,6 +219,8 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
             case SelectionKind.Formation: ShowFormation(w.Formations[Selected.Index]); break;
             case SelectionKind.Country: ShowCountry(w.Countries[Selected.Index]); break;
             case SelectionKind.Headquarters: ShowHeadquarters(w.Commands[Selected.Index]); break;
+            case SelectionKind.Wing: ShowWing(w.Wings[Selected.Index]); break;
+            case SelectionKind.Relation: ShowRelation(Selected.Index / w.Countries.Length, Selected.Index % w.Countries.Length); break;
             case SelectionKind.Event: ShowEvent(w.Events.All[Selected.Index]); break;
             default: ShowOverview(); break;
         }
@@ -212,21 +230,24 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
     private void ShowOverview()
     {
         Title("Situation", null);
-        Paragraph(w.Scenario.Description, _t.Muted);
+        ShowWarsAndCrises();
+        if (w.Wars.Count + w.Crises.Count == 0) Paragraph(w.Scenario.Description, _t.Muted);
         Space(6);
         foreach (var c in w.Countries)
         {
-            var row = new Rect(_x - 6, _y, _width + 12, 66);
+            bool fights = w.IsAtWar(c.Index);
+            float high = fights ? 66 : 50;
+            var row = new Rect(_x - 6, _y, _width + 12, high);
             if (ui.Hovers(row)) _c.FillRect(row, _t.Raised);
-            _c.FillRect(new Rect(_x, _y + 8, 3, 50), _countries[c.Index]);
+            _c.FillRect(new Rect(_x, _y + 8, 3, high - 16), _countries[c.Index]);
             _c.Text(_t.Strong, c.Name, new(_x + 12, _y + 5), 17, _t.Ink);
             _c.Text(_t.Text, StanceName(c), new(_x + _width, _y + 7), Small, _t.Muted, Align.Right);
             int regions = w.Regions.Count(r => r.Controller == c.Index), formations = w.Formations.Count(f => f.Country == c.Index && !f.Destroyed);
             _c.Text(_t.Text, $"{Count(regions, "region")}, {Count(formations, "formation")}, {c.Casualties:N0} lost", new(_x + 12, _y + 27), Small, _t.Muted);
-            if (w.IsAtWar(c.Index)) ui.Meter(new Rect(_x + 12, _y + 51, _width - 12, 4), c.WarSupport / 10_000f, _countries[c.Index]);
-            if (w.IsAtWar(c.Index)) ui.Tooltip(row, $"War support {Fx.Percent(c.WarSupport)}. {c.StanceReason}");
+            if (fights) ui.Meter(new Rect(_x + 12, _y + 51, _width - 12, 4), c.WarSupport / 10_000f, _countries[c.Index]);
+            if (fights) ui.Tooltip(row, $"War support {Fx.Percent(c.WarSupport)}. {c.StanceReason}");
             if (ui.Clicks(row)) Select(new Selection(SelectionKind.Country, c.Index));
-            _y += 68;
+            _y += high + 2;
         }
         Heading("Controls");
         foreach (var (key, what) in new[]
@@ -244,6 +265,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         CountryRow("Held by", r.Controller);
         if (r.Owner != r.Controller) CountryRow("Belongs to", r.Owner);
         MeterRow("Infrastructure", r.Infrastructure, CounterArt.Condition(r.Infrastructure));
+        if (r.Devastation > 0) MeterRow("Devastation", r.Devastation, CounterArt.Condition(0), "Destroyed by nuclear weapons. It does not recover.");
         if (r.Def.Fortification > 0 || r.Fortification > 0) MeterRow("Fortification", r.Fortification, _t.Muted);
         MeterRow("Supply reach", w.Countries[r.Controller].SupplyReach[r.Index], CounterArt.Condition(w.Countries[r.Controller].SupplyReach[r.Index]),
             $"How well {w.Countries[r.Controller].Name}'s depots reach this region.");
@@ -255,6 +277,9 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         var present = w.FormationsIn(r.Index).ToList();
         Heading(present.Count == 0 ? "No formations here" : "Formations");
         foreach (var f in present) FormationRow(f);
+        var based = w.Wings.Where(a => a.Base == r.Index && !a.Destroyed).ToList();
+        if (based.Count > 0) Heading("Air wings");
+        foreach (var a in based) WingRow(a);
         History(e => e.Regions.Contains(r.Index));
     }
 
@@ -330,6 +355,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
 
         Heading("Strength");
         Row("Personnel", $"{f.Personnel:N0} of {f.Template.Personnel:N0}");
+        if (w.HasPolitics && f.Def.PeacetimeManning < Fx.One) Row("Kept in peace", Fx.Percent(f.Def.PeacetimeManning));
         for (int i = 0; i < f.Equipment.Count; i++)
         {
             if (f.Type.Equipment[i] == 0) continue;
@@ -345,6 +371,8 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         if (w.IsAtWar(c.Index) && c.StanceReason.Length > 0) Paragraph(c.StanceReason, _t.Muted);
         if (c.StanceEvent >= 0) EventLink("Decided", c.StanceEvent);
         if (c.Objective >= 0) RegionRow("Objective", c.Objective);
+        if (w.HasPolitics) ShowPolitics(c);
+        else ShowAirForce(c);
 
         Heading("Nation");
         MeterRow("War support", c.WarSupport, CounterArt.Condition(c.WarSupport));
@@ -353,7 +381,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         MeterRow("Alliance commitment", c.AllianceCommitment, _t.Muted, "How far it counts on allies, and how much it risks for them.");
         MeterRow("Intelligence", c.IntelligenceReliability, _t.Muted, "Reliability of its reports about the enemy.");
         Row("Casualties", c.Casualties.ToString("N0"));
-        for (int i = 0; i < w.Countries.Length; i++)
+        for (int i = 0; i < w.Countries.Length && !w.HasPolitics; i++)
         {
             if (w.Hostile(c.Index, i)) CountryRow("At war with", i);
             else if (i != c.Index && w.Friendly(c.Index, i)) CountryRow("Allied with", i);
@@ -399,7 +427,8 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         foreach (var o in later) EventLink(null, o.Id);
 
         if (e.Regions.Count + e.Formations.Count > 0) Heading("Involved");
-        foreach (int r in e.Regions) RegionRow(null, r);
+        foreach (int r in e.Regions.Take(12)) RegionRow(null, r);
+        if (e.Regions.Count > 12) Paragraph($"and {e.Regions.Count - 12} more regions", _t.Muted);
         foreach (int f in e.Formations) FormationRow(w.Formations[f]);
     }
 

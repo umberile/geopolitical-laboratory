@@ -72,4 +72,37 @@ public sealed record RulesDef
     public int CommandReach { get; init; } = 2;
     /// <summary>Power lost for each further command that shares a battle without a common superior.</summary>
     public int DividedCommandPenalty { get; init; } = 400;
+
+    // Politics, on the scale of the reasons for and against a war.
+    /// <summary>What any leadership has against starting a war, whatever the odds.</summary>
+    public int WarCaution { get; init; } = 3500;
+    /// <summary>What the enemy's nuclear weapons weigh against a war.</summary>
+    public int NuclearDeterrence { get; init; } = 8000;
+    /// <summary>What fear of being struck first can weigh at most in favour.</summary>
+    public int FearOfAttack { get; init; } = 12_000;
+    /// <summary>What an enemy's ability to destroy the country in return weighs against an all-out attack.</summary>
+    public int AssuredDestruction { get; init; } = 4000;
+    /// <summary>What a promise not to attack weighs against a war.</summary>
+    public int TreatyWeight { get; init; } = 1500;
+    /// <summary>Tension at which an incident becomes a crisis.</summary>
+    public int CrisisTension { get; init; } = 6000;
+    /// <summary>Share of the distance to normal that tension moves in a day.</summary>
+    public int TensionDecay { get; init; } = 200;
+    /// <summary>How unpredictable leaders are from one day of a crisis to the next.</summary>
+    public int CrisisLuck { get; init; } = 4500;
+    /// <summary>Share of the economy lost while everyone is called up.</summary>
+    public int MobilizationCost { get; init; } = 1200;
+
+    // Air power.
+    /// <summary>Aircraft lost in six hours of attacks when nothing opposes them, and what enemy fighters add at most.</summary>
+    public int AirAttackLoss { get; init; } = 10;
+    public int AirCombatLoss { get; init; } = 35;
+    /// <summary>The most that air support can add to one side's power in a battle.</summary>
+    public int MaxAirSupport { get; init; } = 4000;
+
+    // Nuclear strikes on a region.
+    /// <summary>Share of people and equipment a formation loses.</summary>
+    public int StrikeLoss { get; init; } = 3500;
+    /// <summary>Devastation left by a battlefield strike. An all-out attack leaves three times as much.</summary>
+    public int StrikeDevastation { get; init; } = 2500;
 }

@@ -11,7 +11,7 @@ namespace GeoLab.Simulation.Systems;
 public enum CombatFactor
 {
     Organization, Morale, Fatigue, Readiness, Skill,
-    Terrain, Fortification, Entrenchment, River, Distraction, Flanking, Coordination,
+    Terrain, Fortification, Entrenchment, River, Distraction, Flanking, Coordination, Air,
 }
 
 /// <summary>
@@ -20,7 +20,7 @@ public enum CombatFactor
 /// </summary>
 public static class CombatModel
 {
-    private const int Fixed = (int)CombatFactor.Coordination + 1, FirstOutside = (int)CombatFactor.Terrain;
+    private const int Fixed = (int)CombatFactor.Air + 1, FirstOutside = (int)CombatFactor.Terrain;
 
     public static int FactorCount(World w) => Fixed + w.Scenario.Supplies.Count;
     public static string FactorName(World w, int factor) => factor < Fixed ? ((CombatFactor)factor).ToString() : w.Scenario.Supplies[factor - Fixed].Name;
@@ -30,7 +30,9 @@ public static class CombatModel
     {
         var kinds = w.Scenario.Equipment;
         long power = (long)f.Personnel * (attacking ? w.Rules.PersonnelAttack : w.Rules.PersonnelDefense) / 100;
-        for (int i = 0; i < kinds.Count; i++) power += (long)f.Equipment[i] * (attacking ? kinds[i].Attack : kinds[i].Defense);
+        // Below half strength there are not enough crews for everything. This comes with mobilization, as part of politics.
+        int crewed = w.HasPolitics ? Math.Min(Fx.One, f.Manning * 2) : Fx.One;
+        for (int i = 0; i < kinds.Count; i++) power += Fx.Mul((long)f.Equipment[i] * (attacking ? kinds[i].Attack : kinds[i].Defense), crewed);
         return Fx.Mul(power, f.Template.Quality);
     }
 
@@ -158,6 +160,7 @@ public static class CombatModel
         CombatFactor.Entrenchment => "Entrenched enemy",
         CombatFactor.Flanking => "Attacked from several sides",
         CombatFactor.Morale => "High enemy morale",
+        CombatFactor.Air => "Enemy air support",
         _ => $"Enemy {FactorName(w, factor).ToLowerInvariant()}",
     };
 }

@@ -45,6 +45,42 @@ internal static class TestWorlds
         ],
     };
 
+    /// <summary>
+    /// Six regions in a row: grey-home, red-home, red-front, blue-front, blue-home, green-home. Red and
+    /// grey are allies, and so are blue and green. All are at peace, and red wants blue's front region.
+    /// </summary>
+    public static ScenarioFile Rivals(Func<CountryDef, CountryDef>? change = null, int tension = 3000, int opinion = 2500)
+    {
+        var duel = Duel(war: false);
+        CountryDef[] countries =
+        [
+            Country("red", 100_000) with { Aggression = 4000, AttackThreshold = 12_000, Objectives = [new() { Region = "blue-front", Priority = 9000, Claim = 2500 }] },
+            Country("blue", 100_000) with { Aggression = 2000 }, Country("green", 100_000) with { Aggression = 2000 }, Country("grey", 100_000) with { Aggression = 2000 },
+        ];
+        return duel with
+        {
+            Id = "rivals", Name = "Rivals", Wars = [],
+            Countries = [.. countries.Select(c => c with { Economy = 100, Population = 20_000_000, WarSupport = 7000, AllianceCommitment = 9000 }).Select(c => change?.Invoke(c) ?? c)],
+            Alliances = [new() { Name = "East", Members = ["red", "grey"], MutualDefense = true }, new() { Name = "West", Members = ["blue", "green"], MutualDefense = true }],
+            Regions =
+            [
+                Region("grey-home", "grey", 0, 20_000), Region("red-home", "red", 1, 20_000), Region("red-front", "red", 2, 0),
+                Region("blue-front", "blue", 3, 0), Region("blue-home", "blue", 4, 20_000), Region("green-home", "green", 5, 20_000),
+            ],
+            Connections = [Road("grey-home", "red-home"), Road("red-home", "red-front"), Road("red-front", "blue-front"), Road("blue-front", "blue-home"), Road("blue-home", "green-home")],
+            Formations =
+            [
+                Unit("r1", "red", "armored", "red-front"), Unit("r2", "red", "armored", "red-front"), Unit("r3", "red", "infantry", "red-home"),
+                Unit("y1", "grey", "infantry", "grey-home"),
+                Unit("b1", "blue", "infantry", "blue-front"), Unit("b2", "blue", "armored", "blue-home"), Unit("b3", "blue", "infantry", "blue-home"), Unit("g1", "green", "infantry", "green-home"),
+            ],
+            Politics = new()
+            {
+                Relations = [new() { A = "red", B = "blue", Opinion = opinion, Tension = tension }, new() { A = "red", B = "green", Opinion = 3000, Tension = 1500 }],
+            },
+        };
+    }
+
     /// <summary>Positions in the supply list of the test theater, which the duel shares.</summary>
     public const int Ammo = 0, Fuel = 1;
 

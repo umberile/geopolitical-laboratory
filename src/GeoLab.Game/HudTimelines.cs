@@ -51,7 +51,7 @@ internal sealed partial class Hud
             ui.ResetScroll("dispatches");
         }
         if (_timeline != Lab.Current.Id && _other == Lab.Current) _other = null;
-        (_jumps, _timeline, _comparedAt) = (Lab.Jumps, Lab.Current.Id, Never);
+        (_jumps, _timeline, _comparedAt, _judgedAt) = (Lab.Jumps, Lab.Current.Id, Never, Never);
         _drafts.Clear();
     }
 
@@ -90,7 +90,7 @@ internal sealed partial class Hud
         _c.Text(_t.Strong, name, new(r.X + Pad, r.Y + 10), Body, _t.Ink);
         _c.Text(_t.Text, _t.Text.Truncate(state, Small, room - after), new(r.X + Pad + after, r.Y + 12), Small, Lab.Rewound ? _t.Accent : _t.Muted);
 
-        ui.Tooltip(new Rect(r.X + Pad, r.Y + 6, room, 28), "Drag the marker below to revisit any hour. Marks above the line are captures and changes. Marks below it are branches.");
+        ui.Tooltip(new Rect(r.X + Pad, r.Y + 6, room, 28), "Drag the marker below to revisit any hour. Marks above the line are captures, crises, wars and changes. Marks below it are branches.");
 
         var track = new Rect(r.X + Pad, r.Y + 48, r.Width - Pad * 2, 6);
         long end = Math.Max(1, line.End);
@@ -101,12 +101,12 @@ internal sealed partial class Hud
         foreach (var e in line.Events)
         {
             // Captures and national decisions are landmarks. More than one per few pixels is noise.
-            if (e.Kind is not (EventKind.RegionCaptured or EventKind.RegionLiberated or EventKind.Intervention)) continue;
+            if (e.Kind is not (EventKind.RegionCaptured or EventKind.RegionLiberated or EventKind.Intervention or EventKind.WarBegan or EventKind.PeaceMade or EventKind.CrisisBegan or EventKind.NuclearStrike)) continue;
             float mark = At(e.Tick);
-            bool change = e.Kind == EventKind.Intervention;
+            bool change = e.Kind is EventKind.Intervention or EventKind.WarBegan or EventKind.PeaceMade or EventKind.CrisisBegan;
             if (!change && mark - last < 3) continue;
             last = mark;
-            var color = change ? _t.Accent : _countries[e.Countries[0]];
+            var color = e.Kind == EventKind.NuclearStrike ? CounterArt.Condition(0) : change || e.Countries.Count == 0 ? _t.Accent : _countries[e.Countries[0]];
             _c.FillRect(new Rect(mark - 1, track.Y - (change ? 9 : 5), 2, change ? 9 : 5), color.WithAlpha(e.Tick > w.Tick ? 0.45f : 1));
         }
         foreach (var t in Lab.Timelines)
@@ -302,8 +302,14 @@ internal sealed partial class Hud
         }
         Paragraph(Lab.Rewound ? "This hour already has a future. Your first change starts a new timeline and keeps this one." : "Each change is recorded and takes effect at this hour.", Lab.Rewound ? _t.Accent : _t.Muted);
         Space(8);
+        if (kind == "relation")
+        {
+            EditRelation(id);
+            return true;
+        }
         foreach (var field in Interventions.FieldsOf(w, kind)) EditField(field, id);
         if (kind != "country") return true;
+        EditMemberships(w.Countries[Selected.Index]);
         Heading("War and peace");
         int self = Selected.Index;
         foreach (var c in w.Countries)
@@ -325,7 +331,7 @@ internal sealed partial class Hud
     private void EditField(EditableField field, string id)
     {
         long value = Interventions.Read(w, field.Kind, id, field.Name);
-        if (field.Max <= 100_000)
+        if (field.Max == Fx.One || field.Name == "attackThreshold")
         {
             // Shares move in whole percents, odds in tenths.
             long step = field.Max == Fx.One ? 100 : 1000, span = field.Max - field.Min;

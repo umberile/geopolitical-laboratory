@@ -9,6 +9,7 @@ import json
 import math
 import re
 import sys
+import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -17,10 +18,18 @@ MAP = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 FORCES = json.loads((DATA / "forces.json").read_text(encoding="utf-8"))
 THEATER = json.loads((DATA / "theater.json").read_text(encoding="utf-8"))
 COUNTRIES = THEATER["countries"]
+AIR = json.loads((DATA / "air.json").read_text(encoding="utf-8"))
+POLITICS = json.loads((DATA / "politics.json").read_text(encoding="utf-8"))
+ECONOMY = {c["id"]: c for c in POLITICS["economy"]["countries"]}
+MOBILIZATION = {c["id"]: c for c in (POLITICS["mobilization"] or {"countries": []})["countries"]}
+RULE = POLITICS["politics"] or dict(nuclear=[], treaties=[], governments=[], relations=[], incidents=[], whyNoWar=[], notes="")
+NUCLEAR = {n["id"]: n for n in RULE["nuclear"]}
+GOVERNMENTS = {g["id"]: g for g in RULE["governments"]}
 
 
 def slug(text):
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")
 
 
 # ---- Where a garrison lies ------------------------------------------------------------------
@@ -46,7 +55,7 @@ def inside(x, y, ring):
 # Garrisons just off the map, and the region that holds their divisions instead.
 MOVED = {"Olsztyn": "gdansk", "Elblag": "gdansk"}
 HOSTS = {(home, guest) for home, guests in {
-    "frg": ["usa", "gbr", "can", "fra", "bel", "nld"], "gdr": ["ussr"], "pol": ["ussr"], "csk": ["ussr"]}.items() for guest in guests}
+    "frg": ["usa", "gbr", "can", "fra", "bel", "nld"], "nld": ["usa"], "gdr": ["ussr"], "pol": ["ussr"], "csk": ["ussr"]}.items() for guest in guests}
 
 
 def region_of(f):
@@ -64,6 +73,10 @@ def region_at(f):
     for r in MAP["regions"]:
         if any(inside(x, y, ring) for ring in [r["polygon"], *r["islands"]]):
             return r["id"]
+    # The coast is simplified, so a place beside the sea can fall just off it.
+    near = min((math.hypot(r["polygon"][i] - x, r["polygon"][i + 1] - y), r["id"]) for r in MAP["regions"] for i in range(0, len(r["polygon"]), 2))
+    if near[0] < 150:
+        return near[1]
     sys.exit(f"{f['name']} has its garrison at {f['town']}, which is in no region.")
 
 
@@ -100,7 +113,7 @@ def template_for(f):
     template = dict(id=slug(f"{f['country']}-{f['type']}-{f['size']}") + (f"-{same + 1}" if same else ""), name=f"{ADJECTIVE[f['country']]} {kind} {f['size']}", symbol=symbol,
                     personnel=people, equipment={k: v for k, v in (("tanks", tanks), ("carriers", carriers), ("artillery", guns)) if v},
                     supplies=dict(ammo=dict(combat=ammo), fuel=dict(idle=max(5, round(fuel * 0.09)), moving=round(fuel * 0.8), combat=fuel)),
-                    quality=COUNTRIES[f["country"]]["quality"] * 100, speedKmPerDay=speed, carriedDays=4)
+                    quality=COUNTRIES[f["country"]]["quality"] * 100, airDefense=round(COUNTRIES[f["country"]]["airDefense"] * dict(division=1.0, brigade=0.4).get(f["size"], 0.2)), speedKmPerDay=speed, carriedDays=4)
     templates.append(template)
     by_shape[shape] = template["id"]
     return template["id"]
@@ -112,6 +125,15 @@ def display(f):
     if f["country"] in ("nld", "bel") and english:
         return english.group(1)
     return f["name"] if f["name"].endswith(("(Mechanized)", "(Forward)")) else f["name"].split(" (")[0]
+
+
+def serving(f):
+    """Percent of the formation's people who serve in peace, from its note if that says so."""
+    note = f["note"]
+    told = re.search(r"division's page: (\d+) men", note) if f["country"] in ("pol", "csk") else re.search(r"actual ([\d,]+) (?:on|\()", note) or re.search(r"peacetime(?: target)? ([\d,]+)", note) if f["country"] == "gdr" else None
+    if told:
+        return max(10, min(100, round(100 * int(told.group(1).replace(",", "")) / f["personnel"])))
+    return next((share for ready, share in THEATER["peacetimeManning"].get(f["country"], []) if f["readinessPercent"] >= ready), 100)
 
 
 use = {t: Counter() for t in COUNTRIES}
@@ -132,14 +154,56 @@ for f in FORCES["formations"]:
     formations.append(dict(
         id=key, name=display(f), shortName=f["shortName"], country=c, template=template,
         **({"headquarters": head} if head else {}), region=region_of(f),
-        note=f"Peacetime garrison: {f['town']}{', just off the map' if f['town'] in MOVED else ''}. " + ("" if regular else "Shown filled, though only part of its people served in peace. ") + ("Strength is an estimate." if f["confidence"] == "estimate" else "Strength is partly estimated."),
-        strength=9500 if regular else 9000, readiness=ready * 100, organization=max(6000, min(9500, ready * 100 + 500)),
+        note=f"Peacetime garrison: {f['town']}{', just off the map' if f['town'] in MOVED else ''}. " + (f"In peace about {serving(f)}% of its people serve. " if serving(f) < 100 else "") + ("Strength is an estimate." if f["confidence"] == "estimate" else "Strength is partly estimated."),
+        strength=9500 if regular else 9000, peacetimeManning=serving(f) * 100, readiness=ready * 100, organization=max(6000, min(9500, ready * 100 + 500)),
         morale=COUNTRIES[c]["morale"] * 100, training=training * 85, experience=500, maintenance=min(9000, 4000 + ready * 50), supply=10000 if regular else 8000))
     t = next(t for t in templates if t["id"] == template)
     for s in ("ammo", "fuel"):
         use[c][s] += t["supplies"][s]["combat"]
     for k, v in t["equipment"].items():
         use[c][k] += v
+
+# ---- Air wings ------------------------------------------------------------------------------
+
+aircraft, wings, unarmed = [], [], []
+for a in AIR["wings"]:
+    c = a["country"]
+    # The first type named is the main one. "MiG-23BN" also contains "MiG-23", so the longest name wins.
+    kind = min((t for t in THEATER["aircraft"] if t["match"] in a["aircraft"]), key=lambda t: (a["aircraft"].index(t["match"]), -len(t["match"])), default=None)
+    if a["role"] == "reconnaissance" or kind is None:
+        unarmed.append(f"{a['name']} ({a['aircraft']})")
+        continue
+    if not any(t["name"] == kind["name"] for t in aircraft):
+        aircraft.append(dict(id=slug(kind["name"]), name=kind["name"], airCombat=kind["air"], groundAttack=kind["ground"], rangeKm=kind["rangeKm"]))
+    key = slug(f"{COUNTRIES[c]['code']}-{a['shortName']}")
+    if key in ids:
+        sys.exit(f"Two units are called {key}.")
+    ids.add(key)
+    wings.append(dict(id=key, name=a["name"], shortName=a["shortName"], country=c, aircraft=slug(kind["name"]), region=region_of(a), count=a["count"], readiness=7500, training=COUNTRIES[c]["pilots"] * 100,
+                      note=f"Base: {a['town']}. {a['aircraft']}. " + {"sourced": "The number of aircraft is from a source.", "excerpt": "The number of aircraft is from a search excerpt."}.get(a["countBasis"], "The number of aircraft is an estimate.")))
+flying = Counter()
+for a in wings:
+    flying[a["country"]] += a["count"]
+
+# ---- Politics -------------------------------------------------------------------------------
+
+BLOC = {m: a["name"] for a in THEATER["alliances"] for m in a["members"]}
+warmth = {frozenset((r["a"], r["b"])): r["warmthPercent"] for r in RULE["relations"]}
+told = {frozenset((r["a"], r["b"])): r for r in THEATER["relations"]["pairs"]}
+relations = []
+names = list(COUNTRIES)
+for i, a in enumerate(names):
+    for b in names[i + 1:]:
+        usual = THEATER["relations"]["defaultWithinAnAlliance" if BLOC[a] == BLOC[b] else "defaultAcrossTheLine"]
+        pair = frozenset((a, b))
+        own = usual | told.get(pair, {})
+        relations.append(dict(a=a, b=b, opinion=round(warmth.get(pair, own["opinion"]) * 100), tension=own["tension"] * 100, incidentsPerDecade=own["incidents"]))
+politics = dict(
+    relations=relations,
+    treaties=[dict(name=t["name"], members=[m for m in t["members"] if m in COUNTRIES], nonAggression=True) for t in RULE["treaties"] if t["kind"] == "nonAggression" or t["name"].startswith("Helsinki")],
+    trade=[{"from": t["from"], "to": t["to"], "value": round(t["exportsBillionUsd"] * 1000)} for t in POLITICS["economy"]["trade"] if t["from"] in COUNTRIES and t["to"] in COUNTRIES],
+    sanctions=[dict(by="usa", against="pol")],
+    incidents=[i | dict(severity=i["severity"] * 100) for i in THEATER["incidents"]])
 
 # ---- Countries ------------------------------------------------------------------------------
 
@@ -156,7 +220,11 @@ for c, d in COUNTRIES.items():
         manpowerStock=n["reserveManpower"] if n else 500, manpowerPerDay=round(d["recruitsPerDay"] / 10),
         equipmentStock=dict(tanks=n["reserveTanks"], carriers=n["reserveCarriers"], artillery=n["reserveArtillery"]) if n else {},
         equipmentPer100Days={k: round(use[c][k] * v) for k, v in REPLACED.items() if use[c][k]},
-        objectives=[dict(region=r, priority=p * 100) for r, p in d.get("objectives", {}).items()]))
+        objectives=[dict(region=r, priority=d.get("objectives", {}).get(r, 0) * 100, claim=d.get("claims", {}).get(r, 0) * 100) for r in {**d.get("objectives", {}), **d.get("claims", {})}],
+        stability=round(GOVERNMENTS.get(c, {}).get("stabilityPercent", 70) * 100), economy=max(1, round(ECONOMY[c]["gdpBillionUsd"])), population=round(ECONOMY[c]["populationMillions"] * 1_000_000),
+        mobilizationDays=max(1, round(MOBILIZATION.get(c, {}).get("daysToFullMobilization", 14))),
+        battlefieldWeapons=round(NUCLEAR.get(c, {}).get("theaterWarheads", 0)), strategicWeapons=round(NUCLEAR.get(c, {}).get("strategicWarheads", 0)), nuclearRestraint=d.get("nuclearRestraint", 90) * 100,
+        aircraftStock=round(flying[c] * 0.08), aircraftPer100Days=round(flying[c] * 0.08)))
 
 headquarters = []
 for h in THEATER["headquarters"]:
@@ -188,18 +256,19 @@ SHARED = dict(
     presentation=dict(banner="", water="#0C1318", land="#2A3236", ink="#E8E2D0", accent="#D9A441", backdrop=MAP["backdrop"]),
     # The regions are larger than in the small theater, so more divisions find room in one.
     rules=dict(stackLimit=6, terrainFrontage=[5, 4, 4, 2, 4, 2]),
-    countries=countries, alliances=THEATER["alliances"])
-REST = dict(regions=regions, connections=connections, equipment=EQUIPMENT, supplies=SUPPLIES, templates=templates, headquarters=headquarters)
+    countries=countries, alliances=THEATER["alliances"], politics=politics)
+REST = dict(regions=regions, connections=connections, equipment=EQUIPMENT, supplies=SUPPLIES, templates=templates, aircraft=aircraft, headquarters=headquarters, airWings=wings)
 CREDIT = ["Map: Natural Earth (public domain).", "Forces: see docs/sources-1985.md in the project repository."]
-LIMITS = "Ground forces only, without air power, nuclear weapons or fresh divisions from overseas."
+LIMITS = "No fresh divisions or air wings arrive from overseas, and there is no war at sea."
 
 
 def write(name, text):
     Path(name).write_text(text, encoding="utf-8")
 
 
-def scenario(name, title, start, banner, description, wars, forces):
-    s = dict(formatVersion=2, id=name, name=title, description=description, start=start, **SHARED, wars=wars, **REST, formations=forces, sources=CREDIT)
+def scenario(name, title, start, banner, description, wars, forces, called=0):
+    s = dict(formatVersion=3, id=name, name=title, description=description, start=start, **SHARED, wars=wars, **REST, formations=forces, sources=CREDIT)
+    s["countries"] = [c | dict(mobilization=min(10000, 10000 * called // c["mobilizationDays"])) for c in countries]
     s["presentation"] = s["presentation"] | dict(banner=banner)
     text = json.dumps(s, indent=1, ensure_ascii=False)
     text = re.sub(r"\[\s*(-?\d+(?:,\s*-?\d+)*)\s*\]", lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", text)
@@ -213,19 +282,19 @@ def mobilized(f):
 
 
 scenario("1985-peace", "1985, at peace", "1985-07-01T04:00:00", "CENTRAL EUROPE, 1985",
-         f"The two alliances face each other across the inner-German border. Everyone stands in their peacetime garrisons, and nothing happens until you change something. Reserve divisions are shown filled, but with low readiness. {LIMITS}", [], formations)
+         f"The two alliances face each other across the inner-German border. Everyone stands in their peacetime garrisons, and their reserves are at home. Leaders weigh war and peace every day. Usually peace holds. {LIMITS}", [], formations)
 scenario("1985-war", "1985, war begins", "1985-07-15T04:00:00", "CENTRAL EUROPE, 1985 // HYPOTHETICAL",
          f"A hypothetical war. After ten days of open mobilization the Warsaw Pact attacks, with everyone still at their garrisons. The Pact starts much stronger on the ground. How far it gets is not decided anywhere. {LIMITS}",
-         [dict(attacker="ussr", defender="frg")], [mobilized(f) for f in formations])
+         [dict(attacker="ussr", defender="frg")], [mobilized(f) for f in formations], called=10)
 
 # ---- Sources --------------------------------------------------------------------------------
 
-lines = ["# Sources for the 1985 scenarios", "", "Written by `tools/build_1985.py` from `data/central-europe/1985/forces.json`. Do not edit by hand.", "", "## How far to trust this", "",
+lines = ["# Sources for the 1985 scenarios", "", "Written by `tools/build_1985.py` from the files in `data/central-europe/1985`. Do not edit by hand.", "", "## How far to trust this", "",
          FORCES["about"], "", "The following are judgements by the author, not data: national temperament, morale, quality of equipment, objectives, headquarters sectors, supply use, replacement rates, and the "
          "terrain, infrastructure, population, industry and depots of each region.", "",
          "Formations whose garrison lies off the map were left out: " + "; ".join(FORCES["leftOut"]) + ". The divisions of Olsztyn and Elblag, just off the map, stand in Gdansk instead.", "",
-         "No formation arrives from North America or Britain. Replacements that would have been flown in are counted in the reserves and are available from the first day. Air forces, attack helicopters, army and corps artillery as formations, and naval landings are not represented.", "",
-         "'People' is not one kind of figure everywhere. For East Germany, Poland, Czechoslovakia, the Netherlands and the West German home defence brigades it is the strength after mobilization. For the Soviet divisions it is the men present in December 1985, which was close to full strength. For the other Western formations it is a peacetime strength, an establishment or an estimate, and the note on each formation in `forces.json` says which. Formations less than 60% ready are shown filled even in peace, when only part of their people served. Every formation starts with 90 or 95% of the strength listed.", "",
+         "No formation arrives from North America or Britain. Replacements that would have been flown in are counted in the reserves and are available from the first day. Attack helicopters, army and corps artillery as formations, and naval landings are not represented.", "",
+         "'People' is not one kind of figure everywhere. For East Germany, Poland, Czechoslovakia, the Netherlands and the West German home defence brigades it is the strength after mobilization. For the Soviet divisions it is the men present in December 1985, which was close to full strength. For the other Western formations it is a peacetime strength, an establishment or an estimate, and the note on each formation in `forces.json` says which. In peace, formations hold only the share of people given in the note on each, and the rest arrive with mobilization. Every formation starts with 90 or 95% of the strength listed.", "",
          "Borders come from Natural Earth's present-day provinces. The inner-German border therefore follows today's state borders, which differ from the 1985 line in a few places, the outline of West Berlin is approximate, and districts of East Germany that share a present-day state are divided by the nearest town. Their populations are those of the former districts."]
 READ = set(FORCES["pagesRead"])
 SHOWN = dict(town="garrison", superior="command", personnel="people", tanks="tanks", armoredCarriers="vehicles", artillery="artillery")
@@ -251,9 +320,62 @@ for c, d in COUNTRIES.items():
     lines += [f"| {f['name']} | {f['town']} | {f['personnel']:,} | {f['tanks']} | {f['armoredCarriers']} | {f['artillery']} | {f['readinessPercent']}% | {f['trainingPercent']}% | {found(f)} |" for f, _ in groups[c]]
     urls = sorted({u for f, _ in groups[c] for u in f["sources"]} | set(n["sources"] if n else []))
     lines += ["", "Pages:", ""] + [f"- {u}{'' if u in READ else ' (seen as a search excerpt only)'}" for u in urls]
-lines += ["", "## Open doubts", "", "Raised by the second reader, in their words. 'Confirmed' refers to the first reader's result.", ""] + [f"- {d}" for d in FORCES["doubts"]]
+PROVEN = dict(sourced="on a page read", excerpt="search excerpt", estimate="estimate")
+
+
+def cell(text):
+    return str(text).replace("|", "/").replace("\n", " ")
+
+
+def percent(value):
+    return "" if value is None else f"{value}%"
+
+
+lines += ["", "## Air forces", "", AIR["about"], "",
+          "Reconnaissance units and strategic bombers are left out, because air wings here only fight for the air and support armies: " + "; ".join(unarmed) + ".", "",
+          "How good each type of aircraft is in the air and against the ground, its range, and the skill of the pilots are judgements by the author.", "",
+          "| Wing | Country | Base | Aircraft | Number | Number is |", "|---|---|---|---|---|---|"]
+lines += [f"| {cell(a['name'])} | {COUNTRIES[a['country']]['name']} | {cell(a['town'])} | {cell(a['aircraft'])} | {a['count']} | {PROVEN[a['countBasis']]} |" for a in AIR["wings"]]
+lines += ["", "Not included:", ""] + [f"- {x}" for x in AIR["leftOut"]] + ["", "Notes:", ""] + [f"- {x}" for x in AIR["notes"]]
+lines += ["", "## Economies and trade", "", POLITICS["about"], "", *POLITICS["economy"]["notes"].split("\n"), "",
+          "| Country | Output, billion 1985 dollars | Basis | People, millions | Exports, billion dollars |", "|---|---|---|---|---|"]
+lines += [f"| {COUNTRIES[c['id']]['name']} | {c['gdpBillionUsd']} | {PROVEN[c['gdpBasis']]} | {c['populationMillions']} | {c['exportsBillionUsd']} |" for c in POLITICS["economy"]["countries"]]
+how = Counter(PROVEN[t["basis"]] for t in POLITICS["economy"]["trade"])
+lines += ["", f"Of {sum(how.values())} trade flows between these countries, " + ", ".join(f"{n} {'were' if n != 1 else 'was'} {'found ' if k != 'estimate' else ''}{dict([('on a page read', 'on a page that was read'), ('search excerpt', 'in a search excerpt'), ('estimate', 'estimated')])[k]}" for k, n in how.most_common()) + ". Each is listed in `politics.json`.",
+          "", "The standing Western controls on exports of advanced technology are not modelled as sanctions, because they are already part of the low trade of 1985. The American measures against Poland are."]
+lines += ["", "## Mobilization", "", *POLITICS["mobilization"]["notes"].split("\n"), "", "| Country | Days to call everyone up | Basis |", "|---|---|---|"]
+lines += [f"| {COUNTRIES[c['id']]['name']} | {c['daysToFullMobilization']} | {PROVEN[c['basis']]} |" for c in POLITICS["mobilization"]["countries"]]
+lines += ["", "| Kind of unit | Country | People serving in peace | Basis |", "|---|---|---|---|"]
+lines += [f"| {cell(c['category'])} | {COUNTRIES[c['country']]['name']} | {percent(c['peacetimeManningPercent'])} | {PROVEN[c['basis']]} |" for c in POLITICS["mobilization"]["unitCategories"]]
+lines += ["", "## Politics", "", *RULE["notes"].split("\n"), "",
+          "The stability of governments and the opinions countries hold of each other are judgements based on the pages listed. Tension, how often incidents happen, claims, boldness and nuclear restraint are judgements by the author.", "",
+          "The claims of the Soviet Union and East Germany on West Berlin stand for the long dispute over its status. They are weak on purpose, and neither government planned to take the city in 1985 as far as these sources show.", "",
+          "| Government | Stability | Why |", "|---|---|---|"]
+lines += [f"| {COUNTRIES[g['id']]['name']}: {cell(g['leader'])} | {g['stabilityPercent']}% | {cell(g['why'])} |" for g in RULE["governments"]]
+lines += ["", "| Nuclear weapons | Strategic | Against armies | Basis |", "|---|---|---|---|"]
+lines += [f"| {COUNTRIES[g['id']]['name']} | {g['strategicWarheads']:,} | {g['theaterWarheads']:,} | {PROVEN[g['basis']]} |" for g in RULE["nuclear"]]
+lines += ["", "Why there was no war, according to the pages read. The simulation was not told to keep the peace. These reasons guided what leaders weigh:", ""]
+lines += [f"- {x['side']}: {x['reason']} ({PROVEN[x['basis']]})" for x in RULE["whyNoWar"]]
+pages = set()
+
+
+def collect(value):
+    if isinstance(value, dict):
+        pages.update(value.get("sources") or [])
+        for v in value.values():
+            collect(v)
+    elif isinstance(value, list):
+        for v in value:
+            collect(v)
+
+
+collect(AIR)
+collect(POLITICS)
+opened = set(AIR["pagesRead"]) | set(POLITICS["pagesRead"])
+lines += ["", "Pages for air forces, economies, mobilization and politics:", ""] + [f"- {u}{'' if u in opened else ' (seen as a search excerpt only)'}" for u in sorted(pages)]
+lines += ["", "## Open doubts", "", "Raised by the second reader, in their words. 'Confirmed' refers to the first reader's result.", ""] + [f"- {d}" for d in FORCES["doubts"] + POLITICS["doubts"] + AIR["doubts"]]
 write("docs/sources-1985.md", "\n".join(lines) + "\n")
 
-print(f"{len(regions)} regions, {len(connections)} connections, {len(formations)} formations, {len(templates)} templates, {len(headquarters)} headquarters")
+print(f"{len(regions)} regions, {len(connections)} connections, {len(formations)} formations, {len(templates)} templates, {len(headquarters)} headquarters, {len(wings)} air wings")
 crowds = Counter((f["country"], f["region"]) for f in formations)
 print("Most crowded:", crowds.most_common(6))

@@ -67,7 +67,8 @@ public static class ScenarioLoader
 
         IEnumerable<object?>[] lists =
         [
-            s.Countries, s.Alliances, s.Wars, s.Regions, s.Connections, s.Equipment, s.Supplies, s.Templates, s.Headquarters, s.Formations,
+            s.Countries, s.Alliances, s.Wars, s.Regions, s.Connections, s.Equipment, s.Supplies, s.Templates, s.Headquarters, s.Formations, s.Aircraft, s.AirWings,
+            s.Politics?.Relations ?? [], s.Politics?.Treaties ?? [], s.Politics?.Trade ?? [], s.Politics?.Sanctions ?? [], s.Politics?.Incidents ?? [], (s.Politics?.Treaties ?? []).SelectMany(t => t?.Members ?? []), (s.Politics?.Incidents ?? []).SelectMany(i => (i?.OnlyA ?? []).Concat(i?.OnlyB ?? [])),
             s.Countries.SelectMany(c => c?.Objectives ?? []), s.Alliances.SelectMany(a => a?.Members ?? []),
             s.Regions.SelectMany(r => r?.DepotSharedWith ?? []), s.Headquarters.SelectMany(h => h?.Sector ?? []), s.Headquarters.SelectMany(h => h?.Objectives ?? []), s.Sources, s.Regions.SelectMany(r => r?.Islands ?? []), s.Presentation.Backdrop.Land, s.Presentation.Backdrop.Rivers,
         ];
@@ -80,6 +81,9 @@ public static class ScenarioLoader
         var templates = Ids(s.Templates.Select(t => t.Id), "template", problems);
         var headquarters = Ids(s.Headquarters.Select(h => h.Id), "headquarters", problems);
         Ids(s.Formations.Select(f => f.Id), "formation", problems);
+        var aircraft = Ids(s.Aircraft.Select(a => a.Id), "aircraft", problems);
+        Ids(s.AirWings.Select(a => a.Id), "air wing", problems);
+        Ids(s.Alliances.Select(a => a.Name), "alliance", problems);
         Check(s.Countries.Count > 0, "The scenario has no countries.");
         Check(s.Regions.Count > 0, "The scenario has no regions.");
 
@@ -112,6 +116,16 @@ public static class ScenarioLoader
             Check(IsColor(c.Color), $"country '{c.Id}' color '{c.Color}' is not #RRGGBB.");
             CheckRange(c.ManpowerStock, 0, 1_000_000_000, $"country '{c.Id}' manpowerStock");
             CheckRange(c.ManpowerPerDay, 0, 1_000_000_000, $"country '{c.Id}' manpowerPerDay");
+            CheckFraction(c.Stability, $"country '{c.Id}' stability");
+            CheckFraction(c.Mobilization, $"country '{c.Id}' mobilization");
+            CheckFraction(c.NuclearRestraint, $"country '{c.Id}' nuclearRestraint");
+            CheckRange(c.Economy, 0, 1_000_000_000, $"country '{c.Id}' economy");
+            CheckRange(c.Population, 0, 10_000_000_000, $"country '{c.Id}' population");
+            CheckRange(c.MobilizationDays, 1, 3650, $"country '{c.Id}' mobilizationDays");
+            CheckRange(c.BattlefieldWeapons, 0, 100_000, $"country '{c.Id}' battlefieldWeapons");
+            CheckRange(c.StrategicWeapons, 0, 100_000, $"country '{c.Id}' strategicWeapons");
+            CheckRange(c.AircraftStock, 0, 1_000_000, $"country '{c.Id}' aircraftStock");
+            CheckRange(c.AircraftPer100Days, 0, 1_000_000, $"country '{c.Id}' aircraftPer100Days");
             CheckAmounts(c.SupplyStock, supplies, 1_000_000_000, $"country '{c.Id}' supplyStock");
             CheckAmounts(c.SupplyPerDay, supplies, 1_000_000_000, $"country '{c.Id}' supplyPerDay");
             CheckAmounts(c.EquipmentStock, equipment, 1_000_000_000, $"country '{c.Id}' equipmentStock");
@@ -120,6 +134,7 @@ public static class ScenarioLoader
             {
                 Check(regions.Contains(o.Region), $"country '{c.Id}' has an objective in unknown region '{o.Region}'.");
                 CheckFraction(o.Priority, $"country '{c.Id}' objective '{o.Region}' priority");
+                CheckFraction(o.Claim, $"country '{c.Id}' objective '{o.Region}' claim");
             }
         }
 
@@ -167,6 +182,7 @@ public static class ScenarioLoader
             CheckFraction(r.Fortification, $"region '{r.Id}' fortification");
             CheckRange(r.DepotCapacity, 0, 1_000_000, $"region '{r.Id}' depotCapacity");
             CheckRange(r.Industry, 0, 1_000_000, $"region '{r.Id}' industry");
+            CheckRange(r.Population, 0, 1_000_000_000, $"region '{r.Id}' population");
         }
 
         var seen = new HashSet<(string, string)>();
@@ -186,6 +202,7 @@ public static class ScenarioLoader
             CheckRange(t.SpeedKmPerDay, 1, 1000, $"template '{t.Id}' speedKmPerDay");
             CheckRange(t.Quality, 1, 100_000, $"template '{t.Id}' quality");
             CheckRange(t.CarriedDays, 2, 60, $"template '{t.Id}' carriedDays");
+            CheckRange(t.AirDefense, 0, 1000, $"template '{t.Id}' airDefense");
             Check(t.Symbol.All(Enum.IsDefined), $"template '{t.Id}' has an unknown symbol mark.");
             CheckAmounts(t.Equipment, equipment, 100_000, $"template '{t.Id}' equipment");
             foreach (var (id, use) in t.Supplies)
@@ -239,6 +256,7 @@ public static class ScenarioLoader
                 $"formation '{f.Id}' is under '{f.Headquarters}', which is not a headquarters of its country.");
             Check(templates.Contains(f.Template), $"formation '{f.Id}' has unknown template '{f.Template}'.");
             CheckRange(f.Strength, 1000, Fx.One, $"formation '{f.Id}' strength");
+            CheckRange(f.PeacetimeManning, 1000, Fx.One, $"formation '{f.Id}' peacetimeManning");
             CheckFraction(f.Readiness, $"formation '{f.Id}' readiness");
             CheckFraction(f.Organization, $"formation '{f.Id}' organization");
             CheckFraction(f.Morale, $"formation '{f.Id}' morale");
@@ -253,8 +271,54 @@ public static class ScenarioLoader
                 $"formation '{f.Id}' starts in '{f.Region}', which neither its country nor an ally controls.");
         }
 
+        foreach (var a in s.Aircraft)
+        {
+            CheckRange(a.AirCombat, 0, 10_000, $"aircraft '{a.Id}' airCombat");
+            CheckRange(a.GroundAttack, 0, 10_000, $"aircraft '{a.Id}' groundAttack");
+            CheckRange(a.RangeKm, 1, 40_000, $"aircraft '{a.Id}' rangeKm");
+        }
+        foreach (var a in s.AirWings)
+        {
+            Check(countries.Contains(a.Country), $"air wing '{a.Id}' has unknown country '{a.Country}'.");
+            Check(aircraft.Contains(a.Aircraft), $"air wing '{a.Id}' has unknown aircraft '{a.Aircraft}'.");
+            CheckRange(a.Count, 1, 10_000, $"air wing '{a.Id}' count");
+            CheckFraction(a.Readiness, $"air wing '{a.Id}' readiness");
+            CheckFraction(a.Training, $"air wing '{a.Id}' training");
+            if (!places.TryGetValue(a.Region, out var home)) problems.Add($"air wing '{a.Id}' is based in unknown region '{a.Region}'.");
+            else Check((home.Controller ?? home.Owner) == a.Country || Allied(home.Controller ?? home.Owner, a.Country), $"air wing '{a.Id}' is based in '{a.Region}', which neither its country nor an ally controls.");
+        }
+
+        if (s.Politics is { } p) ValidatePolitics();
         ValidateRules(s.Rules, CheckRange);
         return problems;
+
+        void ValidatePolitics()
+        {
+            void Two(string a, string b, string what) => Check(countries.Contains(a) && countries.Contains(b) && a != b, $"{what} '{a}' and '{b}' does not name two known countries.");
+            var pairs = new HashSet<(string, string)>();
+            foreach (var r in p.Relations)
+            {
+                Two(r.A, r.B, "the relation between");
+                Check(pairs.Add(string.CompareOrdinal(r.A, r.B) < 0 ? (r.A, r.B) : (r.B, r.A)), $"the relation between '{r.A}' and '{r.B}' is listed twice.");
+                CheckFraction(r.Opinion, $"opinion between '{r.A}' and '{r.B}'");
+                CheckFraction(r.Tension, $"tension between '{r.A}' and '{r.B}'");
+                CheckRange(r.IncidentsPerDecade, 0, 3000, $"incidentsPerDecade between '{r.A}' and '{r.B}'");
+            }
+            foreach (var t in p.Treaties) foreach (string m in t.Members) Check(countries.Contains(m), $"treaty '{t.Name}' names unknown country '{m}'.");
+            foreach (var t in p.Trade)
+            {
+                Two(t.From, t.To, "the trade between");
+                CheckRange(t.Value, 0, 1_000_000_000, $"trade from '{t.From}' to '{t.To}'");
+            }
+            foreach (var x in p.Sanctions) Two(x.By, x.Against, "the sanctions between");
+            foreach (var i in p.Incidents)
+            {
+                Check(i.Text.Contains("{a}", StringComparison.Ordinal) || i.Text.Contains("{b}", StringComparison.Ordinal), $"incident '{i.Text}' names neither {{a}} nor {{b}}.");
+                CheckRange(i.Severity, -Fx.One, Fx.One, $"incident '{i.Text}' severity");
+                CheckRange(i.Weight, 0, 10_000, $"incident '{i.Text}' weight");
+                foreach (string c in i.OnlyA.Concat(i.OnlyB)) Check(countries.Contains(c), $"incident '{i.Text}' names unknown country '{c}'.");
+            }
+        }
 
         bool Allied(string a, string b) => s.Alliances.Any(x => x.Members.Contains(a) && x.Members.Contains(b));
         static bool Within(int value, IEnumerable<int> range) => value >= range.Min() && value <= range.Max();
@@ -281,8 +345,8 @@ public static class ScenarioLoader
         foreach (var p in typeof(RulesDef).GetProperties().OrderBy(p => p.Name, StringComparer.Ordinal))
         {
             // Factors multiply each other, so the limits keep the largest possible product in range.
-            int most = p.Name is "PersonnelAttack" or "PersonnelDefense" ? 10_000 : p.Name is "DividedCommandPenalty" ? 3000 : 100_000;
-            if (p.GetValue(rules) is int value) range(value, 0, most, $"rules.{Camel(p.Name)}");
+            int most = p.Name is "PersonnelAttack" or "PersonnelDefense" ? 10_000 : p.Name is "DividedCommandPenalty" ? 3000 : p.Name is "StrikeLoss" or "StrikeDevastation" or "MobilizationCost" or "TensionDecay" or "MaxAirSupport" ? 10_000 : 100_000;
+            if (p.GetValue(rules) is int value) range(value, p.Name is "StrikeDevastation" ? 1 : 0, most, $"rules.{Camel(p.Name)}");
             if (p.GetValue(rules) is int[] list)
             {
                 range(list.Length, 6, 6, $"rules.{Camel(p.Name)} length");

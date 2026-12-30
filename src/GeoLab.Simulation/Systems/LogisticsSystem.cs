@@ -58,7 +58,7 @@ internal static class LogisticsSystem
 
     /// <summary>True if the region has a depot in its owner's hands that this country may use.</summary>
     internal static bool CanDraw(World w, int country, Region r) =>
-        r.Def.DepotCapacity > 0 && r.Controller == r.Owner && r.DepotUsers.Contains(country) && w.Friendly(country, r.Owner);
+        r.Def.DepotCapacity > 0 && r.Controller == r.Owner && r.DepotUsers.Contains(country) && w.Welcome(country, r.Owner);
 
     /// <summary>Recomputes how far the country's depots reach. Returns the route tree.</summary>
     public static int[] UpdateReach(World w, Country country)

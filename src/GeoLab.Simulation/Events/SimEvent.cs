@@ -19,6 +19,21 @@ public enum EventKind
     SupplyWorsened,
     SupplyRecovered,
     Intervention,
+    Incident,
+    CrisisBegan,
+    CrisisEased,
+    CrisisStep,
+    Mobilization,
+    Sanctions,
+    AllianceDecision,
+    PeaceMade,
+    Unrest,
+    GovernmentFell,
+    NuclearThreat,
+    NuclearStrike,
+    AirControl,
+    WingMoved,
+    WingLost,
 }
 
 /// <summary>One contributing condition, strongest first within an event.</summary>

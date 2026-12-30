@@ -6,9 +6,9 @@ using GeoLab.Simulation.Timelines;
 
 namespace GeoLab.Game;
 
-internal enum MapLayer { Control, Terrain, Supply, Intelligence }
+internal enum MapLayer { Control, Terrain, Supply, Intelligence, Relations }
 
-internal enum SelectionKind { None, Region, Formation, Country, Headquarters, Event }
+internal enum SelectionKind { None, Region, Formation, Country, Headquarters, Event, Wing, Relation }
 
 internal readonly record struct Selection(SelectionKind Kind, int Index)
 {
@@ -77,6 +77,7 @@ internal sealed class MapView
     {
         SelectionKind.Region => _geometry.Regions[s.Index].Center,
         SelectionKind.Formation => _geometry.Regions[_w.Formations[s.Index].Location].Center,
+        SelectionKind.Wing => _geometry.Regions[_w.Wings[s.Index].Base].Center,
         SelectionKind.Event when _w.Events.All[s.Index].Regions is { Count: > 0 } places => _geometry.Regions[places[0]].Center,
         _ => Camera.Center,
     };
@@ -91,15 +92,19 @@ internal sealed class MapView
         DrawLand(c);
         DrawRivers(c);
         DrawTerrainMarks(c);
+        DrawDevastation(c);
         if (Layer == MapLayer.Supply) DrawSupplyRoutes(c);
         DrawBorders(c);
         DrawContrast(c);
         DrawSelection(c, selection);
         DrawAttacks(c);
+        DrawMission(c, selection);
         DrawNames(c);
+        DrawBases(c, selection);
         if (Layer == MapLayer.Intelligence) DrawEstimates(c);
         DrawCounters(c, selection, 1 - MathF.Exp(-12 * seconds));
         DrawBattles(c);
+        DrawStrikes(c);
     }
 
     private Vector2[] Project(ReadOnlySpan<Vector2> world)
@@ -179,6 +184,21 @@ internal sealed class MapView
         foreach (var river in _geometry.Rivers) c.Polyline(Project(river), tint, width);
     }
 
+    /// <summary>Allies in green, others from calm to crisis, and enemies in red.</summary>
+    private Color RelationColor(int country)
+    {
+        if (country == Perspective) return _land.Mix(_countries[country], 0.6f);
+        if (_w.Hostile(Perspective, country)) return Foe;
+        return _w.Friendly(Perspective, country) ? Ally : Strained(_w.Tension(Perspective, country));
+    }
+
+    private Color Ally => _land.Mix(Color.Parse("#5F9E6E"), 0.45f);
+    private Color Foe => _land.Mix(Color.Parse("#C0392B"), 0.75f);
+    private Color Strained(int tension) => _land.Mix(Color.Parse("#8A8F98"), 0.25f).Mix(Color.Parse("#E08A2E"), Math.Min(1, tension / 7000f) * 0.75f);
+
+    /// <summary>What the colours of the relations map mean.</summary>
+    public (string Label, Color Color)[] RelationLegend => [("Ally", Ally), ("Calm", Strained(0)), ("Tense", Strained(3500)), ("Crisis", Strained(7000)), ("At war", Foe)];
+
     private Color LandColor(Region r)
     {
         var control = _countries[r.Controller];
@@ -199,6 +219,8 @@ internal sealed class MapView
                 if (!_w.Friendly(Perspective, r.Controller)) return _land.Mix(Color.Black, 0.3f);
                 int reach = _w.Countries[Perspective].SupplyReach[r.Index];
                 return reach == 0 ? Color.Parse("#5A2B28") : Color.Parse("#3B3326").Mix(Color.Parse("#7FA36B"), reach / 10_000f);
+            case MapLayer.Relations:
+                return RelationColor(r.Controller);
             case MapLayer.Intelligence:
                 bool enemy = _w.Hostile(Perspective, r.Controller);
                 float age = Math.Min(1, Age(r.Index) / 240f);
@@ -345,6 +367,65 @@ internal sealed class MapView
     }
 
     private Vector2 LabelAnchor(int region) => Camera.ToScreen(_geometry.Regions[region].Center) - new Vector2(0, Math.Clamp(Camera.Zoom * 120, 12, 46));
+
+    // ---- Air power and nuclear weapons ------------------------------------------------------
+
+    private void DrawBases(Canvas c, Selection s)
+    {
+        if (_w.Wings.IsEmpty || Camera.Zoom < 0.09f) return;
+        float size = Math.Clamp(Camera.Zoom * 34, 5, 10);
+        foreach (var group in _w.Wings.Where(a => !a.Destroyed && (Layer != MapLayer.Intelligence || !_w.Hostile(Perspective, a.Country))).GroupBy(a => a.Base))
+        {
+            // A row of aircraft above the name, one for each wing.
+            var wings = group.ToList();
+            var at = LabelAnchor(group.Key) - new Vector2((wings.Count - 1) * size * 1.2f, size * 2.1f);
+            foreach (var a in wings)
+            {
+                bool chosen = s.Is(SelectionKind.Wing, a.Index) || s.Is(SelectionKind.Country, a.Country);
+                CounterArt.Plane(c, at + new Vector2(1, 1.5f), size, Color.Black.WithAlpha(0.5f));
+                CounterArt.Plane(c, at, size, chosen ? Color.White : _countries[a.Country].Mix(Color.White, 0.45f));
+                at.X += size * 2.4f;
+            }
+        }
+    }
+
+    private void DrawMission(Canvas c, Selection s)
+    {
+        if (s.Kind != SelectionKind.Wing || _w.Wings[s.Index] is not { Target: >= 0, Destroyed: false } a) return;
+        c.DashedLine(Camera.ToScreen(_geometry.Regions[a.Base].Center), Camera.ToScreen(_geometry.Regions[a.Target].Center), _ink.WithAlpha(0.85f), 2, 5, 5);
+    }
+
+    private void DrawDevastation(Canvas c)
+    {
+        for (int i = 0; i < _geometry.Regions.Length; i++)
+        {
+            int hurt = _w.Regions[i].Devastation;
+            if (hurt == 0) continue;
+            var shape = _geometry.Regions[i];
+            c.FillTriangles(Project(shape.Ring), shape.Triangles, Color.Parse("#17110F").WithAlpha(0.30f + 0.5f * hurt / 10_000f));
+            float size = Math.Clamp(Camera.Zoom * 22, 1.2f, 6);
+            // Fainter from afar, where the marks run together.
+            var ember = Color.Parse("#C8552E").WithAlpha(0.12f + 0.33f * Math.Min(1, size / 6));
+            foreach (var (world, _) in shape.TerrainMarks)
+            {
+                var p = Camera.ToScreen(world);
+                c.Line(p - new Vector2(size, size), p + new Vector2(size, size), ember, 1.4f);
+                c.Line(p - new Vector2(size, -size), p + new Vector2(size, -size), ember, 1.4f);
+            }
+        }
+    }
+
+    /// <summary>A ring that spreads over each nuclear strike of the last two days.</summary>
+    private void DrawStrikes(Canvas c)
+    {
+        var events = _w.Events.All;
+        for (int i = events.Count - 1; i >= 0 && _w.Tick - events[i].Tick < 48; i--)
+        {
+            if (events[i].Kind != Simulation.Events.EventKind.NuclearStrike) continue;
+            float age = (_w.Tick - events[i].Tick) / 48f, radius = Math.Clamp(Camera.Zoom * 250, 20, 90) * (0.4f + age * 0.6f);
+            foreach (int region in events[i].Regions) c.StrokeEllipse(Camera.ToScreen(_geometry.Regions[region].Center), radius, radius, Color.Parse("#FFD9A0").WithAlpha(1 - age), 4);
+        }
+    }
 
     // ---- Forces -----------------------------------------------------------------------------
 

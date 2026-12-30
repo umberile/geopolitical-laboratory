@@ -9,8 +9,8 @@ namespace GeoLab.Simulation;
 /// the same world, so this record is the only way anything outside may alter a running simulation.
 /// </summary>
 /// <param name="Tick">The hour at which the change takes effect, before anything else happens.</param>
-/// <param name="Kind">"formation", "country", "headquarters", "region" or "relation".</param>
-/// <param name="Target">Entity id. For a relation, two country ids joined by a slash.</param>
+/// <param name="Kind">"formation", "country", "headquarters", "region", "wing", "relation" or "membership".</param>
+/// <param name="Target">Entity id. For a relation, two country ids joined by a slash. For a membership, a country id, a slash and an alliance's name.</param>
 /// <param name="Field">A name from <see cref="Interventions.FieldsOf"/>.</param>
 public sealed record Intervention(long Tick, string Kind, string Target, string Field, long Value);
 
@@ -42,6 +42,25 @@ public static class Interventions
         new(new EditableField("relation", "war", "At war", 0, 1), GetWar, SetWar),
     ];
 
+    /// <summary>Fields that mean nothing unless the scenario has a politics section.</summary>
+    private static readonly List<Access> Political =
+    [
+        Of<Country>("country", "stability", "Stability", Fx.One, FindCountry, c => c.Stability, (c, v) => c.Stability = (int)v),
+        Of<Country>("country", "mobilization", "Reservists called up", Fx.One, FindCountry, c => c.Mobilization, (c, v) => c.Mobilization = (int)v),
+        Of<Country>("country", "battlefieldWeapons", "Weapons against armies", 100_000, FindCountry, c => c.BattlefieldWeapons, (c, v) => c.BattlefieldWeapons = (int)v),
+        Of<Country>("country", "strategicWeapons", "Strategic weapons", 100_000, FindCountry, c => c.StrategicWeapons, (c, v) => c.StrategicWeapons = (int)v),
+        new(new EditableField("relation", "opinion", "Opinion of each other", 0, Fx.One), (w, t) => Between(w, t, w.Opinions), (w, t, v) => SetBetween(w, t, w.Opinions, v)),
+        new(new EditableField("relation", "tension", "Tension", 0, Fx.One), (w, t) => Between(w, t, w.Tensions), (w, t, v) => SetBetween(w, t, w.Tensions, v)),
+        new(new EditableField("relation", "sanctions", "Sanctions by the first on the second", 0, 1), (w, t) => w.Sanctioning[Pair(w, t).A, Pair(w, t).B] ? 1 : 0, (w, t, v) => w.Sanctioning[Pair(w, t).A, Pair(w, t).B] = v == 1),
+        new(new EditableField("membership", "member", "Member", 0, 1), (w, t) => w.Member[Seat(w, t).Alliance, Seat(w, t).Country] ? 1 : 0, SetMember),
+    ];
+
+    private static readonly List<Access> Airborne =
+    [
+        Of<AirWing>("wing", "aircraft", "Aircraft", 100_000, FindWing, a => a.Aircraft, (a, v) => a.Aircraft = (int)v),
+        Of<AirWing>("wing", "readiness", "Readiness", Fx.One, FindWing, a => a.Readiness, (a, v) => a.Readiness = (int)v),
+    ];
+
     private const string SupplyPrefix = "supply:";
 
     /// <summary>Everything of this kind the player may change in this scenario, in the order to show it.</summary>
@@ -50,6 +69,8 @@ public static class Interventions
     private static IEnumerable<Access> All(World w)
     {
         foreach (var access in Common) yield return access;
+        if (w.HasPolitics) foreach (var access in Political) yield return access;
+        if (!w.Wings.IsEmpty) foreach (var access in Airborne) yield return access;
         for (int s = 0; s < w.Scenario.Supplies.Count; s++)
         {
             int i = s;
@@ -75,10 +96,16 @@ public static class Interventions
         try
         {
             access.Get(w, i.Target);
-            if (i.Kind == "relation" && i.Value == 1)
+            if (i.Kind == "relation" && i.Field == "war" && i.Value == 1)
             {
                 var (a, b) = Pair(w, i.Target);
                 if (w.Allied[a, b]) return $"'{i.Target}' are allies and cannot be put at war.";
+            }
+            if (i.Kind == "membership" && i.Value == 1)
+            {
+                var (alliance, country) = Seat(w, i.Target);
+                var members = w.Countries.Where(c => w.Member[alliance, c.Index]).ToList();
+                if (members.Find(m => w.AtWar[country, m.Index]) is { } enemy) return $"{w.Countries[country].Name} is at war with {enemy.Name}, a member.";
             }
             return null;
         }
@@ -92,26 +119,34 @@ public static class Interventions
     {
         var access = Find(w, i.Kind, i.Field);
         long before = access.Get(w, i.Target);
+        bool war = i is { Kind: "relation", Field: "war" };
+        // Repeating what is already so must not draw in allies who chose to stay out.
+        if (w.HasPolitics && war && before == i.Value) return;
+        int[] others = war ? w.DrawnInto(Pair(w, i.Target).A, Pair(w, i.Target).B) : [];
+        if (w.HasPolitics && war)
+        {
+            var (first, second) = (w.Bloc(Pair(w, i.Target).A), w.Bloc(Pair(w, i.Target).B));
+            others = [.. others.Where(x => first.Contains(x) && second.Any(y => w.AtWar[x, y]) || second.Contains(x) && first.Any(y => w.AtWar[x, y]))];
+        }
         access.Set(w, i.Target, i.Value);
         long after = access.Get(w, i.Target);
         string name = NameOf(w, i);
         var causes = new List<EventCause> { new("Player decision", "Changed from outside the simulation.", Fx.One) };
+        // With politics, allies decide for themselves, and their decisions follow as events of their own.
+        if (w.HasPolitics && war && i.Value == 1) return;
         int[] countries = i.Kind switch
         {
             "country" => [FindCountry(w, i.Target).Index],
             "headquarters" => [FindCommand(w, i.Target).Country],
             "relation" => [Pair(w, i.Target).A, Pair(w, i.Target).B],
+            "membership" => [Seat(w, i.Target).Country],
+            "wing" => [FindWing(w, i.Target).Country],
             _ => [],
         };
-        if (i.Kind == "relation")
+        if (others.Length > 0)
         {
-            var (a, b) = Pair(w, i.Target);
-            int[] others = w.DrawnInto(a, b);
-            if (others.Length > 0)
-            {
-                causes.Add(new("Mutual defence", $"Alliances bind {string.Join(", ", others.Select(o => w.Countries[o].Name))} to do the same.", 8000));
-                countries = [.. countries, .. others];
-            }
+            causes.Add(new("Mutual defence", $"Alliances bind {string.Join(", ", others.Select(o => w.Countries[o].Name))} to do the same.", 8000));
+            countries = [.. countries, .. others];
         }
         w.Events.Add(new SimEvent
         {
@@ -126,7 +161,7 @@ public static class Interventions
     }
 
     private static string Show(EditableField field, long value) =>
-        field.Kind == "relation" ? (value == 1 ? "Yes" : "No")
+        field.Max == 1 ? (value == 1 ? "Yes" : "No")
         : field.Max == Fx.One ? Fx.Percent((int)value)
         : field.Name == "attackThreshold" ? $"{Fx.Times((int)value)} to 1"
         : Fx.Number(value);
@@ -137,6 +172,8 @@ public static class Interventions
         "country" => FindCountry(w, i.Target).Name,
         "headquarters" => FindCommand(w, i.Target).Name,
         "region" => FindRegion(w, i.Target).Name,
+        "wing" => FindWing(w, i.Target).Name,
+        "membership" => $"{w.Countries[Seat(w, i.Target).Country].Name} in {w.Scenario.Alliances[Seat(w, i.Target).Alliance].Name}",
         _ => $"{w.Countries[Pair(w, i.Target).A].Name} and {w.Countries[Pair(w, i.Target).B].Name}",
     };
 
@@ -162,6 +199,41 @@ public static class Interventions
     private static Region FindRegion(World w, string id) =>
         w.Regions.FirstOrDefault(r => r.Def.Id == id) ?? throw new ArgumentException($"There is no region '{id}'.");
 
+    private static AirWing FindWing(World w, string id)
+    {
+        var a = w.Wings.FirstOrDefault(a => a.Def.Id == id) ?? throw new ArgumentException($"There is no air wing '{id}'.");
+        return !a.Destroyed ? a : throw new ArgumentException($"{a.Name} no longer exists.");
+    }
+
+    private static (int Alliance, int Country) Seat(World w, string target)
+    {
+        int cut = target.IndexOf('/', StringComparison.Ordinal);
+        int alliance = cut < 0 ? -1 : w.Scenario.Alliances.FindIndex(a => a.Name == target[(cut + 1)..]);
+        return alliance >= 0 ? (alliance, FindCountry(w, target[..cut]).Index) : throw new ArgumentException($"'{target}' is not a country id and an alliance joined by '/'.");
+    }
+
+    private static void SetMember(World w, string target, long value)
+    {
+        var (alliance, country) = Seat(w, target);
+        if (w.Member[alliance, country] == (value == 1)) return;
+        if (value == 0)
+        {
+            Ai.Diplomacy.Leave(w, alliance, country, [new("Player decision", "Changed from outside the simulation.", Fx.One)]);
+            return;
+        }
+        w.Member[alliance, country] = true;
+        w.UpdateAllies();
+        foreach (var o in w.Countries) if (w.Allied[country, o.Index]) w.Sanctioning[country, o.Index] = w.Sanctioning[o.Index, country] = false;
+    }
+
+    private static long Between(World w, string target, int[,] relation) => relation[Pair(w, target).A, Pair(w, target).B];
+
+    private static void SetBetween(World w, string target, int[,] relation, long value)
+    {
+        var (a, b) = Pair(w, target);
+        relation[a, b] = relation[b, a] = (int)value;
+    }
+
     private static (int A, int B) Pair(World w, string target)
     {
         string[] ids = target.Split('/');
@@ -178,6 +250,12 @@ public static class Interventions
     private static void SetWar(World w, string target, long value)
     {
         var (a, b) = Pair(w, target);
-        w.SetWar(a, b, value == 1);
+        if (!w.HasPolitics) w.SetWar(a, b, value == 1);
+        else if (value == 0)
+        {
+            Ai.Diplomacy.StopFighting(w, w.Bloc(a), w.Bloc(b));
+            Ai.Diplomacy.SendHome(w, w.Bloc(a).Concat(w.Bloc(b)));
+        }
+        else if (!w.AtWar[a, b]) Ai.Diplomacy.StartWar(w, a, b, [new("Player decision", "Declared from outside the simulation.", Fx.One)], []);
     }
 }

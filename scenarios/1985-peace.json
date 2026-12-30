@@ -1,8 +1,8 @@
 {
- "formatVersion": 2,
+ "formatVersion": 3,
  "id": "1985-peace",
  "name": "1985, at peace",
- "description": "The two alliances face each other across the inner-German border. Everyone stands in their peacetime garrisons, and nothing happens until you change something. Reserve divisions are shown filled, but with low readiness. Ground forces only, without air power, nuclear weapons or fresh divisions from overseas.",
+ "description": "The two alliances face each other across the inner-German border. Everyone stands in their peacetime garrisons, and their reserves are at home. Leaders weigh war and peace every day. Usually peace holds. No fresh divisions or air wings arrive from overseas, and there is no war at sea.",
  "start": "1985-07-01T04:00:00",
  "presentation": {
   "banner": "CENTRAL EUROPE, 1985",
@@ -179,13 +179,25 @@
    "objectives": [
     {
      "region": "magdeburg",
-     "priority": 2500
+     "priority": 2500,
+     "claim": 0
     },
     {
      "region": "erfurt",
-     "priority": 2500
+     "priority": 2500,
+     "claim": 0
     }
-   ]
+   ],
+   "stability": 7500,
+   "economy": 664,
+   "population": 60980000,
+   "mobilizationDays": 4,
+   "battlefieldWeapons": 0,
+   "strategicWeapons": 0,
+   "nuclearRestraint": 9000,
+   "aircraftStock": 43,
+   "aircraftPer100Days": 43,
+   "mobilization": 0
   },
   {
    "id": "usa",
@@ -221,13 +233,25 @@
    "objectives": [
     {
      "region": "erfurt",
-     "priority": 2500
+     "priority": 2500,
+     "claim": 0
     },
     {
      "region": "plzen",
-     "priority": 2000
+     "priority": 2000,
+     "claim": 0
     }
-   ]
+   ],
+   "stability": 9000,
+   "economy": 4339,
+   "population": 237920000,
+   "mobilizationDays": 14,
+   "battlefieldWeapons": 11000,
+   "strategicWeapons": 12000,
+   "nuclearRestraint": 8200,
+   "aircraftStock": 25,
+   "aircraftPer100Days": 25,
+   "mobilization": 0
   },
   {
    "id": "gbr",
@@ -263,9 +287,20 @@
    "objectives": [
     {
      "region": "magdeburg",
-     "priority": 2500
+     "priority": 2500,
+     "claim": 0
     }
-   ]
+   ],
+   "stability": 8000,
+   "economy": 536,
+   "population": 56550000,
+   "mobilizationDays": 7,
+   "battlefieldWeapons": 260,
+   "strategicWeapons": 160,
+   "nuclearRestraint": 8500,
+   "aircraftStock": 11,
+   "aircraftPer100Days": 11,
+   "mobilization": 0
   },
   {
    "id": "can",
@@ -298,7 +333,17 @@
     "carriers": 18,
     "artillery": 1
    },
-   "objectives": []
+   "objectives": [],
+   "stability": 8800,
+   "economy": 366,
+   "population": 25840000,
+   "mobilizationDays": 30,
+   "battlefieldWeapons": 0,
+   "strategicWeapons": 0,
+   "nuclearRestraint": 9000,
+   "aircraftStock": 3,
+   "aircraftPer100Days": 3,
+   "mobilization": 0
   },
   {
    "id": "fra",
@@ -331,7 +376,17 @@
     "carriers": 158,
     "artillery": 16
    },
-   "objectives": []
+   "objectives": [],
+   "stability": 7000,
+   "economy": 552,
+   "population": 55160000,
+   "mobilizationDays": 7,
+   "battlefieldWeapons": 130,
+   "strategicWeapons": 230,
+   "nuclearRestraint": 7200,
+   "aircraftStock": 28,
+   "aircraftPer100Days": 28,
+   "mobilization": 0
   },
   {
    "id": "bel",
@@ -364,7 +419,17 @@
     "carriers": 68,
     "artillery": 6
    },
-   "objectives": []
+   "objectives": [],
+   "stability": 6200,
+   "economy": 84,
+   "population": 9860000,
+   "mobilizationDays": 6,
+   "battlefieldWeapons": 0,
+   "strategicWeapons": 0,
+   "nuclearRestraint": 9000,
+   "aircraftStock": 16,
+   "aircraftPer100Days": 16,
+   "mobilization": 0
   },
   {
    "id": "nld",
@@ -397,7 +462,17 @@
     "carriers": 148,
     "artillery": 11
    },
-   "objectives": []
+   "objectives": [],
+   "stability": 7200,
+   "economy": 145,
+   "population": 14450000,
+   "mobilizationDays": 4,
+   "battlefieldWeapons": 0,
+   "strategicWeapons": 0,
+   "nuclearRestraint": 9000,
+   "aircraftStock": 12,
+   "aircraftPer100Days": 12,
+   "mobilization": 0
   },
   {
    "id": "lux",
@@ -422,7 +497,17 @@
    "manpowerPerDay": 0,
    "equipmentStock": {},
    "equipmentPer100Days": {},
-   "objectives": []
+   "objectives": [],
+   "stability": 9200,
+   "economy": 4,
+   "population": 367000,
+   "mobilizationDays": 2,
+   "battlefieldWeapons": 0,
+   "strategicWeapons": 0,
+   "nuclearRestraint": 9000,
+   "aircraftStock": 0,
+   "aircraftPer100Days": 0,
+   "mobilization": 0
   },
   {
    "id": "dnk",
@@ -455,7 +540,17 @@
     "carriers": 52,
     "artillery": 9
    },
-   "objectives": []
+   "objectives": [],
+   "stability": 6000,
+   "economy": 62,
+   "population": 5110000,
+   "mobilizationDays": 2,
+   "battlefieldWeapons": 0,
+   "strategicWeapons": 0,
+   "nuclearRestraint": 9000,
+   "aircraftStock": 8,
+   "aircraftPer100Days": 8,
+   "mobilization": 0
   },
   {
    "id": "ussr",
@@ -491,29 +586,50 @@
    "objectives": [
     {
      "region": "ruhr",
-     "priority": 9000
+     "priority": 9000,
+     "claim": 0
     },
     {
      "region": "frankfurt",
-     "priority": 8500
+     "priority": 8500,
+     "claim": 0
     },
     {
      "region": "cologne",
-     "priority": 8000
+     "priority": 8000,
+     "claim": 0
     },
     {
      "region": "hannover",
-     "priority": 6500
+     "priority": 6500,
+     "claim": 0
     },
     {
      "region": "bremen",
-     "priority": 6000
+     "priority": 6000,
+     "claim": 0
     },
     {
      "region": "stuttgart",
-     "priority": 5500
+     "priority": 5500,
+     "claim": 0
+    },
+    {
+     "region": "west-berlin",
+     "priority": 0,
+     "claim": 2000
     }
-   ]
+   ],
+   "stability": 8200,
+   "economy": 2200,
+   "population": 276300000,
+   "mobilizationDays": 21,
+   "battlefieldWeapons": 18000,
+   "strategicWeapons": 10000,
+   "nuclearRestraint": 8000,
+   "aircraftStock": 65,
+   "aircraftPer100Days": 65,
+   "mobilization": 0
   },
   {
    "id": "gdr",
@@ -549,21 +665,35 @@
    "objectives": [
     {
      "region": "west-berlin",
-     "priority": 9000
+     "priority": 9000,
+     "claim": 3000
     },
     {
      "region": "hamburg",
-     "priority": 6000
+     "priority": 6000,
+     "claim": 0
     },
     {
      "region": "kassel",
-     "priority": 5500
+     "priority": 5500,
+     "claim": 0
     },
     {
      "region": "braunschweig",
-     "priority": 5000
+     "priority": 5000,
+     "claim": 0
     }
-   ]
+   ],
+   "stability": 7500,
+   "economy": 170,
+   "population": 16640000,
+   "mobilizationDays": 4,
+   "battlefieldWeapons": 0,
+   "strategicWeapons": 0,
+   "nuclearRestraint": 9000,
+   "aircraftStock": 23,
+   "aircraftPer100Days": 23,
+   "mobilization": 0
   },
   {
    "id": "pol",
@@ -599,17 +729,30 @@
    "objectives": [
     {
      "region": "holstein",
-     "priority": 7500
+     "priority": 7500,
+     "claim": 0
     },
     {
      "region": "bremen",
-     "priority": 5500
+     "priority": 5500,
+     "claim": 0
     },
     {
      "region": "south-jutland",
-     "priority": 5000
+     "priority": 5000,
+     "claim": 0
     }
-   ]
+   ],
+   "stability": 4500,
+   "economy": 240,
+   "population": 37200000,
+   "mobilizationDays": 10,
+   "battlefieldWeapons": 0,
+   "strategicWeapons": 0,
+   "nuclearRestraint": 9000,
+   "aircraftStock": 51,
+   "aircraftPer100Days": 51,
+   "mobilization": 0
   },
   {
    "id": "csk",
@@ -645,17 +788,30 @@
    "objectives": [
     {
      "region": "nuremberg",
-     "priority": 7500
+     "priority": 7500,
+     "claim": 0
     },
     {
      "region": "munich",
-     "priority": 5500
+     "priority": 5500,
+     "claim": 0
     },
     {
      "region": "stuttgart",
-     "priority": 4500
+     "priority": 4500,
+     "claim": 0
     }
-   ]
+   ],
+   "stability": 7200,
+   "economy": 136,
+   "population": 15500000,
+   "mobilizationDays": 10,
+   "battlefieldWeapons": 0,
+   "strategicWeapons": 0,
+   "nuclearRestraint": 9000,
+   "aircraftStock": 28,
+   "aircraftPer100Days": 28,
+   "mobilization": 0
   }
  ],
  "alliances": [
@@ -685,6 +841,1309 @@
    "mutualDefense": true
   }
  ],
+ "politics": {
+  "relations": [
+   {
+    "a": "frg",
+    "b": "usa",
+    "opinion": 8500,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "frg",
+    "b": "gbr",
+    "opinion": 7600,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "frg",
+    "b": "can",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "frg",
+    "b": "fra",
+    "opinion": 8600,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "frg",
+    "b": "bel",
+    "opinion": 8000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "frg",
+    "b": "nld",
+    "opinion": 8000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "frg",
+    "b": "lux",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "frg",
+    "b": "dnk",
+    "opinion": 7800,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "frg",
+    "b": "ussr",
+    "opinion": 3200,
+    "tension": 3200,
+    "incidentsPerDecade": 10
+   },
+   {
+    "a": "frg",
+    "b": "gdr",
+    "opinion": 4200,
+    "tension": 3000,
+    "incidentsPerDecade": 40
+   },
+   {
+    "a": "frg",
+    "b": "pol",
+    "opinion": 3600,
+    "tension": 2600,
+    "incidentsPerDecade": 4
+   },
+   {
+    "a": "frg",
+    "b": "csk",
+    "opinion": 3400,
+    "tension": 2800,
+    "incidentsPerDecade": 12
+   },
+   {
+    "a": "usa",
+    "b": "gbr",
+    "opinion": 9200,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "usa",
+    "b": "can",
+    "opinion": 8800,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "usa",
+    "b": "fra",
+    "opinion": 6800,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "usa",
+    "b": "bel",
+    "opinion": 7800,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "usa",
+    "b": "nld",
+    "opinion": 7400,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "usa",
+    "b": "lux",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "usa",
+    "b": "dnk",
+    "opinion": 6800,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "usa",
+    "b": "ussr",
+    "opinion": 2200,
+    "tension": 4000,
+    "incidentsPerDecade": 24
+   },
+   {
+    "a": "usa",
+    "b": "gdr",
+    "opinion": 2000,
+    "tension": 3200,
+    "incidentsPerDecade": 8
+   },
+   {
+    "a": "usa",
+    "b": "pol",
+    "opinion": 2000,
+    "tension": 3000,
+    "incidentsPerDecade": 4
+   },
+   {
+    "a": "usa",
+    "b": "csk",
+    "opinion": 1800,
+    "tension": 3000,
+    "incidentsPerDecade": 4
+   },
+   {
+    "a": "gbr",
+    "b": "can",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "gbr",
+    "b": "fra",
+    "opinion": 7200,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "gbr",
+    "b": "bel",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "gbr",
+    "b": "nld",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "gbr",
+    "b": "lux",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "gbr",
+    "b": "dnk",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "gbr",
+    "b": "ussr",
+    "opinion": 3200,
+    "tension": 3500,
+    "incidentsPerDecade": 8
+   },
+   {
+    "a": "gbr",
+    "b": "gdr",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "gbr",
+    "b": "pol",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "gbr",
+    "b": "csk",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "can",
+    "b": "fra",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "can",
+    "b": "bel",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "can",
+    "b": "nld",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "can",
+    "b": "lux",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "can",
+    "b": "dnk",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "can",
+    "b": "ussr",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "can",
+    "b": "gdr",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "can",
+    "b": "pol",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "can",
+    "b": "csk",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "fra",
+    "b": "bel",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "fra",
+    "b": "nld",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "fra",
+    "b": "lux",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "fra",
+    "b": "dnk",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "fra",
+    "b": "ussr",
+    "opinion": 3500,
+    "tension": 2800,
+    "incidentsPerDecade": 4
+   },
+   {
+    "a": "fra",
+    "b": "gdr",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "fra",
+    "b": "pol",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "fra",
+    "b": "csk",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "bel",
+    "b": "nld",
+    "opinion": 8800,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "bel",
+    "b": "lux",
+    "opinion": 9300,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "bel",
+    "b": "dnk",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "bel",
+    "b": "ussr",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "bel",
+    "b": "gdr",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "bel",
+    "b": "pol",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "bel",
+    "b": "csk",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "nld",
+    "b": "lux",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "nld",
+    "b": "dnk",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "nld",
+    "b": "ussr",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "nld",
+    "b": "gdr",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "nld",
+    "b": "pol",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "nld",
+    "b": "csk",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "lux",
+    "b": "dnk",
+    "opinion": 7000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "lux",
+    "b": "ussr",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "lux",
+    "b": "gdr",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "lux",
+    "b": "pol",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "lux",
+    "b": "csk",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "dnk",
+    "b": "ussr",
+    "opinion": 3200,
+    "tension": 2600,
+    "incidentsPerDecade": 3
+   },
+   {
+    "a": "dnk",
+    "b": "gdr",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "dnk",
+    "b": "pol",
+    "opinion": 3200,
+    "tension": 2400,
+    "incidentsPerDecade": 3
+   },
+   {
+    "a": "dnk",
+    "b": "csk",
+    "opinion": 3200,
+    "tension": 2200,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "ussr",
+    "b": "gdr",
+    "opinion": 7800,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "ussr",
+    "b": "pol",
+    "opinion": 6500,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "ussr",
+    "b": "csk",
+    "opinion": 7800,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "gdr",
+    "b": "pol",
+    "opinion": 5000,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "gdr",
+    "b": "csk",
+    "opinion": 7600,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   },
+   {
+    "a": "pol",
+    "b": "csk",
+    "opinion": 5800,
+    "tension": 0,
+    "incidentsPerDecade": 0
+   }
+  ],
+  "treaties": [
+   {
+    "name": "Treaty of Moscow",
+    "members": [
+     "frg",
+     "ussr"
+    ],
+    "nonAggression": true
+   },
+   {
+    "name": "Treaty of Warsaw",
+    "members": [
+     "frg",
+     "pol"
+    ],
+    "nonAggression": true
+   },
+   {
+    "name": "Basic Treaty between the two German states",
+    "members": [
+     "frg",
+     "gdr"
+    ],
+    "nonAggression": true
+   },
+   {
+    "name": "Treaty of Prague",
+    "members": [
+     "frg",
+     "csk"
+    ],
+    "nonAggression": true
+   },
+   {
+    "name": "Agreement on the Prevention of Nuclear War",
+    "members": [
+     "usa",
+     "ussr"
+    ],
+    "nonAggression": true
+   },
+   {
+    "name": "Helsinki Final Act",
+    "members": [
+     "usa",
+     "can",
+     "gbr",
+     "fra",
+     "bel",
+     "nld",
+     "lux",
+     "dnk",
+     "frg",
+     "ussr",
+     "gdr",
+     "pol",
+     "csk"
+    ],
+    "nonAggression": true
+   }
+  ],
+  "trade": [
+   {
+    "from": "frg",
+    "to": "gdr",
+    "value": 2700
+   },
+   {
+    "from": "gdr",
+    "to": "frg",
+    "value": 2600
+   },
+   {
+    "from": "ussr",
+    "to": "frg",
+    "value": 5070
+   },
+   {
+    "from": "frg",
+    "to": "ussr",
+    "value": 3870
+   },
+   {
+    "from": "ussr",
+    "to": "fra",
+    "value": 2590
+   },
+   {
+    "from": "fra",
+    "to": "ussr",
+    "value": 1910
+   },
+   {
+    "from": "ussr",
+    "to": "nld",
+    "value": 1180
+   },
+   {
+    "from": "nld",
+    "to": "ussr",
+    "value": 370
+   },
+   {
+    "from": "ussr",
+    "to": "gbr",
+    "value": 900
+   },
+   {
+    "from": "gbr",
+    "to": "ussr",
+    "value": 700
+   },
+   {
+    "from": "ussr",
+    "to": "bel",
+    "value": 800
+   },
+   {
+    "from": "bel",
+    "to": "ussr",
+    "value": 500
+   },
+   {
+    "from": "ussr",
+    "to": "dnk",
+    "value": 200
+   },
+   {
+    "from": "dnk",
+    "to": "ussr",
+    "value": 150
+   },
+   {
+    "from": "usa",
+    "to": "ussr",
+    "value": 2420
+   },
+   {
+    "from": "ussr",
+    "to": "usa",
+    "value": 410
+   },
+   {
+    "from": "can",
+    "to": "ussr",
+    "value": 1200
+   },
+   {
+    "from": "ussr",
+    "to": "gdr",
+    "value": 9400
+   },
+   {
+    "from": "gdr",
+    "to": "ussr",
+    "value": 9400
+   },
+   {
+    "from": "ussr",
+    "to": "csk",
+    "value": 8200
+   },
+   {
+    "from": "csk",
+    "to": "ussr",
+    "value": 7700
+   },
+   {
+    "from": "ussr",
+    "to": "pol",
+    "value": 4100
+   },
+   {
+    "from": "pol",
+    "to": "ussr",
+    "value": 3300
+   },
+   {
+    "from": "gdr",
+    "to": "csk",
+    "value": 1750
+   },
+   {
+    "from": "csk",
+    "to": "gdr",
+    "value": 1750
+   },
+   {
+    "from": "gdr",
+    "to": "pol",
+    "value": 700
+   },
+   {
+    "from": "pol",
+    "to": "gdr",
+    "value": 600
+   },
+   {
+    "from": "pol",
+    "to": "csk",
+    "value": 700
+   },
+   {
+    "from": "csk",
+    "to": "pol",
+    "value": 700
+   },
+   {
+    "from": "frg",
+    "to": "pol",
+    "value": 1050
+   },
+   {
+    "from": "pol",
+    "to": "frg",
+    "value": 970
+   },
+   {
+    "from": "frg",
+    "to": "csk",
+    "value": 800
+   },
+   {
+    "from": "csk",
+    "to": "frg",
+    "value": 850
+   },
+   {
+    "from": "usa",
+    "to": "pol",
+    "value": 240
+   },
+   {
+    "from": "pol",
+    "to": "usa",
+    "value": 220
+   },
+   {
+    "from": "usa",
+    "to": "gdr",
+    "value": 70
+   },
+   {
+    "from": "gdr",
+    "to": "usa",
+    "value": 90
+   },
+   {
+    "from": "usa",
+    "to": "csk",
+    "value": 60
+   },
+   {
+    "from": "csk",
+    "to": "usa",
+    "value": 80
+   },
+   {
+    "from": "gbr",
+    "to": "pol",
+    "value": 240
+   },
+   {
+    "from": "pol",
+    "to": "gbr",
+    "value": 400
+   },
+   {
+    "from": "fra",
+    "to": "pol",
+    "value": 270
+   },
+   {
+    "from": "pol",
+    "to": "fra",
+    "value": 350
+   },
+   {
+    "from": "pol",
+    "to": "dnk",
+    "value": 200
+   },
+   {
+    "from": "gdr",
+    "to": "gbr",
+    "value": 250
+   },
+   {
+    "from": "gbr",
+    "to": "gdr",
+    "value": 120
+   },
+   {
+    "from": "gdr",
+    "to": "fra",
+    "value": 250
+   },
+   {
+    "from": "fra",
+    "to": "gdr",
+    "value": 200
+   },
+   {
+    "from": "nld",
+    "to": "gdr",
+    "value": 200
+   },
+   {
+    "from": "gbr",
+    "to": "csk",
+    "value": 100
+   },
+   {
+    "from": "csk",
+    "to": "gbr",
+    "value": 150
+   },
+   {
+    "from": "frg",
+    "to": "fra",
+    "value": 21700
+   },
+   {
+    "from": "fra",
+    "to": "frg",
+    "value": 15500
+   },
+   {
+    "from": "frg",
+    "to": "nld",
+    "value": 15700
+   },
+   {
+    "from": "nld",
+    "to": "frg",
+    "value": 19800
+   },
+   {
+    "from": "frg",
+    "to": "gbr",
+    "value": 15600
+   },
+   {
+    "from": "gbr",
+    "to": "frg",
+    "value": 11600
+   },
+   {
+    "from": "frg",
+    "to": "bel",
+    "value": 11600
+   },
+   {
+    "from": "bel",
+    "to": "frg",
+    "value": 9200
+   },
+   {
+    "from": "frg",
+    "to": "lux",
+    "value": 1000
+   },
+   {
+    "from": "lux",
+    "to": "frg",
+    "value": 800
+   },
+   {
+    "from": "frg",
+    "to": "dnk",
+    "value": 4000
+   },
+   {
+    "from": "dnk",
+    "to": "frg",
+    "value": 2700
+   },
+   {
+    "from": "frg",
+    "to": "usa",
+    "value": 20240
+   },
+   {
+    "from": "usa",
+    "to": "frg",
+    "value": 9050
+   },
+   {
+    "from": "frg",
+    "to": "can",
+    "value": 1900
+   },
+   {
+    "from": "can",
+    "to": "frg",
+    "value": 900
+   },
+   {
+    "from": "fra",
+    "to": "gbr",
+    "value": 8300
+   },
+   {
+    "from": "gbr",
+    "to": "fra",
+    "value": 10100
+   },
+   {
+    "from": "fra",
+    "to": "bel",
+    "value": 8200
+   },
+   {
+    "from": "bel",
+    "to": "fra",
+    "value": 9800
+   },
+   {
+    "from": "fra",
+    "to": "lux",
+    "value": 400
+   },
+   {
+    "from": "lux",
+    "to": "fra",
+    "value": 450
+   },
+   {
+    "from": "fra",
+    "to": "nld",
+    "value": 4600
+   },
+   {
+    "from": "nld",
+    "to": "fra",
+    "value": 7200
+   },
+   {
+    "from": "fra",
+    "to": "dnk",
+    "value": 800
+   },
+   {
+    "from": "dnk",
+    "to": "fra",
+    "value": 850
+   },
+   {
+    "from": "fra",
+    "to": "usa",
+    "value": 9480
+   },
+   {
+    "from": "usa",
+    "to": "fra",
+    "value": 6100
+   },
+   {
+    "from": "fra",
+    "to": "can",
+    "value": 1000
+   },
+   {
+    "from": "can",
+    "to": "fra",
+    "value": 500
+   },
+   {
+    "from": "gbr",
+    "to": "nld",
+    "value": 9500
+   },
+   {
+    "from": "nld",
+    "to": "gbr",
+    "value": 6400
+   },
+   {
+    "from": "gbr",
+    "to": "bel",
+    "value": 4300
+   },
+   {
+    "from": "bel",
+    "to": "gbr",
+    "value": 5000
+   },
+   {
+    "from": "gbr",
+    "to": "dnk",
+    "value": 1700
+   },
+   {
+    "from": "dnk",
+    "to": "gbr",
+    "value": 2100
+   },
+   {
+    "from": "gbr",
+    "to": "usa",
+    "value": 14940
+   },
+   {
+    "from": "usa",
+    "to": "gbr",
+    "value": 11270
+   },
+   {
+    "from": "gbr",
+    "to": "can",
+    "value": 2200
+   },
+   {
+    "from": "can",
+    "to": "gbr",
+    "value": 1800
+   },
+   {
+    "from": "nld",
+    "to": "bel",
+    "value": 9300
+   },
+   {
+    "from": "bel",
+    "to": "nld",
+    "value": 7500
+   },
+   {
+    "from": "nld",
+    "to": "dnk",
+    "value": 1100
+   },
+   {
+    "from": "dnk",
+    "to": "nld",
+    "value": 600
+   },
+   {
+    "from": "nld",
+    "to": "usa",
+    "value": 4080
+   },
+   {
+    "from": "usa",
+    "to": "nld",
+    "value": 7270
+   },
+   {
+    "from": "can",
+    "to": "nld",
+    "value": 700
+   },
+   {
+    "from": "bel",
+    "to": "lux",
+    "value": 1100
+   },
+   {
+    "from": "lux",
+    "to": "bel",
+    "value": 500
+   },
+   {
+    "from": "bel",
+    "to": "dnk",
+    "value": 500
+   },
+   {
+    "from": "dnk",
+    "to": "bel",
+    "value": 300
+   },
+   {
+    "from": "bel",
+    "to": "usa",
+    "value": 3360
+   },
+   {
+    "from": "usa",
+    "to": "bel",
+    "value": 4920
+   },
+   {
+    "from": "can",
+    "to": "bel",
+    "value": 500
+   },
+   {
+    "from": "dnk",
+    "to": "usa",
+    "value": 1660
+   },
+   {
+    "from": "usa",
+    "to": "dnk",
+    "value": 710
+   },
+   {
+    "from": "can",
+    "to": "usa",
+    "value": 69010
+   },
+   {
+    "from": "usa",
+    "to": "can",
+    "value": 47250
+   }
+  ],
+  "sanctions": [
+   {
+    "by": "usa",
+    "against": "pol"
+   }
+  ],
+  "incidents": [
+   {
+    "text": "A spy working for {a} is caught in {b}",
+    "severity": 500,
+    "weight": 20,
+    "onlyA": [],
+    "onlyB": []
+   },
+   {
+    "text": "{a} expels diplomats of {b}",
+    "severity": 600,
+    "weight": 16,
+    "onlyA": [],
+    "onlyB": []
+   },
+   {
+    "text": "A large exercise of {a} alarms {b}",
+    "severity": 1100,
+    "weight": 8,
+    "onlyA": [],
+    "onlyB": []
+   },
+   {
+    "text": "Border guards of {a} shoot a person fleeing to {b}",
+    "severity": 700,
+    "weight": 16,
+    "onlyA": [
+     "gdr",
+     "csk"
+    ],
+    "onlyB": [
+     "frg"
+    ]
+   },
+   {
+    "text": "A sentry of {a} shoots an officer of {b}",
+    "severity": 1500,
+    "weight": 3,
+    "onlyA": [
+     "ussr",
+     "gdr"
+    ],
+    "onlyB": [
+     "usa",
+     "gbr",
+     "fra",
+     "frg"
+    ]
+   },
+   {
+    "text": "Fighters of {a} harass an airliner on its way to West Berlin, and {b} protests",
+    "severity": 800,
+    "weight": 6,
+    "onlyA": [
+     "ussr"
+    ],
+    "onlyB": [
+     "usa",
+     "gbr",
+     "fra"
+    ]
+   },
+   {
+    "text": "{a} holds up traffic to West Berlin, and {b} protests",
+    "severity": 1200,
+    "weight": 4,
+    "onlyA": [
+     "gdr",
+     "ussr"
+    ],
+    "onlyB": [
+     "frg",
+     "usa",
+     "gbr",
+     "fra"
+    ]
+   },
+   {
+    "text": "Warships of {a} and {b} collide",
+    "severity": 900,
+    "weight": 4,
+    "onlyA": [
+     "usa",
+     "gbr"
+    ],
+    "onlyB": [
+     "ussr"
+    ]
+   },
+   {
+    "text": "{a} shoots down an aircraft that strayed from {b}",
+    "severity": 2400,
+    "weight": 1,
+    "onlyA": [
+     "ussr",
+     "gdr",
+     "csk"
+    ],
+    "onlyB": [
+     "usa",
+     "gbr",
+     "fra",
+     "frg"
+    ]
+   },
+   {
+    "text": "A false alarm in the warning system of {a} is taken for an attack by {b}",
+    "severity": 2000,
+    "weight": 1,
+    "onlyA": [
+     "ussr",
+     "usa"
+    ],
+    "onlyB": [
+     "ussr",
+     "usa"
+    ]
+   },
+   {
+    "text": "Leaders of {a} and {b} meet and agree to keep talking",
+    "severity": -1000,
+    "weight": 8,
+    "onlyA": [],
+    "onlyB": []
+   },
+   {
+    "text": "{a} and {b} agree on easier travel and trade",
+    "severity": -700,
+    "weight": 10,
+    "onlyA": [
+     "frg",
+     "gdr"
+    ],
+    "onlyB": [
+     "frg",
+     "gdr"
+    ]
+   }
+  ]
+ },
  "wars": [],
  "regions": [
   {
@@ -3671,6 +5130,7 @@
     }
    },
    "quality": 10500,
+   "airDefense": 13,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -3698,6 +5158,7 @@
     }
    },
    "quality": 10500,
+   "airDefense": 13,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -3725,6 +5186,7 @@
     }
    },
    "quality": 10500,
+   "airDefense": 5,
    "speedKmPerDay": 110,
    "carriedDays": 4
   },
@@ -3752,6 +5214,7 @@
     }
    },
    "quality": 10500,
+   "airDefense": 5,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -3779,6 +5242,7 @@
     }
    },
    "quality": 10500,
+   "airDefense": 5,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -3805,6 +5269,7 @@
     }
    },
    "quality": 10500,
+   "airDefense": 5,
    "speedKmPerDay": 65,
    "carriedDays": 4
   },
@@ -3831,6 +5296,7 @@
     }
    },
    "quality": 10500,
+   "airDefense": 11,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -3857,6 +5323,7 @@
     }
    },
    "quality": 10500,
+   "airDefense": 11,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -3883,6 +5350,7 @@
     }
    },
    "quality": 10500,
+   "airDefense": 11,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -3908,6 +5376,7 @@
     }
    },
    "quality": 10500,
+   "airDefense": 4,
    "speedKmPerDay": 65,
    "carriedDays": 4
   },
@@ -3933,6 +5402,7 @@
     }
    },
    "quality": 10500,
+   "airDefense": 4,
    "speedKmPerDay": 60,
    "carriedDays": 4
   },
@@ -3960,6 +5430,7 @@
     }
    },
    "quality": 10200,
+   "airDefense": 4,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -3986,6 +5457,7 @@
     }
    },
    "quality": 10400,
+   "airDefense": 12,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -4012,6 +5484,7 @@
     }
    },
    "quality": 10400,
+   "airDefense": 12,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -4039,6 +5512,7 @@
     }
    },
    "quality": 10400,
+   "airDefense": 12,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4066,6 +5540,7 @@
     }
    },
    "quality": 10400,
+   "airDefense": 12,
    "speedKmPerDay": 75,
    "carriedDays": 4
   },
@@ -4089,6 +5564,7 @@
     }
    },
    "quality": 10400,
+   "airDefense": 12,
    "speedKmPerDay": 60,
    "carriedDays": 4
   },
@@ -4116,6 +5592,7 @@
     }
    },
    "quality": 10400,
+   "airDefense": 12,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4143,6 +5620,7 @@
     }
    },
    "quality": 10400,
+   "airDefense": 5,
    "speedKmPerDay": 70,
    "carriedDays": 4
   },
@@ -4170,6 +5648,7 @@
     }
    },
    "quality": 10400,
+   "airDefense": 5,
    "speedKmPerDay": 70,
    "carriedDays": 4
   },
@@ -4197,6 +5676,7 @@
     }
    },
    "quality": 10400,
+   "airDefense": 5,
    "speedKmPerDay": 70,
    "carriedDays": 4
   },
@@ -4223,6 +5703,7 @@
     }
    },
    "quality": 9800,
+   "airDefense": 12,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -4249,6 +5730,7 @@
     }
    },
    "quality": 9800,
+   "airDefense": 12,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -4275,6 +5757,7 @@
     }
    },
    "quality": 9800,
+   "airDefense": 12,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -4301,6 +5784,7 @@
     }
    },
    "quality": 9800,
+   "airDefense": 12,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -4326,6 +5810,7 @@
     }
    },
    "quality": 9800,
+   "airDefense": 12,
    "speedKmPerDay": 65,
    "carriedDays": 4
   },
@@ -4351,6 +5836,7 @@
     }
    },
    "quality": 9800,
+   "airDefense": 12,
    "speedKmPerDay": 60,
    "carriedDays": 4
   },
@@ -4376,6 +5862,7 @@
     }
    },
    "quality": 9800,
+   "airDefense": 5,
    "speedKmPerDay": 65,
    "carriedDays": 4
   },
@@ -4403,6 +5890,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 9,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4430,6 +5918,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 9,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4457,6 +5946,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 4,
    "speedKmPerDay": 70,
    "carriedDays": 4
   },
@@ -4484,6 +5974,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 4,
    "speedKmPerDay": 70,
    "carriedDays": 4
   },
@@ -4511,6 +6002,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 11,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4538,6 +6030,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 11,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4564,6 +6057,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 4,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -4591,6 +6085,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 11,
    "speedKmPerDay": 70,
    "carriedDays": 4
   },
@@ -4616,6 +6111,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 4,
    "speedKmPerDay": 70,
    "carriedDays": 4
   },
@@ -4643,6 +6139,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 8,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4670,6 +6167,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 3,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4697,6 +6195,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 3,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4723,6 +6222,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -4749,6 +6249,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -4776,6 +6277,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4802,6 +6304,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -4829,6 +6332,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4856,6 +6360,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4883,6 +6388,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4909,6 +6415,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -4936,6 +6443,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4963,6 +6471,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -4990,6 +6499,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5016,6 +6526,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -5043,6 +6554,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5070,6 +6582,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 10,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5097,6 +6610,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5123,6 +6637,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -5150,6 +6665,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5177,6 +6693,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5204,6 +6721,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 24,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5230,6 +6748,7 @@
     }
    },
    "quality": 10000,
+   "airDefense": 10,
    "speedKmPerDay": 60,
    "carriedDays": 4
   },
@@ -5257,6 +6776,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 20,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5284,6 +6804,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 20,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5310,6 +6831,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 20,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -5337,6 +6859,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 20,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5363,6 +6886,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 20,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -5390,6 +6914,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 20,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5417,6 +6942,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 20,
    "speedKmPerDay": 70,
    "carriedDays": 4
   },
@@ -5444,6 +6970,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 20,
    "speedKmPerDay": 70,
    "carriedDays": 4
   },
@@ -5471,6 +6998,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 20,
    "speedKmPerDay": 70,
    "carriedDays": 4
   },
@@ -5498,6 +7026,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 20,
    "speedKmPerDay": 70,
    "carriedDays": 4
   },
@@ -5525,6 +7054,7 @@
     }
    },
    "quality": 9500,
+   "airDefense": 20,
    "speedKmPerDay": 70,
    "carriedDays": 4
   },
@@ -5552,6 +7082,7 @@
     }
    },
    "quality": 9000,
+   "airDefense": 15,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5579,6 +7110,7 @@
     }
    },
    "quality": 9000,
+   "airDefense": 15,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5606,6 +7138,7 @@
     }
    },
    "quality": 9000,
+   "airDefense": 15,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5632,6 +7165,7 @@
     }
    },
    "quality": 9000,
+   "airDefense": 15,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -5658,6 +7192,7 @@
     }
    },
    "quality": 9000,
+   "airDefense": 15,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -5685,6 +7220,7 @@
     }
    },
    "quality": 9000,
+   "airDefense": 15,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5712,6 +7248,7 @@
     }
    },
    "quality": 9000,
+   "airDefense": 15,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5738,6 +7275,7 @@
     }
    },
    "quality": 9000,
+   "airDefense": 15,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -5764,6 +7302,7 @@
     }
    },
    "quality": 9000,
+   "airDefense": 15,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -5790,6 +7329,7 @@
     }
    },
    "quality": 9000,
+   "airDefense": 15,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -5815,6 +7355,7 @@
     }
    },
    "quality": 9000,
+   "airDefense": 15,
    "speedKmPerDay": 60,
    "carriedDays": 4
   },
@@ -5841,6 +7382,7 @@
     }
    },
    "quality": 9000,
+   "airDefense": 15,
    "speedKmPerDay": 65,
    "carriedDays": 4
   },
@@ -5868,6 +7410,7 @@
     }
    },
    "quality": 9000,
+   "airDefense": 15,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5894,6 +7437,7 @@
     }
    },
    "quality": 9100,
+   "airDefense": 16,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -5921,6 +7465,7 @@
     }
    },
    "quality": 9100,
+   "airDefense": 16,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -5947,6 +7492,7 @@
     }
    },
    "quality": 9100,
+   "airDefense": 16,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -5973,6 +7519,7 @@
     }
    },
    "quality": 9100,
+   "airDefense": 16,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -6000,6 +7547,7 @@
     }
    },
    "quality": 9100,
+   "airDefense": 16,
    "speedKmPerDay": 90,
    "carriedDays": 4
   },
@@ -6026,6 +7574,7 @@
     }
    },
    "quality": 9100,
+   "airDefense": 16,
    "speedKmPerDay": 95,
    "carriedDays": 4
   },
@@ -6052,8 +7601,221 @@
     }
    },
    "quality": 9100,
+   "airDefense": 16,
    "speedKmPerDay": 95,
    "carriedDays": 4
+  }
+ ],
+ "aircraft": [
+  {
+   "id": "f-15-eagle",
+   "name": "F-15 Eagle",
+   "airCombat": 95,
+   "groundAttack": 0,
+   "rangeKm": 900
+  },
+  {
+   "id": "f-16-fighting-falcon",
+   "name": "F-16 Fighting Falcon",
+   "airCombat": 80,
+   "groundAttack": 60,
+   "rangeKm": 700
+  },
+  {
+   "id": "f-4e-and-f-4g-phantom-ii",
+   "name": "F-4E and F-4G Phantom II",
+   "airCombat": 60,
+   "groundAttack": 70,
+   "rangeKm": 700
+  },
+  {
+   "id": "f-4e-phantom-ii",
+   "name": "F-4E Phantom II",
+   "airCombat": 60,
+   "groundAttack": 65,
+   "rangeKm": 700
+  },
+  {
+   "id": "a-10-thunderbolt-ii",
+   "name": "A-10 Thunderbolt II",
+   "airCombat": 8,
+   "groundAttack": 85,
+   "rangeKm": 400
+  },
+  {
+   "id": "tornado",
+   "name": "Tornado",
+   "airCombat": 25,
+   "groundAttack": 95,
+   "rangeKm": 900
+  },
+  {
+   "id": "harrier-gr3",
+   "name": "Harrier GR3",
+   "airCombat": 20,
+   "groundAttack": 55,
+   "rangeKm": 300
+  },
+  {
+   "id": "phantom-fgr2",
+   "name": "Phantom FGR2",
+   "airCombat": 60,
+   "groundAttack": 30,
+   "rangeKm": 700
+  },
+  {
+   "id": "cf-104-starfighter",
+   "name": "CF-104 Starfighter",
+   "airCombat": 35,
+   "groundAttack": 45,
+   "rangeKm": 500
+  },
+  {
+   "id": "f-104g-starfighter",
+   "name": "F-104G Starfighter",
+   "airCombat": 35,
+   "groundAttack": 50,
+   "rangeKm": 500
+  },
+  {
+   "id": "f-4f-phantom-ii",
+   "name": "F-4F Phantom II",
+   "airCombat": 55,
+   "groundAttack": 40,
+   "rangeKm": 700
+  },
+  {
+   "id": "alpha-jet",
+   "name": "Alpha Jet",
+   "airCombat": 10,
+   "groundAttack": 35,
+   "rangeKm": 350
+  },
+  {
+   "id": "nf-5-freedom-fighter",
+   "name": "NF-5 Freedom Fighter",
+   "airCombat": 30,
+   "groundAttack": 35,
+   "rangeKm": 350
+  },
+  {
+   "id": "mirage-5",
+   "name": "Mirage 5",
+   "airCombat": 30,
+   "groundAttack": 45,
+   "rangeKm": 550
+  },
+  {
+   "id": "draken",
+   "name": "Draken",
+   "airCombat": 35,
+   "groundAttack": 40,
+   "rangeKm": 500
+  },
+  {
+   "id": "mirage-2000c-and-iiie",
+   "name": "Mirage 2000C and IIIE",
+   "airCombat": 60,
+   "groundAttack": 30,
+   "rangeKm": 650
+  },
+  {
+   "id": "mirage-iiie",
+   "name": "Mirage IIIE",
+   "airCombat": 40,
+   "groundAttack": 40,
+   "rangeKm": 600
+  },
+  {
+   "id": "jaguar",
+   "name": "Jaguar",
+   "airCombat": 20,
+   "groundAttack": 60,
+   "rangeKm": 500
+  },
+  {
+   "id": "mirage-f1c",
+   "name": "Mirage F1C",
+   "airCombat": 58,
+   "groundAttack": 15,
+   "rangeKm": 600
+  },
+  {
+   "id": "mig-23",
+   "name": "MiG-23",
+   "airCombat": 62,
+   "groundAttack": 20,
+   "rangeKm": 650
+  },
+  {
+   "id": "mig-21",
+   "name": "MiG-21",
+   "airCombat": 40,
+   "groundAttack": 20,
+   "rangeKm": 450
+  },
+  {
+   "id": "mig-27",
+   "name": "MiG-27",
+   "airCombat": 15,
+   "groundAttack": 55,
+   "rangeKm": 500
+  },
+  {
+   "id": "su-24",
+   "name": "Su-24",
+   "airCombat": 20,
+   "groundAttack": 90,
+   "rangeKm": 900
+  },
+  {
+   "id": "su-17",
+   "name": "Su-17",
+   "airCombat": 20,
+   "groundAttack": 55,
+   "rangeKm": 550
+  },
+  {
+   "id": "mig-23bn",
+   "name": "MiG-23BN",
+   "airCombat": 20,
+   "groundAttack": 45,
+   "rangeKm": 500
+  },
+  {
+   "id": "su-22",
+   "name": "Su-22",
+   "airCombat": 20,
+   "groundAttack": 55,
+   "rangeKm": 550
+  },
+  {
+   "id": "su-7",
+   "name": "Su-7",
+   "airCombat": 12,
+   "groundAttack": 35,
+   "rangeKm": 350
+  },
+  {
+   "id": "su-25",
+   "name": "Su-25",
+   "airCombat": 10,
+   "groundAttack": 75,
+   "rangeKm": 350
+  },
+  {
+   "id": "lim-6",
+   "name": "Lim-6",
+   "airCombat": 8,
+   "groundAttack": 20,
+   "rangeKm": 300
+  },
+  {
+   "id": "su-20",
+   "name": "Su-20",
+   "airCombat": 20,
+   "groundAttack": 50,
+   "rangeKm": 500
   }
  ],
  "headquarters": [
@@ -6653,6 +8415,1304 @@
    "superior": "csk-f"
   }
  ],
+ "airWings": [
+  {
+   "id": "usa-36-tfw",
+   "name": "36th Tactical Fighter Wing",
+   "shortName": "36 TFW",
+   "country": "usa",
+   "aircraft": "f-15-eagle",
+   "region": "koblenz",
+   "count": 72,
+   "readiness": 7500,
+   "training": 8800,
+   "note": "Base: Bitburg. F-15C/D Eagle. The number of aircraft is from a source."
+  },
+  {
+   "id": "usa-50-tfw",
+   "name": "50th Tactical Fighter Wing",
+   "shortName": "50 TFW",
+   "country": "usa",
+   "aircraft": "f-16-fighting-falcon",
+   "region": "koblenz",
+   "count": 72,
+   "readiness": 7500,
+   "training": 8800,
+   "note": "Base: Hahn. F-16A/B Fighting Falcon. The number of aircraft is an estimate."
+  },
+  {
+   "id": "usa-52-tfw",
+   "name": "52nd Tactical Fighter Wing",
+   "shortName": "52 TFW",
+   "country": "usa",
+   "aircraft": "f-4e-and-f-4g-phantom-ii",
+   "region": "koblenz",
+   "count": 72,
+   "readiness": 7500,
+   "training": 8800,
+   "note": "Base: Spangdahlem. F-4G Wild Weasel and F-4E Phantom II. The number of aircraft is from a source."
+  },
+  {
+   "id": "usa-86-tfw",
+   "name": "86th Tactical Fighter Wing",
+   "shortName": "86 TFW",
+   "country": "usa",
+   "aircraft": "f-4e-phantom-ii",
+   "region": "palatinate",
+   "count": 48,
+   "readiness": 7500,
+   "training": 8800,
+   "note": "Base: Ramstein. F-4E Phantom II. The number of aircraft is an estimate."
+  },
+  {
+   "id": "usa-32-tfs",
+   "name": "32nd Tactical Fighter Squadron",
+   "shortName": "32 TFS",
+   "country": "usa",
+   "aircraft": "f-15-eagle",
+   "region": "holland",
+   "count": 18,
+   "readiness": 7500,
+   "training": 8800,
+   "note": "Base: Soesterberg. F-15C/D Eagle. The number of aircraft is from a source."
+  },
+  {
+   "id": "usa-fol-sembach",
+   "name": "Detachment 1, 81st Tactical Fighter Wing (forward operating location)",
+   "shortName": "FOL Sembach",
+   "country": "usa",
+   "aircraft": "a-10-thunderbolt-ii",
+   "region": "palatinate",
+   "count": 8,
+   "readiness": 7500,
+   "training": 8800,
+   "note": "Base: Sembach. A-10A Thunderbolt II. The number of aircraft is an estimate."
+  },
+  {
+   "id": "usa-fol-leipheim",
+   "name": "81st Tactical Fighter Wing detachment Leipheim (forward operating location)",
+   "shortName": "FOL Leipheim",
+   "country": "usa",
+   "aircraft": "a-10-thunderbolt-ii",
+   "region": "augsburg",
+   "count": 8,
+   "readiness": 7500,
+   "training": 8800,
+   "note": "Base: Leipheim. A-10A Thunderbolt II. The number of aircraft is an estimate."
+  },
+  {
+   "id": "usa-fol-ahlhorn",
+   "name": "81st Tactical Fighter Wing detachment Ahlhorn (forward operating location)",
+   "shortName": "FOL Ahlhorn",
+   "country": "usa",
+   "aircraft": "a-10-thunderbolt-ii",
+   "region": "weser-ems",
+   "count": 8,
+   "readiness": 7500,
+   "training": 8800,
+   "note": "Base: Ahlhorn. A-10A Thunderbolt II. The number of aircraft is from a source."
+  },
+  {
+   "id": "usa-fol-norvenich",
+   "name": "81st Tactical Fighter Wing detachment Nörvenich (forward operating location)",
+   "shortName": "FOL Nörvenich",
+   "country": "usa",
+   "aircraft": "a-10-thunderbolt-ii",
+   "region": "cologne",
+   "count": 8,
+   "readiness": 7500,
+   "training": 8800,
+   "note": "Base: Nörvenich. A-10A Thunderbolt II. The number of aircraft is from a source."
+  },
+  {
+   "id": "uk-raf-bruggen",
+   "name": "RAF Brüggen strike wing (14, 17 and 31 Squadrons)",
+   "shortName": "RAF Brüggen",
+   "country": "gbr",
+   "aircraft": "tornado",
+   "region": "cologne",
+   "count": 36,
+   "readiness": 7500,
+   "training": 8800,
+   "note": "Base: Elmpt (Brüggen). Tornado GR1 (17, 31 Sqn) and Jaguar GR1 (14 Sqn). The number of aircraft is an estimate."
+  },
+  {
+   "id": "uk-raf-laarbruch",
+   "name": "RAF Laarbruch strike and reconnaissance wing (2, 15, 16 and 20 Squadrons)",
+   "shortName": "RAF Laarbruch",
+   "country": "gbr",
+   "aircraft": "tornado",
+   "region": "ruhr",
+   "count": 48,
+   "readiness": 7500,
+   "training": 8800,
+   "note": "Base: Weeze (Laarbruch). Tornado GR1 (15, 16, 20 Sqn) and Jaguar GR1 (2 Sqn, reconnaissance). The number of aircraft is an estimate."
+  },
+  {
+   "id": "uk-raf-gutersloh",
+   "name": "RAF Gütersloh Harrier force (3 and 4 Squadrons)",
+   "shortName": "RAF Gütersloh",
+   "country": "gbr",
+   "aircraft": "harrier-gr3",
+   "region": "paderborn",
+   "count": 32,
+   "readiness": 7500,
+   "training": 8800,
+   "note": "Base: Gütersloh. Harrier GR3. The number of aircraft is an estimate."
+  },
+  {
+   "id": "uk-raf-wildenrath",
+   "name": "RAF Wildenrath air defence wing (19 and 92 Squadrons)",
+   "shortName": "RAF Wildenrath",
+   "country": "gbr",
+   "aircraft": "phantom-fgr2",
+   "region": "cologne",
+   "count": 24,
+   "readiness": 7500,
+   "training": 8800,
+   "note": "Base: Wegberg (Wildenrath). Phantom FGR2. The number of aircraft is an estimate."
+  },
+  {
+   "id": "can-1-cag",
+   "name": "1 Canadian Air Group",
+   "shortName": "1 CAG",
+   "country": "can",
+   "aircraft": "cf-104-starfighter",
+   "region": "black-forest",
+   "count": 32,
+   "readiness": 7500,
+   "training": 8500,
+   "note": "Base: Baden-Söllingen. CF-104 Starfighter, first CF-18 arriving. The number of aircraft is an estimate."
+  },
+  {
+   "id": "frg-jabog-31",
+   "name": "Jagdbombergeschwader 31 \"Boelcke\"",
+   "shortName": "JaboG 31",
+   "country": "frg",
+   "aircraft": "tornado",
+   "region": "cologne",
+   "count": 38,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Nörvenich. Tornado IDS. The number of aircraft is from a source."
+  },
+  {
+   "id": "frg-jabog-32",
+   "name": "Jagdbombergeschwader 32",
+   "shortName": "JaboG 32",
+   "country": "frg",
+   "aircraft": "tornado",
+   "region": "augsburg",
+   "count": 38,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Lechfeld. Tornado IDS. The number of aircraft is from a source."
+  },
+  {
+   "id": "frg-jabog-33",
+   "name": "Jagdbombergeschwader 33",
+   "shortName": "JaboG 33",
+   "country": "frg",
+   "aircraft": "tornado",
+   "region": "koblenz",
+   "count": 38,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Büchel. Tornado IDS (converting from F-104G). The number of aircraft is an estimate."
+  },
+  {
+   "id": "frg-jabog-34",
+   "name": "Jagdbombergeschwader 34",
+   "shortName": "JaboG 34",
+   "country": "frg",
+   "aircraft": "f-104g-starfighter",
+   "region": "augsburg",
+   "count": 36,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Memmingen. F-104G Starfighter. The number of aircraft is an estimate."
+  },
+  {
+   "id": "frg-jabog-35",
+   "name": "Jagdbombergeschwader 35",
+   "shortName": "JaboG 35",
+   "country": "frg",
+   "aircraft": "f-4f-phantom-ii",
+   "region": "palatinate",
+   "count": 34,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Pferdsfeld (Bad Sobernheim). F-4F Phantom II. The number of aircraft is from a source."
+  },
+  {
+   "id": "frg-jabog-36",
+   "name": "Jagdbombergeschwader 36 \"Westfalen\"",
+   "shortName": "JaboG 36",
+   "country": "frg",
+   "aircraft": "f-4f-phantom-ii",
+   "region": "munster",
+   "count": 45,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Rheine-Hopsten. F-4F Phantom II. The number of aircraft is from a source."
+  },
+  {
+   "id": "frg-jabog-38",
+   "name": "Jagdbombergeschwader 38",
+   "shortName": "JaboG 38",
+   "country": "frg",
+   "aircraft": "tornado",
+   "region": "weser-ems",
+   "count": 24,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Jever (Schortens). Tornado IDS. The number of aircraft is from a source."
+  },
+  {
+   "id": "frg-jabog-41",
+   "name": "Jagdbombergeschwader 41",
+   "shortName": "JaboG 41",
+   "country": "frg",
+   "aircraft": "alpha-jet",
+   "region": "schleswig",
+   "count": 44,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Husum. Alpha Jet A. The number of aircraft is from a source."
+  },
+  {
+   "id": "frg-jabog-43",
+   "name": "Jagdbombergeschwader 43",
+   "shortName": "JaboG 43",
+   "country": "frg",
+   "aircraft": "alpha-jet",
+   "region": "weser-ems",
+   "count": 44,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Oldenburg. Alpha Jet A. The number of aircraft is from a source."
+  },
+  {
+   "id": "frg-jabog-49",
+   "name": "Jagdbombergeschwader 49",
+   "shortName": "JaboG 49",
+   "country": "frg",
+   "aircraft": "alpha-jet",
+   "region": "munich",
+   "count": 36,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Fürstenfeldbruck. Alpha Jet A. The number of aircraft is from a source."
+  },
+  {
+   "id": "frg-jg-71",
+   "name": "Jagdgeschwader 71 \"Richthofen\"",
+   "shortName": "JG 71",
+   "country": "frg",
+   "aircraft": "f-4f-phantom-ii",
+   "region": "weser-ems",
+   "count": 34,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Wittmund. F-4F Phantom II. The number of aircraft is from a source."
+  },
+  {
+   "id": "frg-jg-74",
+   "name": "Jagdgeschwader 74 \"Mölders\"",
+   "shortName": "JG 74",
+   "country": "frg",
+   "aircraft": "f-4f-phantom-ii",
+   "region": "augsburg",
+   "count": 34,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Neuburg an der Donau. F-4F Phantom II. The number of aircraft is from a source."
+  },
+  {
+   "id": "frg-mfg-1",
+   "name": "Marinefliegergeschwader 1",
+   "shortName": "MFG 1",
+   "country": "frg",
+   "aircraft": "tornado",
+   "region": "schleswig",
+   "count": 48,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Jagel (Schleswig). Tornado IDS. The number of aircraft is from a source."
+  },
+  {
+   "id": "frg-mfg-2",
+   "name": "Marinefliegergeschwader 2",
+   "shortName": "MFG 2",
+   "country": "frg",
+   "aircraft": "f-104g-starfighter",
+   "region": "schleswig",
+   "count": 40,
+   "readiness": 7500,
+   "training": 8200,
+   "note": "Base: Eggebek. F-104G / RF-104G Starfighter. The number of aircraft is an estimate."
+  },
+  {
+   "id": "nld-vlb-leeuwarden",
+   "name": "Leeuwarden Air Base (322 and 323 Squadrons)",
+   "shortName": "Vlb Leeuwarden",
+   "country": "nld",
+   "aircraft": "f-16-fighting-falcon",
+   "region": "friesland",
+   "count": 36,
+   "readiness": 7500,
+   "training": 8500,
+   "note": "Base: Leeuwarden. F-16A/B Fighting Falcon. The number of aircraft is from a source."
+  },
+  {
+   "id": "nld-vlb-volkel",
+   "name": "Volkel Air Base (306, 311 and 312 Squadrons)",
+   "shortName": "Vlb Volkel",
+   "country": "nld",
+   "aircraft": "f-16-fighting-falcon",
+   "region": "brabant",
+   "count": 27,
+   "readiness": 7500,
+   "training": 8500,
+   "note": "Base: Volkel (Uden). F-16A/B Fighting Falcon. The number of aircraft is from a source."
+  },
+  {
+   "id": "nld-vlb-gilze-rijen",
+   "name": "Gilze-Rijen Air Base (316 Squadron)",
+   "shortName": "Vlb Gilze-Rijen",
+   "country": "nld",
+   "aircraft": "nf-5-freedom-fighter",
+   "region": "brabant",
+   "count": 21,
+   "readiness": 7500,
+   "training": 8500,
+   "note": "Base: Gilze-Rijen. NF-5A/B Freedom Fighter. The number of aircraft is from a source."
+  },
+  {
+   "id": "nld-vlb-eindhoven",
+   "name": "Eindhoven Air Base (314 Squadron)",
+   "shortName": "Vlb Eindhoven",
+   "country": "nld",
+   "aircraft": "nf-5-freedom-fighter",
+   "region": "brabant",
+   "count": 21,
+   "readiness": 7500,
+   "training": 8500,
+   "note": "Base: Eindhoven. NF-5A/B Freedom Fighter. The number of aircraft is from a source."
+  },
+  {
+   "id": "nld-vlb-twenthe",
+   "name": "Twenthe Air Base (313 and 315 Squadrons)",
+   "shortName": "Vlb Twenthe",
+   "country": "nld",
+   "aircraft": "nf-5-freedom-fighter",
+   "region": "gelderland",
+   "count": 42,
+   "readiness": 7500,
+   "training": 8500,
+   "note": "Base: Enschede (Twenthe). NF-5A/B Freedom Fighter. The number of aircraft is from a source."
+  },
+  {
+   "id": "bel-1-wing",
+   "name": "1 Wing (349 and 350 Squadrons)",
+   "shortName": "1 Wing",
+   "country": "bel",
+   "aircraft": "f-16-fighting-falcon",
+   "region": "brussels",
+   "count": 48,
+   "readiness": 7500,
+   "training": 7800,
+   "note": "Base: Beauvechain. F-16A/B Fighting Falcon. The number of aircraft is from a source."
+  },
+  {
+   "id": "bel-2-wing",
+   "name": "2 Wing (2 and 42 Squadrons)",
+   "shortName": "2 Wing",
+   "country": "bel",
+   "aircraft": "mirage-5",
+   "region": "ardennes",
+   "count": 36,
+   "readiness": 7500,
+   "training": 7800,
+   "note": "Base: Florennes. Mirage 5BA (2 Sqn) and Mirage 5BR (42 Sqn). The number of aircraft is an estimate."
+  },
+  {
+   "id": "bel-3-wing",
+   "name": "3 Wing (1 and 8 Squadrons)",
+   "shortName": "3 Wing",
+   "country": "bel",
+   "aircraft": "mirage-5",
+   "region": "liege",
+   "count": 36,
+   "readiness": 7500,
+   "training": 7800,
+   "note": "Base: Bierset (Liège). Mirage 5BA. The number of aircraft is an estimate."
+  },
+  {
+   "id": "bel-10-wing",
+   "name": "10 Wing (23 and 31 Squadrons)",
+   "shortName": "10 Wing",
+   "country": "bel",
+   "aircraft": "f-16-fighting-falcon",
+   "region": "liege",
+   "count": 48,
+   "readiness": 7500,
+   "training": 7800,
+   "note": "Base: Kleine-Brogel. F-16A/B Fighting Falcon. The number of aircraft is from a source."
+  },
+  {
+   "id": "bel-9-wing",
+   "name": "9 Wing (Alpha Jet)",
+   "shortName": "9 Wing",
+   "country": "bel",
+   "aircraft": "alpha-jet",
+   "region": "liege",
+   "count": 32,
+   "readiness": 7500,
+   "training": 7800,
+   "note": "Base: Sint-Truiden (Brustem). Alpha Jet B. The number of aircraft is from a source."
+  },
+  {
+   "id": "dnk-fsn-aalborg",
+   "name": "Aalborg Air Station (Eskadrille 723 and 726)",
+   "shortName": "FSN Aalborg",
+   "country": "dnk",
+   "aircraft": "f-16-fighting-falcon",
+   "region": "north-jutland",
+   "count": 32,
+   "readiness": 7500,
+   "training": 8000,
+   "note": "Base: Aalborg. F-16A/B (723) and F-104G Starfighter (726). The number of aircraft is an estimate."
+  },
+  {
+   "id": "dnk-fsn-karup",
+   "name": "Karup Air Station (Eskadrille 725 and 729)",
+   "shortName": "FSN Karup",
+   "country": "dnk",
+   "aircraft": "draken",
+   "region": "north-jutland",
+   "count": 34,
+   "readiness": 7500,
+   "training": 8000,
+   "note": "Base: Karup. Saab F-35 and RF-35 Draken. The number of aircraft is from a source."
+  },
+  {
+   "id": "dnk-fsn-skrydstrup",
+   "name": "Skrydstrup Air Station (Eskadrille 727 and 730)",
+   "shortName": "FSN Skrydstrup",
+   "country": "dnk",
+   "aircraft": "f-16-fighting-falcon",
+   "region": "south-jutland",
+   "count": 32,
+   "readiness": 7500,
+   "training": 8000,
+   "note": "Base: Skrydstrup (Vojens). F-16A/B Fighting Falcon. The number of aircraft is from a source."
+  },
+  {
+   "id": "fra-ec-2",
+   "name": "2e Escadre de Chasse",
+   "shortName": "EC 2",
+   "country": "fra",
+   "aircraft": "mirage-2000c-and-iiie",
+   "region": "burgundy",
+   "count": 45,
+   "readiness": 7500,
+   "training": 8000,
+   "note": "Base: Dijon-Longvic. Mirage 2000C and Mirage IIIE/B/R (converting). The number of aircraft is an estimate."
+  },
+  {
+   "id": "fra-ec-3",
+   "name": "3e Escadre de Chasse",
+   "shortName": "EC 3",
+   "country": "fra",
+   "aircraft": "mirage-iiie",
+   "region": "lorraine",
+   "count": 45,
+   "readiness": 7500,
+   "training": 8000,
+   "note": "Base: Nancy-Ochey. Mirage IIIE (1/3, 2/3) and Jaguar (3/3). The number of aircraft is an estimate."
+  },
+  {
+   "id": "fra-ec-4",
+   "name": "4e Escadre de Chasse",
+   "shortName": "EC 4",
+   "country": "fra",
+   "aircraft": "mirage-iiie",
+   "region": "burgundy",
+   "count": 30,
+   "readiness": 7500,
+   "training": 8000,
+   "note": "Base: Luxeuil-les-Bains. Mirage IIIE. The number of aircraft is an estimate."
+  },
+  {
+   "id": "fra-ec-7",
+   "name": "7e Escadre de Chasse",
+   "shortName": "EC 7",
+   "country": "fra",
+   "aircraft": "jaguar",
+   "region": "burgundy",
+   "count": 45,
+   "readiness": 7500,
+   "training": 8000,
+   "note": "Base: Saint-Dizier. Jaguar A/E. The number of aircraft is an estimate."
+  },
+  {
+   "id": "fra-ec-11",
+   "name": "11e Escadre de Chasse",
+   "shortName": "EC 11",
+   "country": "fra",
+   "aircraft": "jaguar",
+   "region": "lorraine",
+   "count": 45,
+   "readiness": 7500,
+   "training": 8000,
+   "note": "Base: Toul-Rosières. Jaguar A/E. The number of aircraft is an estimate."
+  },
+  {
+   "id": "fra-ec-12",
+   "name": "12e Escadre de Chasse",
+   "shortName": "EC 12",
+   "country": "fra",
+   "aircraft": "mirage-f1c",
+   "region": "artois",
+   "count": 45,
+   "readiness": 7500,
+   "training": 8000,
+   "note": "Base: Cambrai-Épinoy. Mirage F1C. The number of aircraft is an estimate."
+  },
+  {
+   "id": "fra-ec-13",
+   "name": "13e Escadre de Chasse",
+   "shortName": "EC 13",
+   "country": "fra",
+   "aircraft": "mirage-iiie",
+   "region": "alsace",
+   "count": 45,
+   "readiness": 7500,
+   "training": 8000,
+   "note": "Base: Colmar-Meyenheim. Mirage IIIE (1/13) and Mirage 5F (2/13, 3/13). The number of aircraft is an estimate."
+  },
+  {
+   "id": "fra-ec-30",
+   "name": "30e Escadre de Chasse",
+   "shortName": "EC 30",
+   "country": "fra",
+   "aircraft": "mirage-f1c",
+   "region": "champagne",
+   "count": 45,
+   "readiness": 7500,
+   "training": 8000,
+   "note": "Base: Reims. Mirage F1C. The number of aircraft is from a source."
+  },
+  {
+   "id": "sov-33-iap",
+   "name": "33rd Fighter Aviation Regiment",
+   "shortName": "33 IAP",
+   "country": "ussr",
+   "aircraft": "mig-23",
+   "region": "potsdam",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Wittstock. MiG-23M/ML. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-773-iap",
+   "name": "773rd Fighter Aviation Regiment",
+   "shortName": "773 IAP",
+   "country": "ussr",
+   "aircraft": "mig-21",
+   "region": "rostock",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Damgarten (Ribnitz-Damgarten). MiG-21bis, converting to MiG-23ML/MLD. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-787-iap",
+   "name": "787th Fighter Aviation Regiment",
+   "shortName": "787 IAP",
+   "country": "ussr",
+   "aircraft": "mig-23",
+   "region": "berlin",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Finow (Eberswalde). MiG-23M/ML and MiG-25PD. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-31-gv-iap",
+   "name": "31st Guards Fighter Aviation Regiment",
+   "shortName": "31 Gv IAP",
+   "country": "ussr",
+   "aircraft": "mig-23",
+   "region": "cottbus",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Falkenberg/Elster. MiG-23M. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-85-gv-iap",
+   "name": "85th Guards Fighter Aviation Regiment",
+   "shortName": "85 Gv IAP",
+   "country": "ussr",
+   "aircraft": "mig-23",
+   "region": "halle",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Merseburg. MiG-23M. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-73-gv-iap",
+   "name": "73rd Guards Fighter Aviation Regiment",
+   "shortName": "73 Gv IAP",
+   "country": "ussr",
+   "aircraft": "mig-23",
+   "region": "halle",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Köthen. MiG-23ML. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-35-iap",
+   "name": "35th Fighter Aviation Regiment",
+   "shortName": "35 IAP",
+   "country": "ussr",
+   "aircraft": "mig-23",
+   "region": "magdeburg",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Zerbst. MiG-23ML. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-833-iap",
+   "name": "833rd Fighter Aviation Regiment",
+   "shortName": "833 IAP",
+   "country": "ussr",
+   "aircraft": "mig-23",
+   "region": "potsdam",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Jüterbog (Altes Lager). MiG-23ML/MLD. The number of aircraft is from a source."
+  },
+  {
+   "id": "sov-296-apib",
+   "name": "296th Fighter-Bomber Aviation Regiment",
+   "shortName": "296 APIB",
+   "country": "ussr",
+   "aircraft": "mig-27",
+   "region": "gera",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Altenburg (Nobitz). MiG-27/MiG-27D. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-116-gv-bap",
+   "name": "116th Guards Bomber Aviation Regiment",
+   "shortName": "116 Gv BAP",
+   "country": "ussr",
+   "aircraft": "su-24",
+   "region": "cottbus",
+   "count": 30,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Brand (Briesen). Su-24/Su-24M. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-497-bap",
+   "name": "497th Bomber Aviation Regiment",
+   "shortName": "497 BAP",
+   "country": "ussr",
+   "aircraft": "su-24",
+   "region": "dresden",
+   "count": 30,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Großenhain. Su-24, converting from Su-17M2. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-559-apib",
+   "name": "559th Fighter-Bomber Aviation Regiment",
+   "shortName": "559 APIB",
+   "country": "ussr",
+   "aircraft": "mig-27",
+   "region": "cottbus",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Finsterwalde. MiG-27D/K. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-19-gv-apib",
+   "name": "19th Guards Fighter-Bomber Aviation Regiment",
+   "shortName": "19 Gv APIB",
+   "country": "ussr",
+   "aircraft": "mig-27",
+   "region": "neubrandenburg",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Lärz (Rechlin). MiG-27K/D. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-20-gv-apib",
+   "name": "20th Guards Fighter-Bomber Aviation Regiment",
+   "shortName": "20 Gv APIB",
+   "country": "ussr",
+   "aircraft": "su-17",
+   "region": "berlin",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Templin (Groß Dölln). Su-17M3. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-730-apib",
+   "name": "730th Fighter-Bomber Aviation Regiment",
+   "shortName": "730 APIB",
+   "country": "ussr",
+   "aircraft": "su-17",
+   "region": "potsdam",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Neuruppin. Su-17M/M3. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-159-gv-iap",
+   "name": "159th Guards Fighter Aviation Regiment",
+   "shortName": "159 Gv IAP",
+   "country": "ussr",
+   "aircraft": "mig-21",
+   "region": "szczecin",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Kluczewo (Stargard). MiG-21bis/SMT. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-582-iap",
+   "name": "582nd Fighter Aviation Regiment",
+   "shortName": "582 IAP",
+   "country": "ussr",
+   "aircraft": "mig-21",
+   "region": "szczecin",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Chojna. MiG-21SMT/bis. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-871-iap",
+   "name": "871st Fighter Aviation Regiment",
+   "shortName": "871 IAP",
+   "country": "ussr",
+   "aircraft": "mig-23",
+   "region": "szczecin",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Kołobrzeg (Bagicz). MiG-23M/MLA. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-3-bap",
+   "name": "3rd Bomber Aviation Regiment",
+   "shortName": "3 BAP",
+   "country": "ussr",
+   "aircraft": "su-24",
+   "region": "silesia",
+   "count": 30,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Krzywa. Su-24. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-42-gv-bap",
+   "name": "42nd Guards Bomber Aviation Regiment",
+   "shortName": "42 Gv BAP",
+   "country": "ussr",
+   "aircraft": "su-24",
+   "region": "lubusz",
+   "count": 30,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Żagań. Su-24/Su-24M. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-89-bap",
+   "name": "89th Bomber Aviation Regiment",
+   "shortName": "89 BAP",
+   "country": "ussr",
+   "aircraft": "su-24",
+   "region": "lubusz",
+   "count": 30,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Szprotawa. Su-24. The number of aircraft is an estimate."
+  },
+  {
+   "id": "sov-114-iap",
+   "name": "114th Fighter Aviation Regiment",
+   "shortName": "114 IAP",
+   "country": "ussr",
+   "aircraft": "mig-23",
+   "region": "prague",
+   "count": 45,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Milovice. MiG-23M. The number of aircraft is from a source."
+  },
+  {
+   "id": "sov-236-apib",
+   "name": "236th Fighter-Bomber Aviation Regiment",
+   "shortName": "236 APIB",
+   "country": "ussr",
+   "aircraft": "mig-27",
+   "region": "north-bohemia",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6600,
+   "note": "Base: Mimoň (Hradčany). MiG-27K and MiG-23BM. The number of aircraft is an estimate."
+  },
+  {
+   "id": "gdr-jg-1",
+   "name": "Jagdfliegergeschwader 1 Fritz Schmenkel",
+   "shortName": "JG-1",
+   "country": "gdr",
+   "aircraft": "mig-21",
+   "region": "halle",
+   "count": 40,
+   "readiness": 7500,
+   "training": 6800,
+   "note": "Base: Holzdorf. MiG-21SPS/SPS-K. The number of aircraft is an estimate."
+  },
+  {
+   "id": "gdr-jg-2",
+   "name": "Jagdfliegergeschwader 2 Juri Gagarin",
+   "shortName": "JG-2",
+   "country": "gdr",
+   "aircraft": "mig-21",
+   "region": "neubrandenburg",
+   "count": 40,
+   "readiness": 7500,
+   "training": 6800,
+   "note": "Base: Trollenhagen (Neubrandenburg). MiG-21M and MiG-21SPS-K. The number of aircraft is an estimate."
+  },
+  {
+   "id": "gdr-jg-3",
+   "name": "Jagdfliegergeschwader 3 Wladimir Komarow",
+   "shortName": "JG-3",
+   "country": "gdr",
+   "aircraft": "mig-21",
+   "region": "cottbus",
+   "count": 40,
+   "readiness": 7500,
+   "training": 6800,
+   "note": "Base: Preschen. MiG-21MF. The number of aircraft is an estimate."
+  },
+  {
+   "id": "gdr-jg-7",
+   "name": "Jagdfliegergeschwader 7 Wilhelm Pieck",
+   "shortName": "JG-7",
+   "country": "gdr",
+   "aircraft": "mig-21",
+   "region": "cottbus",
+   "count": 40,
+   "readiness": 7500,
+   "training": 6800,
+   "note": "Base: Drewitz. MiG-21M. The number of aircraft is from a source."
+  },
+  {
+   "id": "gdr-jg-8",
+   "name": "Jagdfliegergeschwader 8 Hermann Matern",
+   "shortName": "JG-8",
+   "country": "gdr",
+   "aircraft": "mig-21",
+   "region": "berlin",
+   "count": 41,
+   "readiness": 7500,
+   "training": 6800,
+   "note": "Base: Marxwalde (Neuhardenberg). MiG-21bis. The number of aircraft is an estimate."
+  },
+  {
+   "id": "gdr-jg-9",
+   "name": "Jagdfliegergeschwader 9 Heinrich Rau",
+   "shortName": "JG-9",
+   "country": "gdr",
+   "aircraft": "mig-23",
+   "region": "rostock",
+   "count": 40,
+   "readiness": 7500,
+   "training": 6800,
+   "note": "Base: Peenemünde. MiG-23MF/ML. The number of aircraft is an estimate."
+  },
+  {
+   "id": "gdr-jbg-37",
+   "name": "Jagdbombenfliegergeschwader 37 Klement Gottwald",
+   "shortName": "JBG-37",
+   "country": "gdr",
+   "aircraft": "mig-23bn",
+   "region": "cottbus",
+   "count": 20,
+   "readiness": 7500,
+   "training": 6800,
+   "note": "Base: Drewitz. MiG-23BN. The number of aircraft is an estimate."
+  },
+  {
+   "id": "gdr-jbg-77",
+   "name": "Jagdbombenfliegergeschwader 77",
+   "shortName": "JBG-77",
+   "country": "gdr",
+   "aircraft": "su-22",
+   "region": "rostock",
+   "count": 24,
+   "readiness": 7500,
+   "training": 6800,
+   "note": "Base: Laage (Rostock). Su-22M4. The number of aircraft is an estimate."
+  },
+  {
+   "id": "csk-1-slp",
+   "name": "1st Fighter Air Regiment",
+   "shortName": "1. slp",
+   "country": "csk",
+   "aircraft": "mig-23",
+   "region": "south-bohemia",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6000,
+   "note": "Base: České Budějovice. MiG-23ML and MiG-21MF. The number of aircraft is an estimate."
+  },
+  {
+   "id": "csk-5-slp",
+   "name": "5th Fighter Air Regiment",
+   "shortName": "5. slp",
+   "country": "csk",
+   "aircraft": "mig-21",
+   "region": "plzen",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6000,
+   "note": "Base: Dobřany (Plzeň-Líně). MiG-21MF/MA (partly MiG-21F-13). The number of aircraft is an estimate."
+  },
+  {
+   "id": "csk-11-slp",
+   "name": "11th Fighter Air Regiment",
+   "shortName": "11. slp",
+   "country": "csk",
+   "aircraft": "mig-23",
+   "region": "north-bohemia",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6000,
+   "note": "Base: Žatec. MiG-23MF and MiG-21PF/PFM. The number of aircraft is an estimate."
+  },
+  {
+   "id": "csk-8-slp",
+   "name": "8th Fighter Air Regiment",
+   "shortName": "8. slp",
+   "country": "csk",
+   "aircraft": "mig-21",
+   "region": "brno",
+   "count": 40,
+   "readiness": 7500,
+   "training": 6000,
+   "note": "Base: Brno (Tuřany). MiG-21PF/PFM. The number of aircraft is from a source."
+  },
+  {
+   "id": "csk-4-slp",
+   "name": "4th Fighter Air Regiment",
+   "shortName": "4. slp",
+   "country": "csk",
+   "aircraft": "mig-21",
+   "region": "east-bohemia",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6000,
+   "note": "Base: Pardubice. MiG-21MF/MA. The number of aircraft is an estimate."
+  },
+  {
+   "id": "csk-9-slp",
+   "name": "9th Fighter Air Regiment",
+   "shortName": "9. slp",
+   "country": "csk",
+   "aircraft": "mig-21",
+   "region": "south-bohemia",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6000,
+   "note": "Base: Bechyně. MiG-21PF/PFM/MF. The number of aircraft is an estimate."
+  },
+  {
+   "id": "csk-6-sbolp",
+   "name": "6th Fighter-Bomber Air Regiment",
+   "shortName": "6. sbolp",
+   "country": "csk",
+   "aircraft": "mig-21",
+   "region": "ostrava",
+   "count": 28,
+   "readiness": 7500,
+   "training": 6000,
+   "note": "Base: Přerov. MiG-21MF. The number of aircraft is an estimate."
+  },
+  {
+   "id": "csk-20-sbolp",
+   "name": "20th Fighter-Bomber Air Regiment",
+   "shortName": "20. sbolp",
+   "country": "csk",
+   "aircraft": "su-7",
+   "region": "brno",
+   "count": 40,
+   "readiness": 7500,
+   "training": 6000,
+   "note": "Base: Náměšť nad Oslavou. Su-7BM/BKL. The number of aircraft is an estimate."
+  },
+  {
+   "id": "csk-28-sbolp",
+   "name": "28th Fighter-Bomber Air Regiment",
+   "shortName": "28. sbolp",
+   "country": "csk",
+   "aircraft": "mig-23bn",
+   "region": "prague",
+   "count": 30,
+   "readiness": 7500,
+   "training": 6000,
+   "note": "Base: Čáslav. MiG-23BN. The number of aircraft is an estimate."
+  },
+  {
+   "id": "csk-30-sbolp",
+   "name": "30th Fighter-Bomber Air Regiment",
+   "shortName": "30. sbolp",
+   "country": "csk",
+   "aircraft": "su-25",
+   "region": "east-bohemia",
+   "count": 36,
+   "readiness": 7500,
+   "training": 6000,
+   "note": "Base: Pardubice. Su-25K, Su-7BM and L-39ZA. The number of aircraft is from a source."
+  },
+  {
+   "id": "pol-1-plm",
+   "name": "1st Fighter Air Regiment Warszawa",
+   "shortName": "1 plm",
+   "country": "pol",
+   "aircraft": "mig-21",
+   "region": "warsaw",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Mińsk Mazowiecki. MiG-21PFM/M. The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-10-plm",
+   "name": "10th Fighter Air Regiment",
+   "shortName": "10 plm",
+   "country": "pol",
+   "aircraft": "mig-21",
+   "region": "lodz",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Łask. MiG-21PF/PFM. The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-26-plm",
+   "name": "26th Fighter Air Regiment",
+   "shortName": "26 plm",
+   "country": "pol",
+   "aircraft": "mig-21",
+   "region": "szczecin",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Zegrze Pomorskie (Koszalin). MiG-21bis and MiG-21MF. The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-28-plm",
+   "name": "28th Fighter Air Regiment",
+   "shortName": "28 plm",
+   "country": "pol",
+   "aircraft": "mig-23",
+   "region": "gdansk",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Słupsk (Redzikowo). MiG-23MF. The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-34-plm",
+   "name": "34th Fighter Air Regiment",
+   "shortName": "34 plm",
+   "country": "pol",
+   "aircraft": "mig-21",
+   "region": "gdansk",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Gdynia (Babie Doły). MiG-21bis. The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-11-plm",
+   "name": "11th Fighter Air Regiment",
+   "shortName": "11 plm",
+   "country": "pol",
+   "aircraft": "mig-21",
+   "region": "silesia",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Wrocław (Strachowice). MiG-21MF. The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-39-plm",
+   "name": "39th Fighter Air Regiment",
+   "shortName": "39 plm",
+   "country": "pol",
+   "aircraft": "mig-21",
+   "region": "upper-silesia",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Mierzęcice (Katowice-Pyrzowice). MiG-21. The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-62-plm",
+   "name": "62nd Fighter Air Regiment",
+   "shortName": "62 plm",
+   "country": "pol",
+   "aircraft": "mig-21",
+   "region": "poznan",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Poznań (Krzesiny). MiG-21PFM. The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-2-plm",
+   "name": "2nd Fighter Air Regiment Kraków",
+   "shortName": "2 plm",
+   "country": "pol",
+   "aircraft": "mig-21",
+   "region": "szczecin",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Goleniów. MiG-21PFM. The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-9-plm",
+   "name": "9th Fighter Air Regiment",
+   "shortName": "9 plm",
+   "country": "pol",
+   "aircraft": "mig-21",
+   "region": "gdansk",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Debrzno. MiG-21M/MF. The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-41-plm",
+   "name": "41st Fighter Air Regiment",
+   "shortName": "41 plm",
+   "country": "pol",
+   "aircraft": "mig-21",
+   "region": "gdansk",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Malbork. MiG-21MF. The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-3-plmb",
+   "name": "3rd Fighter-Bomber Air Regiment",
+   "shortName": "3 plmb",
+   "country": "pol",
+   "aircraft": "su-7",
+   "region": "gdansk",
+   "count": 30,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Bydgoszcz. Su-7BKL/BM. The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-6-plmb",
+   "name": "6th Fighter-Bomber Air Regiment",
+   "shortName": "6 plmb",
+   "country": "pol",
+   "aircraft": "su-22",
+   "region": "poznan",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Piła. Su-22M4, converting from Lim-6bis. The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-8-plmb",
+   "name": "8th Fighter-Bomber Air Regiment",
+   "shortName": "8 plmb",
+   "country": "pol",
+   "aircraft": "lim-6",
+   "region": "szczecin",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Mirosławiec. Lim-6bis (MiG-17 type). The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-40-plmb",
+   "name": "40th Fighter-Bomber Air Regiment",
+   "shortName": "40 plmb",
+   "country": "pol",
+   "aircraft": "lim-6",
+   "region": "szczecin",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Świdwin. Lim-5M (MiG-17 type). The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-45-plmb",
+   "name": "45th Fighter-Bomber Air Regiment",
+   "shortName": "45 plmb",
+   "country": "pol",
+   "aircraft": "lim-6",
+   "region": "lubusz",
+   "count": 36,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Babimost. Lim-6bis (MiG-17 type). The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-7-plbr",
+   "name": "7th Bomber-Reconnaissance Air Regiment",
+   "shortName": "7 plbr",
+   "country": "pol",
+   "aircraft": "su-20",
+   "region": "poznan",
+   "count": 24,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Powidz. Su-20 (and first Su-22M4). The number of aircraft is an estimate."
+  },
+  {
+   "id": "pol-7-plmb-mw",
+   "name": "7th Naval Fighter-Bomber Air Regiment",
+   "shortName": "7 plmb MW",
+   "country": "pol",
+   "aircraft": "lim-6",
+   "region": "gdansk",
+   "count": 39,
+   "readiness": 7500,
+   "training": 5700,
+   "note": "Base: Siemirowice (Cewice). Lim-6bis (MiG-17 type). The number of aircraft is from a search excerpt."
+  }
+ ],
  "formations": [
   {
    "id": "usa-3-arm",
@@ -6664,6 +9724,7 @@
    "region": "frankfurt",
    "note": "Peacetime garrison: Frankfurt am Main. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9500,
    "organization": 9500,
    "morale": 7600,
@@ -6682,6 +9743,7 @@
    "region": "palatinate",
    "note": "Peacetime garrison: Bad Kreuznach. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9200,
    "organization": 9500,
    "morale": 7600,
@@ -6700,6 +9762,7 @@
    "region": "fulda",
    "note": "Peacetime garrison: Fulda. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9800,
    "organization": 9500,
    "morale": 7600,
@@ -6718,6 +9781,7 @@
    "region": "nuremberg",
    "note": "Peacetime garrison: Ansbach. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9400,
    "organization": 9500,
    "morale": 7600,
@@ -6736,6 +9800,7 @@
    "region": "wurzburg",
    "note": "Peacetime garrison: Wuerzburg. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9500,
    "organization": 9500,
    "morale": 7600,
@@ -6754,6 +9819,7 @@
    "region": "stuttgart",
    "note": "Peacetime garrison: Goeppingen. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9000,
    "organization": 9500,
    "morale": 7600,
@@ -6772,6 +9838,7 @@
    "region": "nuremberg",
    "note": "Peacetime garrison: Nuremberg. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9700,
    "organization": 9500,
    "morale": 7600,
@@ -6790,6 +9857,7 @@
    "region": "bremen",
    "note": "Peacetime garrison: Garlstedt. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9000,
    "organization": 9500,
    "morale": 7600,
@@ -6807,6 +9875,7 @@
    "region": "west-berlin",
    "note": "Peacetime garrison: West Berlin (Dahlem). Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8800,
    "organization": 9300,
    "morale": 7600,
@@ -6825,6 +9894,7 @@
    "region": "bremen",
    "note": "Peacetime garrison: Verden an der Aller. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8800,
    "organization": 9300,
    "morale": 8000,
@@ -6843,6 +9913,7 @@
    "region": "paderborn",
    "note": "Peacetime garrison: Soest. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8600,
    "organization": 9100,
    "morale": 8000,
@@ -6861,6 +9932,7 @@
    "region": "paderborn",
    "note": "Peacetime garrison: Herford. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8700,
    "organization": 9200,
    "morale": 8000,
@@ -6878,6 +9950,7 @@
    "region": "west-berlin",
    "note": "Peacetime garrison: West Berlin (Charlottenburg). Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8500,
    "organization": 9000,
    "morale": 8000,
@@ -6896,6 +9969,7 @@
    "region": "paderborn",
    "note": "Peacetime garrison: Soest. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8800,
    "organization": 9300,
    "morale": 8000,
@@ -6914,6 +9988,7 @@
    "region": "black-forest",
    "note": "Peacetime garrison: Lahr. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8800,
    "organization": 9300,
    "morale": 7800,
@@ -6932,6 +10007,7 @@
    "region": "hannover",
    "note": "Peacetime garrison: Hannover. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9500,
    "organization": 9500,
    "morale": 7800,
@@ -6950,6 +10026,7 @@
    "region": "bremen",
    "note": "Peacetime garrison: Buxtehude. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9600,
    "organization": 9500,
    "morale": 7800,
@@ -6968,6 +10045,7 @@
    "region": "ruhr",
    "note": "Peacetime garrison: Unna. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9500,
    "organization": 9500,
    "morale": 7800,
@@ -6986,6 +10064,7 @@
    "region": "weser-ems",
    "note": "Peacetime garrison: Oldenburg. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9300,
    "organization": 9500,
    "morale": 7800,
@@ -7004,6 +10083,7 @@
    "region": "upper-palatinate",
    "note": "Peacetime garrison: Regensburg. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9300,
    "organization": 9500,
    "morale": 7800,
@@ -7022,6 +10102,7 @@
    "region": "stuttgart",
    "note": "Peacetime garrison: Sigmaringen. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9500,
    "organization": 9500,
    "morale": 7800,
@@ -7040,6 +10121,7 @@
    "region": "munich",
    "note": "Peacetime garrison: Garmisch-Partenkirchen. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9300,
    "organization": 9500,
    "morale": 7800,
@@ -7058,6 +10140,7 @@
    "region": "mannheim",
    "note": "Peacetime garrison: Bruchsal. Strength is an estimate.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9200,
    "organization": 9500,
    "morale": 7800,
@@ -7076,6 +10159,7 @@
    "region": "kassel",
    "note": "Peacetime garrison: Kassel. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9400,
    "organization": 9500,
    "morale": 7800,
@@ -7094,6 +10178,7 @@
    "region": "koblenz",
    "note": "Peacetime garrison: Diez. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9500,
    "organization": 9500,
    "morale": 7800,
@@ -7112,6 +10197,7 @@
    "region": "wurzburg",
    "note": "Peacetime garrison: Veitshöchheim. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9400,
    "organization": 9500,
    "morale": 7800,
@@ -7130,6 +10216,7 @@
    "region": "holstein",
    "note": "Peacetime garrison: Neumünster. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9500,
    "organization": 9500,
    "morale": 7800,
@@ -7148,6 +10235,7 @@
    "region": "holstein",
    "note": "Peacetime garrison: Eutin. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 6800,
    "organization": 7300,
    "morale": 7800,
@@ -7164,8 +10252,9 @@
    "template": "frg-reserve-brigade-2",
    "headquarters": "terr-n",
    "region": "weser-ems",
-   "note": "Peacetime garrison: Lingen. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Lingen. In peace about 56% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 5600,
    "readiness": 5000,
    "organization": 6000,
    "morale": 7800,
@@ -7182,8 +10271,9 @@
    "template": "frg-reserve-brigade-2",
    "headquarters": "terr-n",
    "region": "cologne",
-   "note": "Peacetime garrison: Düren. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Düren. In peace about 56% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 5600,
    "readiness": 5000,
    "organization": 6000,
    "morale": 7800,
@@ -7200,8 +10290,9 @@
    "template": "frg-reserve-brigade-2",
    "headquarters": "terr-s",
    "region": "palatinate",
-   "note": "Peacetime garrison: Trier. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Trier. In peace about 56% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 5600,
    "readiness": 4800,
    "organization": 6000,
    "morale": 7800,
@@ -7218,8 +10309,9 @@
    "template": "frg-reserve-brigade-2",
    "headquarters": "terr-s",
    "region": "stuttgart",
-   "note": "Peacetime garrison: Böblingen. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Böblingen. In peace about 56% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 5600,
    "readiness": 4800,
    "organization": 6000,
    "morale": 7800,
@@ -7238,6 +10330,7 @@
    "region": "nuremberg",
    "note": "Peacetime garrison: Neuburg an der Donau. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 7200,
    "organization": 7700,
    "morale": 7800,
@@ -7256,6 +10349,7 @@
    "region": "palatinate",
    "note": "Peacetime garrison: Trier. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8800,
    "organization": 9300,
    "morale": 7400,
@@ -7274,6 +10368,7 @@
    "region": "black-forest",
    "note": "Peacetime garrison: Freiburg im Breisgau. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8800,
    "organization": 9300,
    "morale": 7400,
@@ -7292,6 +10387,7 @@
    "region": "palatinate",
    "note": "Peacetime garrison: Landau in der Pfalz. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8800,
    "organization": 9300,
    "morale": 7400,
@@ -7310,6 +10406,7 @@
    "region": "burgundy",
    "note": "Peacetime garrison: Besançon. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8000,
    "organization": 8500,
    "morale": 7400,
@@ -7328,6 +10425,7 @@
    "region": "paris",
    "note": "Peacetime garrison: Versailles. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8000,
    "organization": 8500,
    "morale": 7400,
@@ -7346,6 +10444,7 @@
    "region": "champagne",
    "note": "Peacetime garrison: Châlons-sur-Marne. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8000,
    "organization": 8500,
    "morale": 7400,
@@ -7364,6 +10463,7 @@
    "region": "artois",
    "note": "Peacetime garrison: Amiens. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 7200,
    "organization": 7700,
    "morale": 7400,
@@ -7382,6 +10482,7 @@
    "region": "lorraine",
    "note": "Peacetime garrison: Nancy. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 7800,
    "organization": 8300,
    "morale": 7400,
@@ -7399,6 +10500,7 @@
    "region": "west-berlin",
    "note": "Peacetime garrison: West Berlin (Wittenau). Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8500,
    "organization": 9000,
    "morale": 7400,
@@ -7417,6 +10519,7 @@
    "region": "liege",
    "note": "Peacetime garrison: Liège. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 6500,
    "organization": 7000,
    "morale": 6600,
@@ -7435,6 +10538,7 @@
    "region": "ruhr",
    "note": "Peacetime garrison: Neheim-Hüsten. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8000,
    "organization": 8500,
    "morale": 6600,
@@ -7451,8 +10555,9 @@
    "template": "bel-reserve-brigade",
    "headquarters": "i-be",
    "region": "liege",
-   "note": "Peacetime garrison: Hasselt. Shown filled, though only part of its people served in peace. Strength is an estimate.",
+   "note": "Peacetime garrison: Hasselt. In peace about 10% of its people serve. Strength is an estimate.",
    "strength": 9000,
+   "peacetimeManning": 1000,
    "readiness": 3000,
    "organization": 6000,
    "morale": 6600,
@@ -7469,8 +10574,9 @@
    "template": "bel-reserve-brigade-2",
    "headquarters": "i-be",
    "region": "liege",
-   "note": "Peacetime garrison: Liège. Shown filled, though only part of its people served in peace. Strength is an estimate.",
+   "note": "Peacetime garrison: Liège. In peace about 10% of its people serve. Strength is an estimate.",
    "strength": 9000,
+   "peacetimeManning": 1000,
    "readiness": 2800,
    "organization": 6000,
    "morale": 6600,
@@ -7487,8 +10593,9 @@
    "template": "nld-mechanized-division",
    "headquarters": "i-nl",
    "region": "gelderland",
-   "note": "Peacetime garrison: Schaarsbergen (Arnhem). Strength is partly estimated.",
+   "note": "Peacetime garrison: Schaarsbergen (Arnhem). In peace about 68% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 6800,
    "readiness": 6800,
    "organization": 7300,
    "morale": 6900,
@@ -7505,8 +10612,9 @@
    "template": "nld-mechanized-division-2",
    "headquarters": "i-nl",
    "region": "gelderland",
-   "note": "Peacetime garrison: Harderwijk. Strength is partly estimated.",
+   "note": "Peacetime garrison: Harderwijk. In peace about 68% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 6800,
    "readiness": 6800,
    "organization": 7300,
    "morale": 6900,
@@ -7525,6 +10633,7 @@
    "region": "bremen",
    "note": "Peacetime garrison: Seedorf. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9200,
    "organization": 9500,
    "morale": 6900,
@@ -7541,8 +10650,9 @@
    "template": "nld-reserve-division",
    "headquarters": "i-nl",
    "region": "gelderland",
-   "note": "Peacetime garrison: Stroe. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Stroe. In peace about 10% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 1000,
    "readiness": 3500,
    "organization": 6000,
    "morale": 6900,
@@ -7559,8 +10669,9 @@
    "template": "nld-reserve-brigade",
    "headquarters": "i-nl",
    "region": "gelderland",
-   "note": "Peacetime garrison: Stroe. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Stroe. In peace about 10% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 1000,
    "readiness": 2500,
    "organization": 6000,
    "morale": 6900,
@@ -7577,8 +10688,9 @@
    "template": "dnk-mechanized-division",
    "headquarters": "dk-west",
    "region": "south-jutland",
-   "note": "Peacetime garrison: Fredericia. Strength is partly estimated.",
+   "note": "Peacetime garrison: Fredericia. In peace about 60% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 6000,
    "readiness": 6000,
    "organization": 6500,
    "morale": 7100,
@@ -7595,8 +10707,9 @@
    "template": "dnk-mechanized-brigade",
    "headquarters": "dk-east",
    "region": "zealand",
-   "note": "Peacetime garrison: Ringsted. Strength is partly estimated.",
+   "note": "Peacetime garrison: Ringsted. In peace about 60% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 6000,
    "readiness": 6500,
    "organization": 7000,
    "morale": 7100,
@@ -7613,8 +10726,9 @@
    "template": "dnk-mechanized-brigade-2",
    "headquarters": "dk-east",
    "region": "zealand",
-   "note": "Peacetime garrison: Vordingborg. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Vordingborg. In peace about 60% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 6000,
    "readiness": 5800,
    "organization": 6300,
    "morale": 7100,
@@ -7633,6 +10747,7 @@
    "region": "leipzig",
    "note": "Peacetime garrison: Riesa. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9200,
    "organization": 9500,
    "morale": 7300,
@@ -7651,6 +10766,7 @@
    "region": "dresden",
    "note": "Peacetime garrison: Dresden. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9500,
    "organization": 9500,
    "morale": 7300,
@@ -7669,6 +10785,7 @@
    "region": "leipzig",
    "note": "Peacetime garrison: Grimma. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9200,
    "organization": 9500,
    "morale": 7300,
@@ -7687,6 +10804,7 @@
    "region": "neubrandenburg",
    "note": "Peacetime garrison: Neustrelitz. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9000,
    "organization": 9500,
    "morale": 7300,
@@ -7705,6 +10823,7 @@
    "region": "potsdam",
    "note": "Peacetime garrison: Perleberg. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8800,
    "organization": 9300,
    "morale": 7300,
@@ -7723,6 +10842,7 @@
    "region": "schwerin",
    "note": "Peacetime garrison: Schwerin. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9000,
    "organization": 9500,
    "morale": 7300,
@@ -7741,6 +10861,7 @@
    "region": "altmark",
    "note": "Peacetime garrison: Stendal. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8800,
    "organization": 9300,
    "morale": 7300,
@@ -7759,6 +10880,7 @@
    "region": "magdeburg",
    "note": "Peacetime garrison: Rosslau. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9300,
    "organization": 9500,
    "morale": 7300,
@@ -7777,6 +10899,7 @@
    "region": "magdeburg",
    "note": "Peacetime garrison: Altengrabow. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9500,
    "organization": 9500,
    "morale": 7300,
@@ -7795,6 +10918,7 @@
    "region": "potsdam",
    "note": "Peacetime garrison: Neuruppin. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9200,
    "organization": 9500,
    "morale": 7300,
@@ -7813,6 +10937,7 @@
    "region": "magdeburg",
    "note": "Peacetime garrison: Hillersleben. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9500,
    "organization": 9500,
    "morale": 7300,
@@ -7831,6 +10956,7 @@
    "region": "halle",
    "note": "Peacetime garrison: Halle. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9300,
    "organization": 9500,
    "morale": 7300,
@@ -7849,6 +10975,7 @@
    "region": "erfurt",
    "note": "Peacetime garrison: Ohrdruf. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9500,
    "organization": 9500,
    "morale": 7300,
@@ -7867,6 +10994,7 @@
    "region": "halle",
    "note": "Peacetime garrison: Naumburg. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9300,
    "organization": 9500,
    "morale": 7300,
@@ -7885,6 +11013,7 @@
    "region": "gera",
    "note": "Peacetime garrison: Jena. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9500,
    "organization": 9500,
    "morale": 7300,
@@ -7903,6 +11032,7 @@
    "region": "berlin",
    "note": "Peacetime garrison: Vogelsang. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8800,
    "organization": 9300,
    "morale": 7300,
@@ -7921,6 +11051,7 @@
    "region": "potsdam",
    "note": "Peacetime garrison: Jueterbog. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8800,
    "organization": 9300,
    "morale": 7300,
@@ -7939,6 +11070,7 @@
    "region": "potsdam",
    "note": "Peacetime garrison: Krampnitz (Potsdam). Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8800,
    "organization": 9300,
    "morale": 7300,
@@ -7957,6 +11089,7 @@
    "region": "berlin",
    "note": "Peacetime garrison: Bernau. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8600,
    "organization": 9100,
    "morale": 7300,
@@ -7975,6 +11108,7 @@
    "region": "berlin",
    "note": "Peacetime garrison: Berlin-Karlshorst. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9000,
    "organization": 9500,
    "morale": 7300,
@@ -7993,6 +11127,7 @@
    "region": "szczecin",
    "note": "Peacetime garrison: Borne Sulinowo. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 7500,
    "organization": 8000,
    "morale": 7300,
@@ -8011,6 +11146,7 @@
    "region": "silesia",
    "note": "Peacetime garrison: Swietoszow. Strength is an estimate.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8000,
    "organization": 8500,
    "morale": 7300,
@@ -8029,6 +11165,7 @@
    "region": "prague",
    "note": "Peacetime garrison: Milovice. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8600,
    "organization": 9100,
    "morale": 7300,
@@ -8047,6 +11184,7 @@
    "region": "prague",
    "note": "Peacetime garrison: Mlada Boleslav. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8400,
    "organization": 8900,
    "morale": 7300,
@@ -8065,6 +11203,7 @@
    "region": "slovakia",
    "note": "Peacetime garrison: Zvolen. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8000,
    "organization": 8500,
    "morale": 7300,
@@ -8083,6 +11222,7 @@
    "region": "ostrava",
    "note": "Peacetime garrison: Bruntal. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8300,
    "organization": 8800,
    "morale": 7300,
@@ -8101,6 +11241,7 @@
    "region": "east-bohemia",
    "note": "Peacetime garrison: Vysoke Myto. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 8200,
    "organization": 8700,
    "morale": 7300,
@@ -8119,6 +11260,7 @@
    "region": "cottbus",
    "note": "Peacetime garrison: Cottbus. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 10000,
    "readiness": 9200,
    "organization": 9500,
    "morale": 7300,
@@ -8135,8 +11277,9 @@
    "template": "gdr-mechanized-division",
    "headquarters": "gdr-b",
    "region": "potsdam",
-   "note": "Peacetime garrison: Potsdam. Strength is partly estimated.",
+   "note": "Peacetime garrison: Potsdam. In peace about 70% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7000,
    "readiness": 9400,
    "organization": 9500,
    "morale": 6700,
@@ -8153,8 +11296,9 @@
    "template": "gdr-mechanized-division-2",
    "headquarters": "gdr-5",
    "region": "schwerin",
-   "note": "Peacetime garrison: Schwerin. Strength is partly estimated.",
+   "note": "Peacetime garrison: Schwerin. In peace about 74% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7400,
    "readiness": 9400,
    "organization": 9500,
    "morale": 6700,
@@ -8171,8 +11315,9 @@
    "template": "gdr-tank-division",
    "headquarters": "gdr-5",
    "region": "rostock",
-   "note": "Peacetime garrison: Eggesin. Strength is partly estimated.",
+   "note": "Peacetime garrison: Eggesin. In peace about 71% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7100,
    "readiness": 9600,
    "organization": 9500,
    "morale": 6700,
@@ -8189,8 +11334,9 @@
    "template": "gdr-mechanized-division-3",
    "headquarters": "gdr-3",
    "region": "erfurt",
-   "note": "Peacetime garrison: Erfurt. Strength is partly estimated.",
+   "note": "Peacetime garrison: Erfurt. In peace about 71% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7100,
    "readiness": 9400,
    "organization": 9500,
    "morale": 6700,
@@ -8207,8 +11353,9 @@
    "template": "gdr-tank-division-2",
    "headquarters": "gdr-3",
    "region": "dresden",
-   "note": "Peacetime garrison: Dresden. Strength is partly estimated.",
+   "note": "Peacetime garrison: Dresden. In peace about 72% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7200,
    "readiness": 9500,
    "organization": 9500,
    "morale": 6700,
@@ -8225,8 +11372,9 @@
    "template": "gdr-mechanized-division-4",
    "headquarters": "gdr-3",
    "region": "halle",
-   "note": "Peacetime garrison: Halle. Strength is partly estimated.",
+   "note": "Peacetime garrison: Halle. In peace about 74% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7400,
    "readiness": 9400,
    "organization": 9500,
    "morale": 6700,
@@ -8243,8 +11391,9 @@
    "template": "gdr-reserve-division",
    "headquarters": "gdr-3",
    "region": "dresden",
-   "note": "Peacetime garrison: Weisskeissel. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Weisskeissel. In peace about 10% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 1000,
    "readiness": 2800,
    "organization": 6000,
    "morale": 6700,
@@ -8261,8 +11410,9 @@
    "template": "gdr-reserve-division-2",
    "headquarters": "gdr-3",
    "region": "karl-marx-stadt",
-   "note": "Peacetime garrison: Schneeberg. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Schneeberg. In peace about 12% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 1200,
    "readiness": 2800,
    "organization": 6000,
    "morale": 6700,
@@ -8279,8 +11429,9 @@
    "template": "gdr-reserve-division-3",
    "headquarters": "gdr-3",
    "region": "leipzig",
-   "note": "Peacetime garrison: Delitzsch. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Delitzsch. In peace about 10% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 1000,
    "readiness": 2800,
    "organization": 6000,
    "morale": 6700,
@@ -8297,8 +11448,9 @@
    "template": "gdr-reserve-division-4",
    "headquarters": "gdr-5",
    "region": "magdeburg",
-   "note": "Peacetime garrison: Burg. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Burg. In peace about 16% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 1600,
    "readiness": 3800,
    "organization": 6000,
    "morale": 6700,
@@ -8315,8 +11467,9 @@
    "template": "gdr-reserve-division-5",
    "headquarters": "gdr-5",
    "region": "rostock",
-   "note": "Peacetime garrison: Karpin. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Karpin. In peace about 13% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 1300,
    "readiness": 2800,
    "organization": 6000,
    "morale": 6700,
@@ -8333,8 +11486,9 @@
    "template": "pol-mechanized-division",
    "headquarters": "pol-1",
    "region": "szczecin",
-   "note": "Peacetime garrison: Koszalin. Strength is partly estimated.",
+   "note": "Peacetime garrison: Koszalin. In peace about 79% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7900,
    "readiness": 7800,
    "organization": 8300,
    "morale": 5700,
@@ -8351,8 +11505,9 @@
    "template": "pol-mechanized-division-2",
    "headquarters": "pol-1",
    "region": "szczecin",
-   "note": "Peacetime garrison: Szczecin. Strength is partly estimated.",
+   "note": "Peacetime garrison: Szczecin. In peace about 79% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7900,
    "readiness": 8500,
    "organization": 9000,
    "morale": 5700,
@@ -8369,8 +11524,9 @@
    "template": "pol-mechanized-division-3",
    "headquarters": "pol-1",
    "region": "gdansk",
-   "note": "Peacetime garrison: Olsztyn, just off the map. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Olsztyn, just off the map. In peace about 47% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 4700,
    "readiness": 4700,
    "organization": 6000,
    "morale": 5700,
@@ -8387,8 +11543,9 @@
    "template": "pol-tank-division",
    "headquarters": "pol-1",
    "region": "gdansk",
-   "note": "Peacetime garrison: Elblag, just off the map. Strength is partly estimated.",
+   "note": "Peacetime garrison: Elblag, just off the map. In peace about 76% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7600,
    "readiness": 8200,
    "organization": 8700,
    "morale": 5700,
@@ -8405,8 +11562,9 @@
    "template": "pol-tank-division-2",
    "headquarters": "pol-1",
    "region": "szczecin",
-   "note": "Peacetime garrison: Szczecinek. Strength is partly estimated.",
+   "note": "Peacetime garrison: Szczecinek. In peace about 77% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7700,
    "readiness": 9000,
    "organization": 9500,
    "morale": 5700,
@@ -8423,8 +11581,9 @@
    "template": "pol-mechanized-division-4",
    "headquarters": "pol-2",
    "region": "silesia",
-   "note": "Peacetime garrison: Nysa. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Nysa. In peace about 50% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 5000,
    "readiness": 5000,
    "organization": 6000,
    "morale": 5700,
@@ -8441,8 +11600,9 @@
    "template": "pol-mechanized-division-5",
    "headquarters": "pol-2",
    "region": "lubusz",
-   "note": "Peacetime garrison: Krosno Odrzanskie. Strength is partly estimated.",
+   "note": "Peacetime garrison: Krosno Odrzanskie. In peace about 79% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7900,
    "readiness": 8200,
    "organization": 8700,
    "morale": 5700,
@@ -8459,8 +11619,9 @@
    "template": "pol-tank-division-3",
    "headquarters": "pol-2",
    "region": "lubusz",
-   "note": "Peacetime garrison: Gubin. Strength is partly estimated.",
+   "note": "Peacetime garrison: Gubin. In peace about 77% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7700,
    "readiness": 8500,
    "organization": 9000,
    "morale": 5700,
@@ -8477,8 +11638,9 @@
    "template": "pol-tank-division-4",
    "headquarters": "pol-2",
    "region": "silesia",
-   "note": "Peacetime garrison: Opole. Strength is partly estimated.",
+   "note": "Peacetime garrison: Opole. In peace about 76% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7600,
    "readiness": 8000,
    "organization": 8500,
    "morale": 5700,
@@ -8495,8 +11657,9 @@
    "template": "pol-tank-division-5",
    "headquarters": "pol-2",
    "region": "lubusz",
-   "note": "Peacetime garrison: Zagan. Strength is partly estimated.",
+   "note": "Peacetime garrison: Zagan. In peace about 77% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7700,
    "readiness": 9200,
    "organization": 9500,
    "morale": 5700,
@@ -8513,8 +11676,9 @@
    "template": "pol-airborne-division",
    "headquarters": "pol-f",
    "region": "upper-silesia",
-   "note": "Peacetime garrison: Krakow. Strength is partly estimated.",
+   "note": "Peacetime garrison: Krakow. In peace about 78% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7800,
    "readiness": 9000,
    "organization": 9500,
    "morale": 5700,
@@ -8531,8 +11695,9 @@
    "template": "pol-infantry-division",
    "headquarters": "pol-f",
    "region": "gdansk",
-   "note": "Peacetime garrison: Gdansk. Strength is partly estimated.",
+   "note": "Peacetime garrison: Gdansk. In peace about 78% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7800,
    "readiness": 8000,
    "organization": 8500,
    "morale": 5700,
@@ -8549,8 +11714,9 @@
    "template": "pol-mechanized-division-6",
    "headquarters": "pol-f",
    "region": "warsaw",
-   "note": "Peacetime garrison: Legionowo. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Legionowo. In peace about 46% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 4600,
    "readiness": 4600,
    "organization": 6000,
    "morale": 5700,
@@ -8567,8 +11733,9 @@
    "template": "csk-tank-division",
    "headquarters": "csk-1",
    "region": "prague",
-   "note": "Peacetime garrison: Slany. Strength is partly estimated.",
+   "note": "Peacetime garrison: Slany. In peace about 84% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 8400,
    "readiness": 9000,
    "organization": 9500,
    "morale": 5800,
@@ -8585,8 +11752,9 @@
    "template": "csk-mechanized-division",
    "headquarters": "csk-1",
    "region": "plzen",
-   "note": "Peacetime garrison: Susice. Strength is partly estimated.",
+   "note": "Peacetime garrison: Susice. In peace about 77% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7700,
    "readiness": 9000,
    "organization": 9500,
    "morale": 5800,
@@ -8603,8 +11771,9 @@
    "template": "csk-mechanized-division",
    "headquarters": "csk-1",
    "region": "plzen",
-   "note": "Peacetime garrison: Plzen. Strength is partly estimated.",
+   "note": "Peacetime garrison: Plzen. In peace about 78% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7800,
    "readiness": 9200,
    "organization": 9500,
    "morale": 5800,
@@ -8621,8 +11790,9 @@
    "template": "csk-mechanized-division",
    "headquarters": "csk-1",
    "region": "plzen",
-   "note": "Peacetime garrison: Karlovy Vary. Strength is partly estimated.",
+   "note": "Peacetime garrison: Karlovy Vary. In peace about 80% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 8000,
    "readiness": 9200,
    "organization": 9500,
    "morale": 5800,
@@ -8639,8 +11809,9 @@
    "template": "csk-tank-division-2",
    "headquarters": "csk-4",
    "region": "brno",
-   "note": "Peacetime garrison: Havlickuv Brod. Strength is partly estimated.",
+   "note": "Peacetime garrison: Havlickuv Brod. In peace about 51% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 5100,
    "readiness": 7500,
    "organization": 8000,
    "morale": 5800,
@@ -8657,8 +11828,9 @@
    "template": "csk-tank-division-3",
    "headquarters": "csk-4",
    "region": "south-bohemia",
-   "note": "Peacetime garrison: Tabor. Strength is partly estimated.",
+   "note": "Peacetime garrison: Tabor. In peace about 70% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 7000,
    "readiness": 8000,
    "organization": 8500,
    "morale": 5800,
@@ -8675,8 +11847,9 @@
    "template": "csk-mechanized-division-2",
    "headquarters": "csk-4",
    "region": "south-bohemia",
-   "note": "Peacetime garrison: Ceske Budejovice. Strength is partly estimated.",
+   "note": "Peacetime garrison: Ceske Budejovice. In peace about 62% of its people serve. Strength is partly estimated.",
    "strength": 9500,
+   "peacetimeManning": 6200,
    "readiness": 7800,
    "organization": 8300,
    "morale": 5800,
@@ -8693,8 +11866,9 @@
    "template": "csk-mechanized-division-2",
    "headquarters": "csk-4",
    "region": "brno",
-   "note": "Peacetime garrison: Kromeriz. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Kromeriz. In peace about 40% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 4000,
    "readiness": 4000,
    "organization": 6000,
    "morale": 5800,
@@ -8711,8 +11885,9 @@
    "template": "csk-tank-division-4",
    "headquarters": "csk-e",
    "region": "bratislava",
-   "note": "Peacetime garrison: Topolcany. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Topolcany. In peace about 51% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 5100,
    "readiness": 4500,
    "organization": 6000,
    "morale": 5800,
@@ -8729,8 +11904,9 @@
    "template": "csk-tank-division-5",
    "headquarters": "csk-e",
    "region": "slovakia",
-   "note": "Peacetime garrison: Presov. Shown filled, though only part of its people served in peace. Strength is partly estimated.",
+   "note": "Peacetime garrison: Presov. In peace about 51% of its people serve. Strength is partly estimated.",
    "strength": 9000,
+   "peacetimeManning": 5100,
    "readiness": 4200,
    "organization": 6000,
    "morale": 5800,

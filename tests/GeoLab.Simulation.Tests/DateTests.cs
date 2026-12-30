@@ -38,12 +38,12 @@ public class DateTests
     }
 
     [Theory]
-    [InlineData("1985-05-01T04:00", "1 May 1985", "01 May, 04:00")]
-    [InlineData("1985-05-01T04:00:00", "1 May 1985", "01 May, 04:00")]
+    [InlineData("1985-05-01T04:00", "1 May 1985", "1 May, 04:00")]
+    [InlineData("1985-05-01T04:00:00", "1 May 1985", "1 May, 04:00")]
     [InlineData("-0479-08-27", "27 Aug 480 BC", "27 Aug, 00:00")]
     [InlineData("0000-12-31T23:00", "31 Dec 1 BC", "31 Dec, 23:00")]
-    [InlineData("0378-08-09T06:00", "9 Aug AD 378", "09 Aug, 06:00")]
-    [InlineData("-9998-01-01", "1 Jan 9999 BC", "01 Jan, 00:00")]
+    [InlineData("0378-08-09T06:00", "9 Aug AD 378", "9 Aug, 06:00")]
+    [InlineData("-9998-01-01", "1 Jan 9999 BC", "1 Jan, 00:00")]
     [InlineData("9999-12-31T23:00", "31 Dec 9999", "31 Dec, 23:00")]
     [InlineData("-0004-02-29", "29 Feb 5 BC", "29 Feb, 00:00")]
     [InlineData("-9999-12-31", "", "")]

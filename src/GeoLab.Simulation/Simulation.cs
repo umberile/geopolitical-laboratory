@@ -15,7 +15,7 @@ namespace GeoLab.Simulation;
 public sealed class Simulator
 {
     /// <summary>Raise this whenever a change can alter outcomes: old replays then stop matching.</summary>
-    public const int Version = 3;
+    public const int Version = 4;
 
     private readonly List<Intervention> _interventions = [];
 
@@ -66,11 +66,22 @@ public sealed class Simulator
         if (w.Tick % 24 == 0 && w.Tick > 0) EconomySystem.Daily(w);
         Entering?.Invoke("Intelligence");
         if (w.Tick % 6 == 0) IntelligenceSystem.Step(w);
+        Entering?.Invoke("Politics");
+        if (w.Tick % 24 == 0 && w.Tick > 0)
+        {
+            PoliticsSystem.Daily(w);
+            NuclearSystem.Daily(w);
+            // Leaders who find themselves at war today need reports on the new enemy before they decide.
+            // Looking twice in the same hour shows the same picture, so this changes nothing on other days.
+            if (w.HasPolitics) IntelligenceSystem.Step(w);
+        }
         Entering?.Invoke("Leadership");
         if (w.Tick % 24 == 0) foreach (var c in w.Countries) StrategicAi.Review(w, c);
         Entering?.Invoke("Theater command");
         if (w.Tick % 6 == 0) foreach (var c in w.Countries) OperationalAi.Plan(w, c);
 
+        Entering?.Invoke("Air power");
+        if (w.Tick % AirSystem.Interval == 0) AirSystem.Step(w);
         Entering?.Invoke("Withdrawal");
         WithdrawalSystem.Step(w);
         Entering?.Invoke("Combat");
@@ -132,12 +143,13 @@ public sealed class Simulator
         var causes = new List<EventCause> { new("Starting condition", "The scenario begins with this war under way.", Fx.One) };
         int[] others = World.DrawnInto(a, b);
         if (others.Length > 0) causes.Add(new("Mutual defence", $"Alliances bind {string.Join(", ", others.Select(o => World.Countries[o].Name))} to join in.", 8000));
-        World.Events.Add(new SimEvent
+        int id = World.Events.Add(new SimEvent
         {
             Id = World.Events.NextId, Tick = 0, Kind = EventKind.WarBegan, Importance = 3,
             Headline = $"{World.Countries[a].Name} is at war with {World.Countries[b].Name}",
             Countries = [a, b, .. others],
             Causes = causes,
         });
+        if (World.OpenWars.Find(k => k.Attacker == a && k.Defender == b) is { } begun) begun.StartEvent = id;
     }
 }

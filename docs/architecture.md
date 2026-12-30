@@ -78,6 +78,12 @@ values, the state that changed, and links to the earlier events that led to it. 
 modifier in a named slot (`CombatFactor`) so that a result can be explained from the numbers that
 produced it, not from a story written afterwards.
 
+## Decisions that explain themselves
+
+`Diplomacy.Assess` weighs a war and returns every reason with its weight. The leadership acts on the sum, and
+the window and the command line show the same list. There is no second explanation that could disagree with
+the first. `Diplomacy.PeaceMood` and `NuclearSystem.Weigh` work the same way.
+
 ## Engine
 
 - Drawing is immediate. Shapes and text go into one triangle batch that shares one texture, so a
@@ -98,8 +104,8 @@ Audio and a scenario editor interface do not exist yet. They will be added when 
 ## Scenarios
 
 A scenario is one JSON file with a `formatVersion`. It holds the start date, countries, alliances,
-wars, regions, connections, equipment, supplies, formation types, headquarters, formations, styling,
-sources, and optional overrides for any rule. The program names no weapon, supply, country or date of its
+wars, regions, connections, equipment, supplies, formation types, headquarters, formations, aircraft, air
+wings, politics, styling, sources, and optional overrides for any rule. The program names no weapon, supply, country or date of its
 own, and tests check that. The loader rejects unknown fields and reports every problem it finds at once.
 
 `scenarios/test-theater.json` is written by `tools/generate_test_theater.py`. Edit the script, not the
@@ -110,8 +116,8 @@ The 1985 scenarios are built in two steps, and should not be edited by hand eith
 1. `tools/build_map.py` turns Natural Earth's borders, rivers and coasts into regions and connections. It
    is not tied to one place. `data/central-europe` names the regions and the provinces that form them.
    Provinces are drawn on a grid of 1 km cells first, so neighbours always share exactly the same border.
-2. `tools/build_1985.py` adds `forces.json` (collected figures) and `theater.json` (the author's
-   judgements), and writes both scenarios and [the list of sources](sources-1985.md).
+2. `tools/build_1985.py` adds `forces.json`, `air.json` and `politics.json` (collected figures) and
+   `theater.json` (the author's judgements), and writes both scenarios and [the list of sources](sources-1985.md).
 
 The map tool needs Python with NumPy, and three GeoJSON files from Natural Earth, named at the top of the script, that are not kept here.
 

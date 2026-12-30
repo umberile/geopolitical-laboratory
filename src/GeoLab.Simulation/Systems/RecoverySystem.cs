@@ -9,6 +9,7 @@ internal static class RecoverySystem
     public static void Hourly(World w)
     {
         var rules = w.Rules;
+        var peaceful = w.Countries.Select(c => w.HasPolitics && !w.IsAtWar(c.Index)).ToArray();
         foreach (var f in w.Formations)
         {
             if (f.Destroyed) continue;
@@ -48,7 +49,9 @@ internal static class RecoverySystem
             int baseline = (f.Training + w.Countries[f.Country].WarSupport) / 2 - (supply < 6000 ? 2500 : 0);
             f.Morale = Fx.Clamp(f.Morale + Math.Sign(baseline - f.Morale) * Math.Min(8, Math.Abs(baseline - f.Morale)));
             // Without supplies, vehicles and weapons fall out of service faster than crews can restore them.
-            f.Readiness = Fx.Clamp(f.Readiness + (supply >= 6000 ? rules.ReadinessRecovery : -rules.ReadinessRecovery));
+            if (supply < 6000) f.Readiness = Fx.Clamp(f.Readiness - rules.ReadinessRecovery);
+            // In peace a formation is kept only as ready as its country can afford.
+            else if (!peaceful[f.Country] || f.Readiness < PoliticsSystem.Ceiling(f, w.Countries[f.Country])) f.Readiness = Fx.Clamp(f.Readiness + rules.ReadinessRecovery);
             if (supply >= 6000 && f.Maintenance < f.Def.Maintenance)
             {
                 f.Maintenance = Math.Min(f.Def.Maintenance, f.Maintenance + (resting ? rules.MaintenanceRest : rules.MaintenanceHold));
@@ -73,7 +76,7 @@ internal static class RecoverySystem
         foreach (var f in waiting)
         {
             var country = w.Countries[f.Country];
-            int people = Math.Min(Math.Min(f.Template.Personnel * 3 / 100, f.Template.Personnel - f.Personnel), country.Manpower);
+            int people = Math.Min(Math.Min(f.Template.Personnel * 3 / 100, (w.HasPolitics ? f.Establishment(country.Mobilization) : f.Template.Personnel) - f.Personnel), country.Manpower);
             if (people > 0)
             {
                 // Newcomers dilute hard-won experience.

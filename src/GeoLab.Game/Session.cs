@@ -279,6 +279,8 @@ internal sealed class Session
             "formation" => new Selection(SelectionKind.Formation, World.Formations.FirstOrDefault(f => f.Def.Id == id)?.Index ?? -1),
             "country" => new Selection(SelectionKind.Country, World.Countries.FirstOrDefault(c => c.Def.Id == id)?.Index ?? -1),
             "headquarters" => new Selection(SelectionKind.Headquarters, World.Commands.FirstOrDefault(h => h.Def.Id == id)?.Index ?? -1),
+            "wing" => new Selection(SelectionKind.Wing, World.Wings.FirstOrDefault(a => a.Def.Id == id)?.Index ?? -1),
+            "relation" when id.Split('/') is [var a, var b] && World.Countries.FirstOrDefault(c => c.Def.Id == a) is { } x && World.Countries.FirstOrDefault(c => c.Def.Id == b) is { } y => new Selection(SelectionKind.Relation, x.Index * World.Countries.Length + y.Index),
             "event" => new Selection(SelectionKind.Event, int.TryParse(id, out int n) && n < World.Events.All.Count ? n : -1),
             _ => Selection.None,
         };

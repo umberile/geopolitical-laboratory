@@ -1,0 +1,3689 @@
+{
+ "about": "Economies, trade, mobilization, nuclear forces, treaties, governments and incidents around 1985, collected from public pages and checked by a second reader. basis says whether a page that was opened states the number (sourced), only a search excerpt does (excerpt), or it is a judgement (estimate).",
+ "economy": {
+  "countries": [
+   {
+    "id": "frg",
+    "gdpBillionUsd": 663.5,
+    "gdpBasis": "sourced",
+    "populationMillions": 60.98,
+    "exportsBillionUsd": 185.3,
+    "importsBillionUsd": 160,
+    "tradeBasis": "excerpt",
+    "militaryShareOfGdpPercent": 3.2,
+    "note": "GDP 1985: IMF table on Wikipedia (663,459 million; the row is labelled Germany, a second opened page gives 663 for West Germany). Population = all Germany 77.619m minus East Germany 16.640m, both on opened pages. Trade totals: OECD series seen as a search excerpt (exports 185.3bn, imports 159.97bn, seasonally adjusted, imports probably including freight); a UN table excerpt appears to give exports of 183.9bn. They exclude inner-German trade, which Bonn did not count as foreign trade. The dollar peaked in early 1985, so West European dollar figures look low: the same table shows 947.6 for 1986. Military share: excerpt of a 1987 CBO table with garbled text, country pairing tentative.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_past_and_projected_GDP_(nominal)",
+     "https://en.wikipedia.org/wiki/List_of_countries_by_largest_historical_GDP",
+     "https://en.wikipedia.org/wiki/Demographics_of_Germany",
+     "https://en.wikipedia.org/wiki/Demographics_of_East_Germany",
+     "https://fred.stlouisfed.org/data/XTEXVA01DEA667S",
+     "https://fred.stlouisfed.org/data/XTIMVA01DEA667S",
+     "https://unctad.org/node/15553",
+     "https://www.cbo.gov/sites/default/files/100th-congress-1987-1988/reports/doc12a.pdf"
+    ]
+   },
+   {
+    "id": "usa",
+    "gdpBillionUsd": 4339,
+    "gdpBasis": "sourced",
+    "populationMillions": 237.92,
+    "exportsBillionUsd": 212.8,
+    "importsBillionUsd": 352.5,
+    "tradeBasis": "excerpt",
+    "militaryShareOfGdpPercent": 6.7,
+    "note": "Trade totals: OECD series seen as a search excerpt; the Monthly Labor Review excerpt also gives 213bn exports. Imports of 352.5bn probably include freight and insurance; on the customs-value basis used for the bilateral US flows below the total was nearer 337bn (estimate). Military share 6.7 percent of GDP in 1985 is stated in two CBO excerpts.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_past_and_projected_GDP_(nominal)",
+     "https://en.wikipedia.org/wiki/Demographics_of_the_United_States",
+     "https://fred.stlouisfed.org/data/XTEXVA01USA667S",
+     "https://fred.stlouisfed.org/data/XTIMVA01USA667S",
+     "https://www.bls.gov/opub/mlr/1986/04/art1full.pdf",
+     "https://www.cbo.gov/sites/default/files/100th-congress-1987-1988/reports/doc12a.pdf"
+    ]
+   },
+   {
+    "id": "gbr",
+    "gdpBillionUsd": 536.1,
+    "gdpBasis": "sourced",
+    "populationMillions": 56.55,
+    "exportsBillionUsd": 100.6,
+    "importsBillionUsd": 109.3,
+    "tradeBasis": "excerpt",
+    "militaryShareOfGdpPercent": 5.2,
+    "note": "Trade totals: OECD series seen as a search excerpt (imports probably including freight). A Hansard excerpt gives visible exports of 78.1bn pounds in 1985, which fits at about 1.30 dollars per pound; a later revised series puts the visible deficit at only 0.9bn pounds without freight. Military share is an estimate; an excerpt gives 5.3 percent for 1984/85.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_past_and_projected_GDP_(nominal)",
+     "https://en.wikipedia.org/wiki/Demographics_of_the_United_Kingdom",
+     "https://fred.stlouisfed.org/data/XTEXVA01GBA667S",
+     "https://fred.stlouisfed.org/data/XTIMVA01GBA667S",
+     "https://api.parliament.uk/historic-hansard/written-answers/1986/may/14/exports",
+     "https://api.parliament.uk/historic-hansard/written-answers/1996/jan/25/balance-of-trade",
+     "https://researchbriefings.files.parliament.uk/documents/RP02-48/RP02-48.pdf"
+    ]
+   },
+   {
+    "id": "can",
+    "gdpBillionUsd": 366.2,
+    "gdpBasis": "sourced",
+    "populationMillions": 25.84,
+    "exportsBillionUsd": 87.4,
+    "importsBillionUsd": 76.4,
+    "tradeBasis": "excerpt",
+    "militaryShareOfGdpPercent": 2.2,
+    "note": "Exports 87.37bn: OECD series seen as a search excerpt. Imports = exports minus the balance of 10.96bn from the same series. This agrees with other excerpts (about C$120bn exports, 78.8 percent of it to the United States). Military share: CBO excerpt, pairing tentative; another excerpt gives 2.1 percent for 1983.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_past_and_projected_GDP_(nominal)",
+     "https://en.wikipedia.org/wiki/Demographics_of_Canada",
+     "https://fred.stlouisfed.org/data/XTEXVA01CAA667S",
+     "https://fred.stlouisfed.org/data/XTNTVA01CAA667S",
+     "https://cbr.cba.org/index.php/cbr/article/download/3388/3381/3388",
+     "https://www.cbo.gov/sites/default/files/100th-congress-1987-1988/reports/doc12a.pdf"
+    ]
+   },
+   {
+    "id": "fra",
+    "gdpBillionUsd": 551.6,
+    "gdpBasis": "sourced",
+    "populationMillions": 55.16,
+    "exportsBillionUsd": 101.7,
+    "importsBillionUsd": 108.3,
+    "tradeBasis": "excerpt",
+    "militaryShareOfGdpPercent": 4.1,
+    "note": "Trade totals: UN table seen as a search excerpt (exports 101,671 million, imports 108,337 million). The OECD series gives 101.6bn exports but only about 104bn imports, probably without freight. Military share: CBO excerpt, pairing tentative; another excerpt gives 4.2 percent for 1983.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_past_and_projected_GDP_(nominal)",
+     "https://en.wikipedia.org/wiki/Demographics_of_France",
+     "https://unctad.org/node/15553",
+     "https://fred.stlouisfed.org/data/XTEXVA01FRA667S",
+     "https://fred.stlouisfed.org/data/XTNTVA01FRA667S",
+     "https://www.cbo.gov/sites/default/files/100th-congress-1987-1988/reports/doc12a.pdf"
+    ]
+   },
+   {
+    "id": "bel",
+    "gdpBillionUsd": 84.5,
+    "gdpBasis": "sourced",
+    "populationMillions": 9.86,
+    "exportsBillionUsd": 52,
+    "importsBillionUsd": 54,
+    "tradeBasis": "estimate",
+    "militaryShareOfGdpPercent": 3,
+    "note": "An opened page says trade statistics existed only for Belgium and Luxembourg together until 1999. An excerpt of the OECD series for Belgium, presumably this joint figure, gives 56.2bn imports and a deficit of 2.4bn in 1985, so about 53.8bn exports. The values here are an estimated split; they include trade between the two, which the joint figure leaves out. Military share: CBO excerpt, pairing tentative; another excerpt gives 3.4 percent for 1983.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_past_and_projected_GDP_(nominal)",
+     "https://en.wikipedia.org/wiki/Demographics_of_Belgium",
+     "https://en.wikipedia.org/wiki/Belgium–Luxembourg_Economic_Union",
+     "https://fred.stlouisfed.org/data/XTIMVA01BEA667S",
+     "https://fred.stlouisfed.org/data/XTNTVA01BEA667S",
+     "https://www.cbo.gov/sites/default/files/100th-congress-1987-1988/reports/doc12a.pdf"
+    ]
+   },
+   {
+    "id": "nld",
+    "gdpBillionUsd": 144.9,
+    "gdpBasis": "sourced",
+    "populationMillions": 14.45,
+    "exportsBillionUsd": 68.3,
+    "importsBillionUsd": 65.1,
+    "tradeBasis": "excerpt",
+    "militaryShareOfGdpPercent": 3.1,
+    "note": "Trade totals: OECD series seen as search excerpts. An excerpt of 3.6 percent of world exports on a world total of 1,922bn gives about 69bn, which agrees. Large re-exports through Rotterdam inflate the figures. Military share: CBO excerpt, pairing tentative; another excerpt gives 3.3 percent for 1983.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_past_and_projected_GDP_(nominal)",
+     "https://en.wikipedia.org/wiki/Demographics_of_the_Netherlands",
+     "https://fred.stlouisfed.org/data/XTEXVA01NLA667S",
+     "https://fred.stlouisfed.org/data/XTIMVA01NLA667S",
+     "https://longreads.cbs.nl/dutch-trade-in-facts-and-figures-2022/international-trade-in-goods-composition-and-geography/",
+     "https://www.wto.org/gatt_docs/English/SULPDF/91270120.pdf",
+     "https://www.cbo.gov/sites/default/files/100th-congress-1987-1988/reports/doc12a.pdf"
+    ]
+   },
+   {
+    "id": "lux",
+    "gdpBillionUsd": 4.5,
+    "gdpBasis": "sourced",
+    "populationMillions": 0.367,
+    "exportsBillionUsd": 2.8,
+    "importsBillionUsd": 3.1,
+    "tradeBasis": "estimate",
+    "militaryShareOfGdpPercent": 1.1,
+    "note": "Trade is an estimate, because Luxembourg was reported jointly with Belgium; the first separate OECD figure found is 5.06bn exports for 1988 (excerpt), after the dollar had fallen sharply. Military share is an estimate; an excerpt gives 1.3 percent for 1983.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_past_and_projected_GDP_(nominal)",
+     "https://en.wikipedia.org/wiki/Demographics_of_Luxembourg",
+     "https://en.wikipedia.org/wiki/Belgium–Luxembourg_Economic_Union",
+     "https://fred.stlouisfed.org/data/XTEXVA01LUA667S",
+     "https://api.parliament.uk/historic-hansard/written_answers/1984/jul/12/defence-expenditure"
+    ]
+   },
+   {
+    "id": "dnk",
+    "gdpBillionUsd": 62.5,
+    "gdpBasis": "sourced",
+    "populationMillions": 5.11,
+    "exportsBillionUsd": 17.8,
+    "importsBillionUsd": 18.7,
+    "tradeBasis": "excerpt",
+    "militaryShareOfGdpPercent": 2.2,
+    "note": "Trade totals: OECD series seen as search excerpts. Danish statistics (excerpt) give 179.6bn kroner exports and 191.6bn kroner imports, which at about 10.6 kroner per dollar (rate recalled) would be lower, 16.9bn and 18.1bn. Military share: CBO excerpt, pairing tentative; another excerpt gives 2.4 percent for 1983.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_past_and_projected_GDP_(nominal)",
+     "https://en.wikipedia.org/wiki/Demographics_of_Denmark",
+     "https://fred.stlouisfed.org/data/XTEXVA01DKA667S",
+     "https://fred.stlouisfed.org/data/XTIMVA01DKA667S",
+     "https://dst.dk/pubfile/16654/udr",
+     "https://www.cbo.gov/sites/default/files/100th-congress-1987-1988/reports/doc12a.pdf"
+    ]
+   },
+   {
+    "id": "ussr",
+    "gdpBillionUsd": 2200,
+    "gdpBasis": "estimate",
+    "populationMillions": 276.3,
+    "exportsBillionUsd": 87,
+    "importsBillionUsd": 83,
+    "tradeBasis": "excerpt",
+    "militaryShareOfGdpPercent": 13,
+    "note": "GNP estimate on the CIA purchasing-power method: an excerpt of the CIA Handbook gives about 2,357bn for 1986 in 1986 dollars, taken back one year. An opened Wikipedia table of output in purchasing power gives a rounded 2,500 for 1985 (and the same 2,500 for 1990, so it is rough). At a market-like rate the figure would be far smaller: a UN table on an opened page shows 901.6bn for 1979, and for 1990 another page shows 1,780bn official rate, 585bn commercial rate and 2,660bn purchasing power. Trade: excerpts give 72,664m rubles exports and 69,429m rubles imports, converted at about 1.20 dollars per ruble (rate recalled). Another excerpt gives 185.9bn dollars for both together, which implies a higher rate. An opened page says exports and imports were each only 4 percent of GNP, which fits. Population is for January 1985. Military share: an excerpt gives 12 to 14 percent of GNP; a CIA study of the mid-1980s says 15 percent (excerpt). The official budget understated it heavily.",
+    "sources": [
+     "https://cia.gov/readingroom/docs/handbook%20of%20economic%20stat%5B15489152%5D.pdf",
+     "https://en.wikipedia.org/wiki/List_of_countries_by_largest_historical_GDP",
+     "https://en.wikipedia.org/wiki/List_of_countries_by_past_and_projected_GDP_(nominal)",
+     "https://en.wikipedia.org/wiki/Foreign_trade_of_the_Soviet_Union",
+     "https://en.wikipedia.org/wiki/Economy_of_the_Soviet_Union",
+     "https://en.wikipedia.org/wiki/Demographics_of_the_Soviet_Union",
+     "https://en.wikipedia.org/wiki/Military_budget_of_the_Soviet_Union",
+     "https://istmat.org/files/uploads/17055/narhoz_sssr_1989_vneshtorg.pdf",
+     "http://www.country-data.com/cgi-bin/query/r-12402.html",
+     "https://www.cia.gov/readingroom/node/2061598"
+    ]
+   },
+   {
+    "id": "gdr",
+    "gdpBillionUsd": 170,
+    "gdpBasis": "estimate",
+    "populationMillions": 16.64,
+    "exportsBillionUsd": 25,
+    "importsBillionUsd": 23.5,
+    "tradeBasis": "estimate",
+    "militaryShareOfGdpPercent": 7,
+    "note": "GNP estimate: an excerpt of the area handbook gives 163.7bn for 1984 with 3 percent growth. This is the CIA purchasing-power method, later judged much too high; set beside the West German figure at the 1985 exchange rate it makes the two look almost equal per head, which is misleading. Trade: excerpts give a 1985 turnover of 180,191.3m valuta marks, converted at 3.70 per dollar (rate from an excerpt) = 48.7bn both ways; the split is an estimate based on 25.2bn exports and 22.9bn imports in 1984. East German valuta figures from 1985 on follow a new method and cannot be compared with earlier years (excerpt). Unlike the West German totals, these include trade with West Germany. Military share is an estimate: a CIA study (excerpt) puts the non-Soviet Warsaw Pact countries at 5 to 8 percent of GNP, and a RAND study puts East German military plus internal security at about 9.2 percent of national income in 1986.",
+    "sources": [
+     "https://apps.dtic.mil/sti/tr/pdf/ADA201973.pdf",
+     "http://www.country-data.com/cgi-bin/query/r-5103.html",
+     "https://en.wikipedia.org/wiki/Demographics_of_East_Germany",
+     "https://digi.bib.uni-mannheim.de/fileadmin/statjahrb/514402342_1990/pdf/514402342_0653.pdf",
+     "https://apps.dtic.mil/sti/tr/pdf/ADA221839.pdf",
+     "https://www.cia.gov/readingroom/node/2061598"
+    ]
+   },
+   {
+    "id": "pol",
+    "gdpBillionUsd": 240,
+    "gdpBasis": "estimate",
+    "populationMillions": 37.2,
+    "exportsBillionUsd": 11.5,
+    "importsBillionUsd": 11.9,
+    "tradeBasis": "excerpt",
+    "militaryShareOfGdpPercent": 6,
+    "note": "GNP estimate on the CIA method, chosen so that Poland compares with the other three Eastern countries: an excerpt says Poland was nearly 30 percent, East Germany 21 percent and Czechoslovakia 17 percent of six-country East European GNP in 1985. The opened IMF table gives only 71.1bn at the official exchange rate; use that if you want strict current dollars. Trade totals are Polish dollar figures (11.489bn and 11.855bn); other excerpts give about 12.0bn exports and 11.3bn imports. They value ruble trade low: an excerpt of the 1985 CIA Factbook puts exports at 16.7bn for 1983. Military share is an estimate inside the CIA range of 5 to 8 percent for the non-Soviet members (excerpt); a data site gives only 3.0 percent for 1985 on an unstated basis.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/List_of_countries_by_past_and_projected_GDP_(nominal)",
+     "https://www.bnb.bg/bnbweb/groups/public/documents/bnb_publication/discussion_2007_62_en.pdf",
+     "https://en.wikipedia.org/wiki/Demographics_of_Poland",
+     "https://www.nationsencyclopedia.com/economies/Europe/Poland-INTERNATIONAL-TRADE.html",
+     "https://muse.jhu.edu/pub/3/oa_edited_volume/chapter/3055950",
+     "https://geographic.org/wfb1985/poland/poland_economy.html",
+     "https://www.cia.gov/readingroom/node/2061598",
+     "https://historysaid.com/poland/military-spending/1985"
+    ]
+   },
+   {
+    "id": "csk",
+    "gdpBillionUsd": 135.6,
+    "gdpBasis": "excerpt",
+    "populationMillions": 15.5,
+    "exportsBillionUsd": 17.8,
+    "importsBillionUsd": 17.9,
+    "tradeBasis": "excerpt",
+    "militaryShareOfGdpPercent": 6,
+    "note": "1985 GNP and trade totals from an excerpt of the Czechoslovakia area handbook (CIA-type purchasing-power method; a UN table on an opened page has only 45.7bn for 1979). Population: Czech part 10.337m plus Slovakia 5.179m (year end), both on opened pages, sum 15.52m. Military share is an estimate inside the CIA range of 5 to 8 percent for the non-Soviet members (excerpt); another excerpt only gives 7.6 percent of the state budget. An opened page says Western analysts thought the official method overstated ruble trade considerably and understated hard-currency trade.",
+    "sources": [
+     "https://apps.dtic.mil/sti/tr/pdf/ADA210487.pdf",
+     "https://www.marines.mil/Portals/1/Publications/Czechoslovakia%20Study_1.pdf",
+     "https://en.wikipedia.org/wiki/List_of_countries_by_past_and_projected_GDP_(nominal)",
+     "https://en.wikipedia.org/wiki/Demographics_of_the_Czech_Republic",
+     "https://en.wikipedia.org/wiki/Demographics_of_Slovakia",
+     "https://en.wikipedia.org/wiki/Foreign_trade_of_Communist_Czechoslovakia",
+     "https://www.cia.gov/readingroom/node/2061598"
+    ]
+   }
+  ],
+  "trade": [
+   {
+    "from": "frg",
+    "to": "gdr",
+    "exportsBillionUsd": 2.7,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "DM 7.901bn deliveries (column heading inferred), at about DM 2.94 per dollar. The economics ministry gives a wider turnover of 16.7bn units for both directions. Deliveries rose 23 percent in 1985. Settled in clearing units, not hard currency, with an interest-free overdraft; an excerpt says an agreement of 5 July 1985 raised it to 850m, while an opened page says the overdraft peaked at 850m in 1983.",
+    "sources": [
+     "https://library.fes.de/pdf-files/bueros/seoul/02837.pdf",
+     "https://www.bundesregierung.de/breg-de/service/bulletin/die-entwicklung-des-innerdeutschen-handels-ergebnis-fuer-das-jahr-1986-794040",
+     "https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/132100/5-juli-1985/",
+     "https://de.wikipedia.org/wiki/Innerdeutscher_Handel"
+    ]
+   },
+   {
+    "from": "gdr",
+    "to": "frg",
+    "exportsBillionUsd": 2.6,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "DM 7.636bn purchases (column heading inferred). East German statistics count West Germany with West Berlin as 8.3 percent of their trade.",
+    "sources": [
+     "https://library.fes.de/pdf-files/bueros/seoul/02837.pdf",
+     "http://www.country-data.com/cgi-bin/query/r-5103.html"
+    ]
+   },
+   {
+    "from": "ussr",
+    "to": "frg",
+    "exportsBillionUsd": 5.07,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Mostly oil, oil products and natural gas. State Department table of August 1986.",
+    "sources": [
+     "https://history.state.gov/historicaldocuments/frus1981-88v10/d43"
+    ]
+   },
+   {
+    "from": "frg",
+    "to": "ussr",
+    "exportsBillionUsd": 3.87,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Machinery, large pipes, steel, chemicals. State Department table of August 1986.",
+    "sources": [
+     "https://history.state.gov/historicaldocuments/frus1981-88v10/d43"
+    ]
+   },
+   {
+    "from": "ussr",
+    "to": "fra",
+    "exportsBillionUsd": 2.59,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Oil and gas.",
+    "sources": [
+     "https://history.state.gov/historicaldocuments/frus1981-88v10/d43"
+    ]
+   },
+   {
+    "from": "fra",
+    "to": "ussr",
+    "exportsBillionUsd": 1.91,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Grain, steel, machinery.",
+    "sources": [
+     "https://history.state.gov/historicaldocuments/frus1981-88v10/d43"
+    ]
+   },
+   {
+    "from": "ussr",
+    "to": "nld",
+    "exportsBillionUsd": 1.18,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Mostly oil, partly in transit through Rotterdam.",
+    "sources": [
+     "https://history.state.gov/historicaldocuments/frus1981-88v10/d43"
+    ]
+   },
+   {
+    "from": "nld",
+    "to": "ussr",
+    "exportsBillionUsd": 0.37,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "State Department table of August 1986.",
+    "sources": [
+     "https://history.state.gov/historicaldocuments/frus1981-88v10/d43"
+    ]
+   },
+   {
+    "from": "ussr",
+    "to": "gbr",
+    "exportsBillionUsd": 0.9,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Excerpts: both directions together were 1,150m pounds in the first eleven months of 1985; in 1984 Britain imported 854m pounds. The 1985 split is an estimate.",
+    "sources": [
+     "https://hansard.parliament.uk/Commons/1986-01-15/debates/28b5295d-eeb6-4998-985a-7da03b740128/CommonsChamber",
+     "https://api.parliament.uk/historic-hansard/commons/1985/mar/27/ussr-balance-of-trade"
+    ]
+   },
+   {
+    "from": "gbr",
+    "to": "ussr",
+    "exportsBillionUsd": 0.7,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "1984: 735m pounds (excerpt). The 1985 split is an estimate; see the opposite direction.",
+    "sources": [
+     "https://hansard.parliament.uk/Commons/1986-01-15/debates/28b5295d-eeb6-4998-985a-7da03b740128/CommonsChamber",
+     "https://api.parliament.uk/historic-hansard/commons/1985/mar/27/ussr-balance-of-trade"
+    ]
+   },
+   {
+    "from": "ussr",
+    "to": "bel",
+    "exportsBillionUsd": 0.8,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "With Luxembourg. No source found.",
+    "sources": []
+   },
+   {
+    "from": "bel",
+    "to": "ussr",
+    "exportsBillionUsd": 0.5,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "With Luxembourg. No source found.",
+    "sources": []
+   },
+   {
+    "from": "ussr",
+    "to": "dnk",
+    "exportsBillionUsd": 0.2,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "dnk",
+    "to": "ussr",
+    "exportsBillionUsd": 0.15,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "usa",
+    "to": "ussr",
+    "exportsBillionUsd": 2.42,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "2,422.8 million in the US Census table. Down 26 percent from 3.3bn in 1984. Mostly grain; an excerpt gives about 1.5bn for yellow corn, though it is not clear that this covers the Soviet Union alone. Sold under the five-year grain agreement from October 1983 (at least 9m tons a year).",
+    "sources": [
+     "https://www.census.gov/foreign-trade/balance/c4610.html",
+     "https://datahub.io/core/us-trade-by-country",
+     "https://www.usitc.gov/publications/other/pub1827.pdf",
+     "https://www.reaganlibrary.gov/archives/speech/statement-deputy-press-secretary-speakes-united-states-soviet-union-grain-sales"
+    ]
+   },
+   {
+    "from": "ussr",
+    "to": "usa",
+    "exportsBillionUsd": 0.41,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "408.5 million in the US Census table.",
+    "sources": [
+     "https://www.census.gov/foreign-trade/balance/c4610.html",
+     "https://datahub.io/core/us-trade-by-country"
+    ]
+   },
+   {
+    "from": "can",
+    "to": "ussr",
+    "exportsBillionUsd": 1.2,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Almost all grain; about C$1.6bn from memory. A second search did not confirm it either.",
+    "sources": []
+   },
+   {
+    "from": "ussr",
+    "to": "gdr",
+    "exportsBillionUsd": 9.4,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Two official valuations agree: about 7.88bn rubles of Soviet exports (excerpt; year uncertain) at 1.20 dollars, and half of a 69,940.7m valuta mark turnover at 3.70 per dollar. Mostly oil, gas, raw materials.",
+    "sources": [
+     "https://newsruss.ru/doc/index.php/%D0%AD%D0%BA%D1%81%D0%BF%D0%BE%D1%80%D1%82_%D0%B8%D0%B7_%D0%A1%D0%A1%D0%A1%D0%A0",
+     "https://www.gvoon.de/art/dokumente/1987/statistisches-jahrbuch-ddr-1987-1/pdf/statistisches-jahrbuch-ddr-1987-1-seite_032.pdf"
+    ]
+   },
+   {
+    "from": "gdr",
+    "to": "ussr",
+    "exportsBillionUsd": 9.4,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Half of the turnover (the even split is an estimate); a CIA excerpt says trade was near balance through the first three quarters of 1985. Mostly machinery (about 5.2bn rubles in the Soviet table).",
+    "sources": [
+     "https://www.cia.gov/readingroom/document/cia-rdp08s01350r000601980002-2",
+     "https://www.gvoon.de/art/dokumente/1987/statistisches-jahrbuch-ddr-1987-1/pdf/statistisches-jahrbuch-ddr-1987-1-seite_032.pdf",
+     "https://cdn.ruarxive.org/public/saved_istmat/books/19987_17.pdf"
+    ]
+   },
+   {
+    "from": "ussr",
+    "to": "csk",
+    "exportsBillionUsd": 8.2,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "About 6.95bn rubles (excerpt; year uncertain) at 1.20 dollars. Fits the opened page, which gives the Soviet Union 44.8 percent of Czechoslovak turnover in 1985.",
+    "sources": [
+     "https://newsruss.ru/doc/index.php/%D0%AD%D0%BA%D1%81%D0%BF%D0%BE%D1%80%D1%82_%D0%B8%D0%B7_%D0%A1%D0%A1%D0%A1%D0%A0",
+     "https://en.wikipedia.org/wiki/Foreign_trade_of_Communist_Czechoslovakia"
+    ]
+   },
+   {
+    "from": "csk",
+    "to": "ussr",
+    "exportsBillionUsd": 7.7,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "44.8 percent of turnover (opened page) applied to totals of 17.8bn and 17.9bn, slightly less than imports because the page says Czechoslovakia ran a deficit with the Soviet Union (its figures are for the late 1970s). Mostly machinery.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Foreign_trade_of_Communist_Czechoslovakia"
+    ]
+   },
+   {
+    "from": "ussr",
+    "to": "pol",
+    "exportsBillionUsd": 4.1,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Polish valuation: 34.4 percent of 11.9bn imports. The Soviet figure of about 6.8bn rubles would be about 8.2bn dollars, twice as much. Use 8.2 if you want the same basis as Soviet trade with East Germany and Czechoslovakia.",
+    "sources": [
+     "https://stat.gov.pl/files/gfx/portalinformacyjny/en/defaultaktualnosci/3328/9/12/1/yearbook_of_foreign_trade_statistics_of_poland_2018.pdf",
+     "https://newsruss.ru/doc/index.php/%D0%AD%D0%BA%D1%81%D0%BF%D0%BE%D1%80%D1%82_%D0%B8%D0%B7_%D0%A1%D0%A1%D0%A1%D0%A0"
+    ]
+   },
+   {
+    "from": "pol",
+    "to": "ussr",
+    "exportsBillionUsd": 3.3,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Polish valuation: 28.4 percent of 11.5bn exports. At the Soviet rate it would be about 6 to 7bn.",
+    "sources": [
+     "https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5515/9/11/1/rocznik_statystyczny_handlu_zagranicznego_2017.pdf"
+    ]
+   },
+   {
+    "from": "gdr",
+    "to": "csk",
+    "exportsBillionUsd": 1.75,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "7.2 percent of East German turnover, split evenly (the split is an estimate).",
+    "sources": [
+     "http://www.country-data.com/cgi-bin/query/r-5103.html"
+    ]
+   },
+   {
+    "from": "csk",
+    "to": "gdr",
+    "exportsBillionUsd": 1.75,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "7.2 percent of East German turnover, split evenly (the split is an estimate). An opened page ranks East Germany second among Czechoslovakia's partners.",
+    "sources": [
+     "http://www.country-data.com/cgi-bin/query/r-5103.html",
+     "https://en.wikipedia.org/wiki/Foreign_trade_of_Communist_Czechoslovakia"
+    ]
+   },
+   {
+    "from": "gdr",
+    "to": "pol",
+    "exportsBillionUsd": 0.7,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Polish valuation: 6.1 percent of imports. The East German figure (5.4 percent of turnover) gives about 1.3bn each way.",
+    "sources": [
+     "http://rdsg-ihpan.edu.pl/images/RDSG_pdfy/2008_68/RDSG_2008_08-Kowal.pdf",
+     "http://www.country-data.com/cgi-bin/query/r-5103.html"
+    ]
+   },
+   {
+    "from": "pol",
+    "to": "gdr",
+    "exportsBillionUsd": 0.6,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Polish valuation: 5.0 percent of exports. The East German figure gives about 1.3bn each way.",
+    "sources": [
+     "http://rdsg-ihpan.edu.pl/images/RDSG_pdfy/2008_68/RDSG_2008_08-Kowal.pdf",
+     "http://www.country-data.com/cgi-bin/query/r-5103.html"
+    ]
+   },
+   {
+    "from": "pol",
+    "to": "csk",
+    "exportsBillionUsd": 0.7,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Polish valuation: 6.2 percent of exports. At Czechoslovak rates probably nearer 1.3bn.",
+    "sources": [
+     "https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5515/9/11/1/rocznik_statystyczny_handlu_zagranicznego_2017.pdf"
+    ]
+   },
+   {
+    "from": "csk",
+    "to": "pol",
+    "exportsBillionUsd": 0.7,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Assumed equal to the opposite direction. Poland ranked third among Czechoslovakia's partners.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Foreign_trade_of_Communist_Czechoslovakia"
+    ]
+   },
+   {
+    "from": "frg",
+    "to": "pol",
+    "exportsBillionUsd": 1.05,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "9.0 percent of Polish imports.",
+    "sources": [
+     "http://rdsg-ihpan.edu.pl/images/RDSG_pdfy/2008_68/RDSG_2008_08-Kowal.pdf"
+    ]
+   },
+   {
+    "from": "pol",
+    "to": "frg",
+    "exportsBillionUsd": 0.97,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "8.3 to 8.7 percent of Polish exports, depending on the source.",
+    "sources": [
+     "http://rdsg-ihpan.edu.pl/images/RDSG_pdfy/2008_68/RDSG_2008_08-Kowal.pdf",
+     "https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5515/9/11/1/rocznik_statystyczny_handlu_zagranicznego_2017.pdf"
+    ]
+   },
+   {
+    "from": "frg",
+    "to": "csk",
+    "exportsBillionUsd": 0.8,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "West Germany was Czechoslovakia's fifth partner and largest in the West (opened page). Consistent with an excerpt giving DM 21bn for all exports to European Comecon states and with a turnover of about DM 45bn both ways (derived from a DIW excerpt).",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Foreign_trade_of_Communist_Czechoslovakia",
+     "https://dserver.bundestag.de/btd/11/022/1102260.pdf",
+     "https://www.diw.de/documents/publikationen/73/diw_01.c.963853.de/87-14.pdf"
+    ]
+   },
+   {
+    "from": "csk",
+    "to": "frg",
+    "exportsBillionUsd": 0.85,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "The page gives the rank only, no value.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Foreign_trade_of_Communist_Czechoslovakia"
+    ]
+   },
+   {
+    "from": "usa",
+    "to": "pol",
+    "exportsBillionUsd": 0.24,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Without most-favoured-nation treatment or new official credits.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country"
+    ]
+   },
+   {
+    "from": "pol",
+    "to": "usa",
+    "exportsBillionUsd": 0.22,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country"
+    ]
+   },
+   {
+    "from": "usa",
+    "to": "gdr",
+    "exportsBillionUsd": 0.07,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "US exports to all of Eastern Europe were 770.6m (excerpt).",
+    "sources": [
+     "https://www.usitc.gov/publications/other/pub1827.pdf"
+    ]
+   },
+   {
+    "from": "gdr",
+    "to": "usa",
+    "exportsBillionUsd": 0.09,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Excerpt says US imports from East Germany fell 39.5 percent in 1985; the level is an estimate.",
+    "sources": [
+     "https://www.usitc.gov/publications/other/pub1827.pdf"
+    ]
+   },
+   {
+    "from": "usa",
+    "to": "csk",
+    "exportsBillionUsd": 0.06,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "The United States was only Czechoslovakia's 23rd partner (opened page).",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Foreign_trade_of_Communist_Czechoslovakia"
+    ]
+   },
+   {
+    "from": "csk",
+    "to": "usa",
+    "exportsBillionUsd": 0.08,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "The page gives the rank only, no value.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Foreign_trade_of_Communist_Czechoslovakia"
+    ]
+   },
+   {
+    "from": "gbr",
+    "to": "pol",
+    "exportsBillionUsd": 0.24,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Based on 170m pounds in 1984 (provisional, excerpt).",
+    "sources": [
+     "https://api.parliament.uk/historic-hansard/written-answers/1985/feb/08/imports-and-exports"
+    ]
+   },
+   {
+    "from": "pol",
+    "to": "gbr",
+    "exportsBillionUsd": 0.4,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Based on 267m pounds in 1984 (provisional, excerpt).",
+    "sources": [
+     "https://api.parliament.uk/historic-hansard/written-answers/1985/feb/08/imports-and-exports"
+    ]
+   },
+   {
+    "from": "fra",
+    "to": "pol",
+    "exportsBillionUsd": 0.27,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "pol",
+    "to": "fra",
+    "exportsBillionUsd": 0.35,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "pol",
+    "to": "dnk",
+    "exportsBillionUsd": 0.2,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Mainly coal. No source found.",
+    "sources": []
+   },
+   {
+    "from": "gdr",
+    "to": "gbr",
+    "exportsBillionUsd": 0.25,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Based on 198m pounds in 1984 (provisional, excerpt).",
+    "sources": [
+     "https://api.parliament.uk/historic-hansard/written-answers/1985/feb/08/imports-and-exports"
+    ]
+   },
+   {
+    "from": "gbr",
+    "to": "gdr",
+    "exportsBillionUsd": 0.12,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Based on 92m pounds in 1984 (provisional, excerpt).",
+    "sources": [
+     "https://api.parliament.uk/historic-hansard/written-answers/1985/feb/08/imports-and-exports"
+    ]
+   },
+   {
+    "from": "gdr",
+    "to": "fra",
+    "exportsBillionUsd": 0.25,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "fra",
+    "to": "gdr",
+    "exportsBillionUsd": 0.2,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "nld",
+    "to": "gdr",
+    "exportsBillionUsd": 0.2,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "gbr",
+    "to": "csk",
+    "exportsBillionUsd": 0.1,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Based on 78m pounds in 1984 (provisional, excerpt).",
+    "sources": [
+     "https://api.parliament.uk/historic-hansard/written-answers/1985/feb/08/imports-and-exports"
+    ]
+   },
+   {
+    "from": "csk",
+    "to": "gbr",
+    "exportsBillionUsd": 0.15,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Based on 117m pounds in 1984 (provisional, excerpt).",
+    "sources": [
+     "https://api.parliament.uk/historic-hansard/written-answers/1985/feb/08/imports-and-exports"
+    ]
+   },
+   {
+    "from": "frg",
+    "to": "fra",
+    "exportsBillionUsd": 21.7,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "About DM 64.0bn in the 1986 statistical yearbook (excerpt of a garbled scan; the 1988 edition seems to show 62.1bn), at about DM 2.94 per dollar (rate recalled). France was the largest customer.",
+    "sources": [
+     "https://digi.bib.uni-mannheim.de/fileadmin/statjahrb/514402342_1986/pdf/514402342_0272.pdf",
+     "https://digi.bib.uni-mannheim.de/fileadmin/statjahrb/514402342_1988/pdf/514402342_0274.pdf"
+    ]
+   },
+   {
+    "from": "fra",
+    "to": "frg",
+    "exportsBillionUsd": 15.5,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Excerpt: 16 percent of French exports went to West Germany in 1986.",
+    "sources": [
+     "https://www.jec.senate.gov/reports/100th%20Congress/Restoring%20Internatinoal%20Balance%20-%20The%20Federal%20Republic%20of%20Germany%20and%20World%20Economic%20Growth%20(1455).pdf"
+    ]
+   },
+   {
+    "from": "frg",
+    "to": "nld",
+    "exportsBillionUsd": 15.7,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "About DM 46bn from memory.",
+    "sources": []
+   },
+   {
+    "from": "nld",
+    "to": "frg",
+    "exportsBillionUsd": 19.8,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "About 29 percent of Dutch exports, with much natural gas and oil products. No source found.",
+    "sources": []
+   },
+   {
+    "from": "frg",
+    "to": "gbr",
+    "exportsBillionUsd": 15.6,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "About DM 46.0bn in the 1986 statistical yearbook (excerpt of a garbled scan), at about DM 2.94 per dollar. Fits a Hansard excerpt with British imports of manufactures from West Germany of 11,535m pounds (about 15bn dollars).",
+    "sources": [
+     "https://digi.bib.uni-mannheim.de/fileadmin/statjahrb/514402342_1986/pdf/514402342_0272.pdf",
+     "https://api.parliament.uk/historic-hansard/written-answers/1986/feb/24/trade-statistics"
+    ]
+   },
+   {
+    "from": "gbr",
+    "to": "frg",
+    "exportsBillionUsd": 11.6,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Includes North Sea oil. Excerpt: manufactures alone were 5,755m pounds (about 7.5bn dollars).",
+    "sources": [
+     "https://hansard.parliament.uk/Lords/1986-04-16/debates/3a729e5b-e85a-4a9d-b5c7-4769bd7140c9/LordsChamber",
+     "https://api.parliament.uk/historic-hansard/written-answers/1986/feb/24/trade-statistics"
+    ]
+   },
+   {
+    "from": "frg",
+    "to": "bel",
+    "exportsBillionUsd": 11.6,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Belgium and Luxembourg together about 12.6bn; split estimated. Excerpt for 1983: 21.1 percent of their joint imports, which would be about 11.9bn in 1985.",
+    "sources": [
+     "https://geographic.org/wfb1985/belgium/belgium_economy.html"
+    ]
+   },
+   {
+    "from": "bel",
+    "to": "frg",
+    "exportsBillionUsd": 9.2,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Belgium and Luxembourg together about 10bn; split estimated. Excerpt for 1983: 21.3 percent of their joint exports, which would be up to 11.5bn in 1985, so this may be somewhat low.",
+    "sources": [
+     "https://geographic.org/wfb1985/belgium/belgium_economy.html"
+    ]
+   },
+   {
+    "from": "frg",
+    "to": "lux",
+    "exportsBillionUsd": 1,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Split from the joint Belgian-Luxembourg figure.",
+    "sources": []
+   },
+   {
+    "from": "lux",
+    "to": "frg",
+    "exportsBillionUsd": 0.8,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Mostly steel.",
+    "sources": []
+   },
+   {
+    "from": "frg",
+    "to": "dnk",
+    "exportsBillionUsd": 4,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "About DM 12bn from memory.",
+    "sources": []
+   },
+   {
+    "from": "dnk",
+    "to": "frg",
+    "exportsBillionUsd": 2.7,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "About 15 to 16 percent of Danish exports. No source found.",
+    "sources": []
+   },
+   {
+    "from": "frg",
+    "to": "usa",
+    "exportsBillionUsd": 20.24,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data; page labelled Germany.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country",
+     "https://www.census.gov/foreign-trade/balance/c4280.html"
+    ]
+   },
+   {
+    "from": "usa",
+    "to": "frg",
+    "exportsBillionUsd": 9.05,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data; page labelled Germany.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country",
+     "https://www.census.gov/foreign-trade/balance/c4280.html"
+    ]
+   },
+   {
+    "from": "frg",
+    "to": "can",
+    "exportsBillionUsd": 1.9,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "can",
+    "to": "frg",
+    "exportsBillionUsd": 0.9,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "fra",
+    "to": "gbr",
+    "exportsBillionUsd": 8.3,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Excerpt: British imports of manufactures alone were 5,113m pounds (about 6.6bn dollars); food, drink and other goods come on top.",
+    "sources": [
+     "https://api.parliament.uk/historic-hansard/written-answers/1986/feb/24/trade-statistics"
+    ]
+   },
+   {
+    "from": "gbr",
+    "to": "fra",
+    "exportsBillionUsd": 10.1,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Much of it oil: an excerpt says oil products were 81 percent of the volume France imported from Britain in 1985. Manufactures alone were 3,877m pounds (about 5bn dollars, excerpt).",
+    "sources": [
+     "https://temis.documentation.developpement-durable.gouv.fr/docs/Temis/0010/Temis-0010351/NS_048_4.pdf",
+     "https://api.parliament.uk/historic-hansard/written-answers/1986/feb/24/trade-statistics"
+    ]
+   },
+   {
+    "from": "fra",
+    "to": "bel",
+    "exportsBillionUsd": 8.2,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Split from the joint Belgian-Luxembourg figure. Excerpt for 1983: 14.5 percent of joint imports, about 8.1bn in 1985.",
+    "sources": [
+     "https://geographic.org/wfb1985/belgium/belgium_economy.html"
+    ]
+   },
+   {
+    "from": "bel",
+    "to": "fra",
+    "exportsBillionUsd": 9.8,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Split from the joint Belgian-Luxembourg figure. Excerpt for 1983: 18.3 percent of joint exports, about 9.8bn in 1985.",
+    "sources": [
+     "https://geographic.org/wfb1985/belgium/belgium_economy.html"
+    ]
+   },
+   {
+    "from": "fra",
+    "to": "lux",
+    "exportsBillionUsd": 0.4,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Split from the joint Belgian-Luxembourg figure.",
+    "sources": []
+   },
+   {
+    "from": "lux",
+    "to": "fra",
+    "exportsBillionUsd": 0.45,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Split from the joint Belgian-Luxembourg figure.",
+    "sources": []
+   },
+   {
+    "from": "fra",
+    "to": "nld",
+    "exportsBillionUsd": 4.6,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "nld",
+    "to": "fra",
+    "exportsBillionUsd": 7.2,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "fra",
+    "to": "dnk",
+    "exportsBillionUsd": 0.8,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "dnk",
+    "to": "fra",
+    "exportsBillionUsd": 0.85,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "fra",
+    "to": "usa",
+    "exportsBillionUsd": 9.48,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country"
+    ]
+   },
+   {
+    "from": "usa",
+    "to": "fra",
+    "exportsBillionUsd": 6.1,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country"
+    ]
+   },
+   {
+    "from": "fra",
+    "to": "can",
+    "exportsBillionUsd": 1,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "can",
+    "to": "fra",
+    "exportsBillionUsd": 0.5,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "gbr",
+    "to": "nld",
+    "exportsBillionUsd": 9.5,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Much of it oil through Rotterdam. Manufactures alone were 3,084m pounds (about 4bn dollars, excerpt).",
+    "sources": [
+     "https://api.parliament.uk/historic-hansard/written-answers/1986/feb/24/trade-statistics"
+    ]
+   },
+   {
+    "from": "nld",
+    "to": "gbr",
+    "exportsBillionUsd": 6.4,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "British imports of manufactures alone were 3,833m pounds (about 5bn dollars, excerpt), so with food, oil products and gas this may be low.",
+    "sources": [
+     "https://api.parliament.uk/historic-hansard/written-answers/1986/feb/24/trade-statistics"
+    ]
+   },
+   {
+    "from": "gbr",
+    "to": "bel",
+    "exportsBillionUsd": 4.3,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "With Luxembourg. Manufactures alone were 2,552m pounds (about 3.3bn dollars, excerpt).",
+    "sources": [
+     "https://api.parliament.uk/historic-hansard/written-answers/1986/feb/24/trade-statistics"
+    ]
+   },
+   {
+    "from": "bel",
+    "to": "gbr",
+    "exportsBillionUsd": 5,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "With Luxembourg. Excerpts: 9.8 percent of joint exports in 1983 (about 5.3bn in 1985); British imports of manufactures 3,070m pounds (about 4bn dollars).",
+    "sources": [
+     "https://geographic.org/wfb1985/belgium/belgium_economy.html",
+     "https://api.parliament.uk/historic-hansard/written-answers/1986/feb/24/trade-statistics"
+    ]
+   },
+   {
+    "from": "gbr",
+    "to": "dnk",
+    "exportsBillionUsd": 1.7,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "dnk",
+    "to": "gbr",
+    "exportsBillionUsd": 2.1,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Mostly food. No source found.",
+    "sources": []
+   },
+   {
+    "from": "gbr",
+    "to": "usa",
+    "exportsBillionUsd": 14.94,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country",
+     "https://www.census.gov/foreign-trade/balance/c4120.html"
+    ]
+   },
+   {
+    "from": "usa",
+    "to": "gbr",
+    "exportsBillionUsd": 11.27,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country",
+     "https://www.census.gov/foreign-trade/balance/c4120.html"
+    ]
+   },
+   {
+    "from": "gbr",
+    "to": "can",
+    "exportsBillionUsd": 2.2,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "can",
+    "to": "gbr",
+    "exportsBillionUsd": 1.8,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "One excerpt gives only C$211m, which looks like a misprint or a narrower category.",
+    "sources": [
+     "https://books.openedition.org/uop/1439?lang=en"
+    ]
+   },
+   {
+    "from": "nld",
+    "to": "bel",
+    "exportsBillionUsd": 9.3,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Probably with Luxembourg. Excerpt for 1983: 18.7 percent of joint imports, which would be up to 10.5bn in 1985.",
+    "sources": [
+     "https://geographic.org/wfb1985/belgium/belgium_economy.html"
+    ]
+   },
+   {
+    "from": "bel",
+    "to": "nld",
+    "exportsBillionUsd": 7.5,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Probably with Luxembourg. Excerpt for 1983: 14.3 percent of joint exports, about 7.7bn in 1985.",
+    "sources": [
+     "https://geographic.org/wfb1985/belgium/belgium_economy.html"
+    ]
+   },
+   {
+    "from": "nld",
+    "to": "dnk",
+    "exportsBillionUsd": 1.1,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "dnk",
+    "to": "nld",
+    "exportsBillionUsd": 0.6,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "nld",
+    "to": "usa",
+    "exportsBillionUsd": 4.08,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country"
+    ]
+   },
+   {
+    "from": "usa",
+    "to": "nld",
+    "exportsBillionUsd": 7.27,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data; partly for onward shipment.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country"
+    ]
+   },
+   {
+    "from": "can",
+    "to": "nld",
+    "exportsBillionUsd": 0.7,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "bel",
+    "to": "lux",
+    "exportsBillionUsd": 1.1,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Inside the economic union, so not in the published joint figures. The value is a judgement.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Belgium–Luxembourg_Economic_Union"
+    ]
+   },
+   {
+    "from": "lux",
+    "to": "bel",
+    "exportsBillionUsd": 0.5,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "Inside the economic union, so not in the published joint figures. The value is a judgement.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Belgium–Luxembourg_Economic_Union"
+    ]
+   },
+   {
+    "from": "bel",
+    "to": "dnk",
+    "exportsBillionUsd": 0.5,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "dnk",
+    "to": "bel",
+    "exportsBillionUsd": 0.3,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "bel",
+    "to": "usa",
+    "exportsBillionUsd": 3.36,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data; probably includes Luxembourg.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country",
+     "https://www.census.gov/foreign-trade/balance/c4231.html"
+    ]
+   },
+   {
+    "from": "usa",
+    "to": "bel",
+    "exportsBillionUsd": 4.92,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data; probably includes Luxembourg.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country",
+     "https://www.census.gov/foreign-trade/balance/c4231.html"
+    ]
+   },
+   {
+    "from": "can",
+    "to": "bel",
+    "exportsBillionUsd": 0.5,
+    "year": 1985,
+    "basis": "estimate",
+    "note": "No source found.",
+    "sources": []
+   },
+   {
+    "from": "dnk",
+    "to": "usa",
+    "exportsBillionUsd": 1.66,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data.",
+    "sources": [
+     "https://www.census.gov/foreign-trade/balance/c4099.html"
+    ]
+   },
+   {
+    "from": "usa",
+    "to": "dnk",
+    "exportsBillionUsd": 0.71,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data.",
+    "sources": [
+     "https://www.census.gov/foreign-trade/balance/c4099.html"
+    ]
+   },
+   {
+    "from": "can",
+    "to": "usa",
+    "exportsBillionUsd": 69.01,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "Largest flow in the set; 78.8 percent of Canadian exports, which on 87.4bn gives 68.9bn.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country",
+     "https://cbr.cba.org/index.php/cbr/article/download/3388/3381/3388"
+    ]
+   },
+   {
+    "from": "usa",
+    "to": "can",
+    "exportsBillionUsd": 47.25,
+    "year": 1985,
+    "basis": "excerpt",
+    "note": "US customs data; Canadian statistics are higher.",
+    "sources": [
+     "https://datahub.io/core/us-trade-by-country"
+    ]
+   }
+  ],
+  "sanctions": [
+   {
+    "by": "usa,gbr,can,fra,frg,bel,nld,lux,dnk",
+    "against": "ussr,gdr,pol,csk",
+    "what": "CoCom: standing coordinated controls with three lists (nuclear, munitions, and industrial dual-use goods such as supercomputers and semiconductors). Each state enforced it by national law, and US rules often went further. According to excerpts, a compromise in summer 1984 freed low-performance computers, added controls on some software, and barred digital telephone exchanges to Comecon until the end of 1988. The opened page lists 17 members in the final years, including all nine Western countries here.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Coordinating_Committee_for_Multilateral_Export_Controls",
+     "https://uplopen.com/chapters/e/5792/files/c18ad1d8-554f-4c31-b51e-74d00c5a7541.pdf",
+     "https://digitalcommons.law.uga.edu/cgi/viewcontent.cgi?article=1743&context=gjicl"
+    ]
+   },
+   {
+    "by": "usa",
+    "against": "ussr,gdr,pol,csk",
+    "what": "US export licensing for national security, foreign policy and short supply reasons (opened page). The Export Administration Act of 1979 had lapsed on 30 March 1984; until 12 July 1985 the same controls ran on emergency powers under Executive Order 12470. On 12 July 1985 a new law (Public Law 99-64) renewed the act, Executive Order 12525 ended the emergency, and low-technology exports to CoCom partners were eased (dates from excerpts).",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Export_Administration_Act_of_1979",
+     "https://www.presidency.ucsb.edu/documents/executive-order-12470-continuation-export-control-regulations",
+     "https://www.presidency.ucsb.edu/documents/executive-order-12525-termination-emergency-authority-for-export-controls",
+     "https://www.presidency.ucsb.edu/documents/statement-signing-the-export-administration-amendments-act-1985"
+    ]
+   },
+   {
+    "by": "usa",
+    "against": "ussr,gdr,csk",
+    "what": "Jackson-Vanik amendment (Trade Act of 1974): no most-favoured-nation tariffs for communist states restricting emigration. The opened page names the Soviet Union, East Germany and Czechoslovakia among the countries subject to it and says Poland was exempt. It mentions no waiver for these three.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Jackson–Vanik_amendment"
+    ]
+   },
+   {
+    "by": "usa",
+    "against": "ussr",
+    "what": "Stevenson and Byrd amendments of the mid-1970s: a ceiling of 300 million dollars on US government credits and guarantees to the Soviet Union, with a sub-ceiling of 40 million. From excerpts; a later White House fact sheet still describes the limits as existing law.",
+    "sources": [
+     "https://www.presidency.ucsb.edu/documents/white-house-fact-sheet-the-waiver-the-jackson-vanik-amendment"
+    ]
+   },
+   {
+    "by": "usa",
+    "against": "pol",
+    "what": "Most-favoured-nation status suspended in 1982 (October, according to excerpts) and restored in 1987 (February), so in force in 1985. The opened pages give the years.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Martial_law_in_Poland",
+     "https://en.wikipedia.org/wiki/Jackson–Vanik_amendment",
+     "https://1997-2001.state.gov/background_notes/poland_0697_bgn.html",
+     "https://www.upi.com/Archives/1987/02/19/Reagan-lifts-sanctions-against-Poland/6379540709200/"
+    ]
+   },
+   {
+    "by": "usa",
+    "against": "pol",
+    "what": "Ban on new US government credits and credit guarantees, imposed after martial law in December 1981 and lifted in February 1987. A December 1984 press excerpt lists it among the measures still in force. The fishing ban in US waters had already been eased in January 1984.",
+    "sources": [
+     "https://www.csmonitor.com/1984/1213/121308.html",
+     "https://www.csmonitor.com/1987/0219/apole.html",
+     "https://www.upi.com/Archives/1987/02/19/President-Reagan-lifted-all-US-economic-sanctions-against-Poland/6820540709200"
+    ]
+   },
+   {
+    "by": "usa",
+    "against": "ussr",
+    "what": "Licensing of oil and gas drilling equipment, imposed in 1978 over human rights and lifted in January 1987, so in force in 1985 (excerpt).",
+    "sources": [
+     "https://www.washingtonpost.com/archive/politics/1987/01/16/us-lifts-controls-on-export-of-drilling-gear-to-soviets/534e3d04-76fb-4744-bf7c-b022f45355ec/"
+    ]
+   },
+   {
+    "by": "usa",
+    "against": "ussr",
+    "what": "Scheduled Aeroflot flights to the United States suspended in December 1981 after martial law in Poland; service resumed on 29 April 1986 (excerpts), so in force in 1985.",
+    "sources": [
+     "https://dynamic-rsnz.natlib.govt.nz/newspapers/CHP19860215.2.87.3",
+     "https://www.smithsonianmag.com/history/fifty-years-airline-diplomacy-sought-bring-us-ussr-together-180969350/"
+    ]
+   },
+   {
+    "by": "usa",
+    "against": "ussr",
+    "what": "Fishing allocation in US waters cut by half after the Soviet Union was certified on 1 April 1985 for exceeding the whaling quota (Packwood-Magnuson amendment). Conservation measure, small in value (excerpts).",
+    "sources": [
+     "https://www.reaganlibrary.gov/research/speeches/53185c",
+     "https://history.state.gov/historicaldocuments/frus1981-88v41/d312"
+    ]
+   }
+  ],
+  "notes": "QUALITY. No country page of the CIA Factbook or Handbook could be opened: CIA reading room links returned the start page, so CIA, State Department, US Census, OECD, UN, Hansard and yearbook figures are search excerpts. Opened pages are Wikipedia only. \"Excerpt\" values were read by a search summariser, sometimes from garbled scans.\n\nWHAT IS SOLID. GDP for the nine Western countries and all populations (opened pages). Total trade of the Western countries except the Belgium/Luxembourg split (OECD and UN series, several cross-checks agree within a few percent). US trade with Western partners, the Soviet Union and Poland (one customs dataset, seen as excerpts). Soviet trade with West Germany, France and the Netherlands. Inner-German trade.\n\nWHAT IS WEAK. Most trade among the European Community countries is still estimated from memory and total shares; expect errors of about 10 to 15 percent for large flows and up to 50 percent for small East-West flows. Entries with an empty source list have no support beyond judgement. Conversions of West German values rest on a recalled average rate of about DM 2.94 per dollar (an excerpt of sterling cross rates for January to October 1985 gives about 3.00). British values use a recalled 1.30 dollars per pound. Flows with Belgium usually cover Belgium and Luxembourg together. Importers' and exporters' figures often differ by 5 to 10 percent because of freight. Checked: for every country the listed exports to and imports from the others stay below its totals (highest: Canada, 85 percent of exports).\n\nEXCHANGE RATES. (1) West: 1985 was a peak year for the dollar, so West European output looks small; the same IMF table shows West Germany rising from 663bn to 948bn in 1986 with little real change. (2) East: output figures for the Soviet Union, East Germany, Poland and Czechoslovakia are CIA-type purchasing-power estimates, now widely thought too high, and are not on the same basis as the Western numbers. To compare real size, use purchasing-power values for the West too: an opened page gives, for 1985, United States 4,339, Soviet Union 2,500, West Germany 1,262, France 830 and Britain 766, that is about 90, 50 and 43 percent above the exchange-rate values for the last three. For Poland the gap is about 240bn on the CIA method against 71bn at the official rate. (3) Eastern trade was priced in transferable rubles or valuta marks at official rates that had no market meaning. Soviet and East German books agree with each other at official rates (about 9.4bn dollars each way), but Polish books value the same kind of ruble trade at roughly half: Soviet deliveries to Poland are 4.1bn by Polish and 8.2bn by Soviet figures. All Polish pairs here use the Polish valuation so that they fit Poland's own totals; double the Polish pairs with the Soviet Union, East Germany and Czechoslovakia to match the other Comecon pairs, and raise Poland's totals by about 5 to 6bn at the same time. Shares of trade are more reliable than dollar values. An opened page says most Western analysts believed Czechoslovak methods considerably overstated ruble trade and understated hard-currency trade.\n\nMILITARY SHARES. Western values follow the NATO definition (1987 CBO table, tentative pairing); the CBO also gives about 3.5 percent for the European allies as a group (excerpt), which fits. For the Eastern allies no 1985 country figure was found; 6 to 7 percent is judgement inside a CIA range of 5 to 8 percent (excerpt). An excerpt gives 10.7 percent for the Warsaw Pact as a whole in 1985.\n\nNOT IN FORCE IN MID 1985. The US objection to Polish membership of the International Monetary Fund was lifted in December 1984 (excerpt of a press report of 18 December 1984); Poland joined in June 1986. The US grain embargo on the Soviet Union ended on 24 April 1981; a five-year grain agreement ran from October 1983 with a minimum of 9 million tons a year. The sanctions on European firms over the Siberian gas pipeline were revoked in November 1982 and pipelayer controls ended in August 1983 (excerpts). The West German pipe embargo ended in November 1966 (opened page). No West European trade sanctions on Poland or the Soviet Union in force in 1985 were found, but this could not be settled. Eastern counter-measures were not found either."
+ },
+ "mobilization": {
+  "countries": [
+   {
+    "id": "frg",
+    "activeForcesThousands": 478,
+    "reservistsThousands": 770,
+    "conscriptionMonths": 15,
+    "daysToFullMobilization": 4,
+    "basis": "estimate",
+    "note": "1985 Military Balance transcription (excerpt): 478,000 active (228,400 conscripts) and 770,000 reservists (army 645,000, navy 22,000, air force 95,000, others 5,000; the parts add up to 767,000). A Bundestag paper of the 1970s gives the same total gap to fill on mobilization (field army 160,000, territorial army 470,000, air force 100,000, navy 30,000, central agencies 10,000), and the Federal Agency for Civic Education gives a war strength of about 1.3 million (both excerpts). A 1989 thesis (opened) says 345,000 men in peace would be joined by another 700,000. 15 months is in the 1978 and 1980 editions (excerpt); unchanged in 1985 by my judgement. Days: an excerpt says combat forces reach positions in 3-4 days while support and logistic units take 7-14 days.",
+    "sources": [
+     "https://samlib.ru/t/temezhnikow_e_a/mb1985.shtml",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1980.shtml",
+     "https://dserver.bundestag.de/btd/07/038/0703843.pdf",
+     "https://www.bpb.de/themen/militaer/deutsche-verteidigungspolitik/199277/die-bundeswehr-im-kalten-krieg/",
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf",
+     "https://apps.dtic.mil/sti/tr/pdf/ADA075940.pdf"
+    ]
+   },
+   {
+    "id": "usa",
+    "activeForcesThousands": 2151.6,
+    "reservistsThousands": 1212.3,
+    "conscriptionMonths": 0,
+    "daysToFullMobilization": 14,
+    "basis": "estimate",
+    "note": "Worldwide totals, not forces in Europe. The 1985 Military Balance transcription (excerpt) gives 2,151,568 active and 1,212,255 in the active reserves (Army National Guard 443,255, Army Reserve 285,600, Navy 256,800, Marines 43,900, Air National Guard 107,900, Air Force Reserve 74,800; the parts add up), plus 440,900 individual ready reservists not counted here. Volunteer force. Only the 14 days is weak: it covers just the reinforcement of Europe. A 1989 thesis (opened) says dual-based units would double the US presence in Western Europe to 12 divisions within two weeks of the first NATO alert. Mobilizing the National Guard and the rest of the reserve would take months; no sourced day count was found.",
+    "sources": [
+     "https://samlib.ru/t/temezhnikow_e_a/mb1985.shtml",
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf",
+     "https://en.wikipedia.org/wiki/Exercise_Reforger"
+    ]
+   },
+   {
+    "id": "gbr",
+    "activeForcesThousands": 327.1,
+    "reservistsThousands": 294.4,
+    "conscriptionMonths": 0,
+    "daysToFullMobilization": 7,
+    "basis": "estimate",
+    "note": "The 1985 Military Balance transcription (excerpt) gives 327,100 active and 294,449 reserves in all services, of which army 227,484 (148,500 regular reserves, 72,200 Territorial Army, 6,469 Ulster Defence Regiment). No conscription (general knowledge). Hansard gives slightly different army numbers: 150,200 and 73,700 (excerpt). Seven days: a 1989 thesis (opened) says that within one week of mobilization the UK would add a further division to the 55,000 men of 1st British Corps. Exercise Lionheart in 1984 moved 131,000 personnel including 35,000 Territorials, and most units based in Britain reached their wartime stations within 48 hours (Wikipedia, opened).",
+    "sources": [
+     "https://samlib.ru/t/temezhnikow_e_a/mb1985.shtml",
+     "https://api.parliament.uk/historic-hansard/written-answers/1985/nov/22/reserve-forces",
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf",
+     "https://en.wikipedia.org/wiki/Territorial_Army_(United_Kingdom)"
+    ]
+   },
+   {
+    "id": "can",
+    "activeForcesThousands": 83,
+    "reservistsThousands": 24.7,
+    "conscriptionMonths": 0,
+    "daysToFullMobilization": 30,
+    "basis": "estimate",
+    "note": "The 1985 Military Balance transcription (excerpt) gives 83,000 regular forces (planned to reach 90,000 by 1989), voluntary service and 24,700 reserves; the 1984 edition gives 58,000 reserves, probably a wider count. The 30 days for reinforcing Europe is a guess.",
+    "sources": [
+     "https://samlib.ru/t/temezhnikow_e_a/mb1985.shtml",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1984.shtml"
+    ]
+   },
+   {
+    "id": "fra",
+    "activeForcesThousands": 465,
+    "reservistsThousands": 393,
+    "conscriptionMonths": 12,
+    "daysToFullMobilization": 7,
+    "basis": "estimate",
+    "note": "Reserves 393,000 (army 305,000, navy 30,000, air force 58,000) come from the 1985 Military Balance transcription (excerpt seen by the first reader; I could not find it again). Active is interpolated between the 1984 edition (471,350, of whom 244,900 conscripts) and the 1989 edition (466,300). 12 months is stated in the 1978 and 1981 editions; unchanged by my judgement. A 1984 order-of-battle review (excerpt) says 4,160,000 men were in the reserve pool but only 565,000 were needed to fill mobilization posts, and that from June 1984 men released in the previous 12 months returned directly to their old regiments. The seven days is my estimate.",
+    "sources": [
+     "https://samlib.ru/t/temezhnikow_e_a/mb1985.shtml",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1984.shtml",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1989.shtml",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1981.shtml",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1978.shtml",
+     "https://tanknet.org/index.php?%2Ftopic%2F47533-gordon-macinlays-1984-orbat-toe-review-of-french-forces="
+    ]
+   },
+   {
+    "id": "bel",
+    "activeForcesThousands": 91.6,
+    "reservistsThousands": 178.5,
+    "conscriptionMonths": 8,
+    "daysToFullMobilization": 6,
+    "basis": "excerpt",
+    "note": "1985 Military Balance transcription: 91,570 active (30,500 conscripts) and 178,500 reserves; the excerpt does not show the country name, but its service term (8 months if posted to Germany, 10 months if serving in Belgium) can only be Belgium. The 1986 edition gives 258,940 reservists with the same service term. The army reserve alone was about 120,000, and army leaders believed all reserve units could be mobilized in six days (undated study, probably late 1980s).",
+    "sources": [
+     "https://samlib.ru/t/temezhnikow_e_a/mb1985.shtml",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1986.shtml",
+     "https://apps.dtic.mil/sti/tr/pdf/ADA237248.pdf"
+    ]
+   },
+   {
+    "id": "nld",
+    "activeForcesThousands": 105,
+    "reservistsThousands": 146.5,
+    "conscriptionMonths": 14,
+    "daysToFullMobilization": 4,
+    "basis": "estimate",
+    "note": "The active total for all services (105,000) is an estimate; no source confirmed it. The rest is from a 1989 thesis (opened), so it describes about 1988: army about 66,000 active (43,345 conscripts) and 146,500 army reservists only, service of 14 to 16 months, and corps units at their defence positions within three to four days after mobilization if the system worked as planned (ideally the army wanted two weeks). Parliament had to approve mobilizing the reserve units, but recently released men on 'immediate recall' (6-8 months after service) could be called back within 24 hours without a vote.",
+    "sources": [
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf",
+     "https://www.orbat85.nl/preface.html"
+    ]
+   },
+   {
+    "id": "lux",
+    "activeForcesThousands": 0.72,
+    "reservistsThousands": 0,
+    "conscriptionMonths": 0,
+    "daysToFullMobilization": 2,
+    "basis": "estimate",
+    "note": "720 men with voluntary three-year service in the 1984 Military Balance (excerpt). All-volunteer army since 1967 (Wikipedia, opened). Neither conscription nor reserve forces (1989 edition, excerpt). The two days are an estimate.",
+    "sources": [
+     "https://samlib.ru/t/temezhnikow_e_a/mb1984.shtml",
+     "https://en.wikipedia.org/wiki/Luxembourg_Army",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1989.shtml"
+    ]
+   },
+   {
+    "id": "dnk",
+    "activeForcesThousands": 29.6,
+    "reservistsThousands": 162.2,
+    "conscriptionMonths": 9,
+    "daysToFullMobilization": 2,
+    "basis": "excerpt",
+    "note": "1985 Military Balance transcription: 29,600 active (9,900 conscripts), 9 months of service (to become 12 for combat arms), reserves 162,200, of which 84,200 ordinary reserves and a Home Guard of 78,000 (volunteers for local defence). An Augmentation Force of 4,500 on immediate recall fills out the covering force. An undated study says the Danes believed they could mobilize reserves in 24 hours and have the division and brigades in position within 48 hours; that is their own optimistic claim.",
+    "sources": [
+     "https://samlib.ru/t/temezhnikow_e_a/mb1985.shtml",
+     "https://apps.dtic.mil/sti/tr/pdf/ADA237248.pdf"
+    ]
+   },
+   {
+    "id": "ussr",
+    "activeForcesThousands": 5300,
+    "reservistsThousands": 5400,
+    "conscriptionMonths": 24,
+    "daysToFullMobilization": 21,
+    "basis": "excerpt",
+    "note": "1985 Military Balance transcription: 5,300,000 active (excludes about 600,000 KGB and interior troops) and 5,400,000 reservists who served in the last five years, 3,500,000 of them army. Army service two years, navy three. Days: a published CIA collection (opened) gives, for the position before the 1989 cuts, 14 to 21 days of mobilization and movement for a five to six front attack (7 to 14 for three fronts), and 28 to 35 days (14 to 21 for three fronts) with minimum training included. The same table shows that the 1984 estimate gave 10 to 12 days for three fronts, inside the later range. 21 is the upper end for the large attack.",
+    "sources": [
+     "https://samlib.ru/t/temezhnikow_e_a/mb1985.shtml",
+     "https://www.cia.gov/resources/csi/static/At-Cold-Wars-End5-Military-Balance-I-and-2.pdf"
+    ]
+   },
+   {
+    "id": "gdr",
+    "activeForcesThousands": 155,
+    "reservistsThousands": 126,
+    "conscriptionMonths": 18,
+    "daysToFullMobilization": 4,
+    "basis": "sourced",
+    "note": "Figures are for 1987. German Wikipedia (opened) says the NVA would have grown in full mobilization from about 155,000 to 281,000 men, so the planned call-up is about 126,000. Other counts of the active force are higher: 175,300 in 1987 (English Wikipedia, opened), 172,000 in the 1984 and 173,100 in the 1989 Military Balance (excerpts); do not add 126,000 to those. The wider pool was about 2.6 million possible reservists, about 2 million with past service. Five partly active motor rifle divisions were to be mobilized within two days and fully usable two days later. 18 months of service is on English Wikipedia (opened). Border troops are not included.",
+    "sources": [
+     "https://de.wikipedia.org/wiki/Nationale_Volksarmee",
+     "https://en.wikipedia.org/wiki/National_People%27s_Army",
+     "https://en.wikipedia.org/wiki/Land_Forces_of_the_National_People%27s_Army",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1984.shtml",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1989.shtml"
+    ]
+   },
+   {
+    "id": "pol",
+    "activeForcesThousands": 319,
+    "reservistsThousands": 500,
+    "conscriptionMonths": 24,
+    "daysToFullMobilization": 10,
+    "basis": "excerpt",
+    "note": "1985 Military Balance transcription: 319,000 active (189,000 conscripts), army 191,000, and 500,000 reservists to bring units to war strength. Western counts were probably low: a Polish study gives an establishment of about 410,000 posts in the mid-1980s, and the 1987 edition gives 394,000. A CIA table found by search gives 242,000-245,000 in peace and 610,000-620,000 in war for 1981-85, apparently for the Polish army, but the excerpt is ambiguous. Two years of service (1989 edition). Ten days is a secondary study's figure for Polish and Czechoslovak top-category units; the 1977 Polish plan demanded deployment within two days.",
+    "sources": [
+     "https://samlib.ru/t/temezhnikow_e_a/mb1985.shtml",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1989.shtml",
+     "http://zhurnal.lib.ru/t/temezhnikow_e_a/mb1987.shtml",
+     "https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-2ec4ab29-a4bb-4f7f-ab27-42ae16000c61/c/wisniewski_struktury_organizacyjne.pdf",
+     "https://oaktrust.library.tamu.edu/server/api/core/bitstreams/8e7ce44b-24ef-40ac-a58b-b715d42ca105/content",
+     "https://www.dn-ihpan.edu.pl/images/DN2021-53-2/09_Palka.pdf"
+    ]
+   },
+   {
+    "id": "csk",
+    "activeForcesThousands": 204,
+    "reservistsThousands": 295,
+    "conscriptionMonths": 24,
+    "daysToFullMobilization": 10,
+    "basis": "estimate",
+    "note": "Active is interpolated: 207,250 (118,000 conscripts) in the 1984 edition (excerpt) and 201,000 in 1987 (Wikipedia, opened), of whom about 145,000 were ground forces. Reserves 295,000 are from the 1989 edition (excerpt). 24 months of service is stated by Wikipedia; the 1984 edition gives 3 years for the air force. Ten days is the same secondary study as for Poland (excerpt).",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Czechoslovak_People%27s_Army",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1984.shtml",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1989.shtml",
+     "https://oaktrust.library.tamu.edu/server/api/core/bitstreams/8e7ce44b-24ef-40ac-a58b-b715d42ca105/content"
+    ]
+   }
+  ],
+  "unitCategories": [
+   {
+    "country": "ussr",
+    "category": "Category A (ready divisions)",
+    "whichFormations": "All Soviet divisions stationed in East Germany, Czechoslovakia and Poland",
+    "peacetimeManningPercent": 85,
+    "daysToFill": 3,
+    "basis": "excerpt",
+    "note": "A 1989 CIA memorandum (opened) says divisions in East Germany would probably continue to be manned at about 85 percent. The 1984 estimate says 80 to 85 percent (excerpt). A 1982 CIA study (excerpt) gives 3-6 hours for full divisions to disperse from barracks and 2-4 days for reduced-strength ready units to fill up and disperse. The official Western definition of Category I was 75 to 100 percent of war strength.",
+    "sources": [
+     "https://www.cia.gov/resources/csi/static/At-Cold-Wars-End5-Military-Balance-I-and-2.pdf",
+     "https://nsarchive.gwu.edu/sites/default/files/documents/5028377/Document-21-Warning-of-War-In-Europe-National.pdf",
+     "https://www.cia.gov/readingroom/docs/1982-11-01a.pdf",
+     "https://www.cia.gov/readingroom/docs/1983-08-01a.pdf"
+    ]
+   },
+   {
+    "country": "ussr",
+    "category": "Category B (reduced strength)",
+    "whichFormations": "Some divisions of the Baltic, Belorussian, Carpathian and Kiev districts. Which ones is not sourced.",
+    "peacetimeManningPercent": 62,
+    "daysToFill": 4,
+    "basis": "estimate",
+    "note": "62 is the middle of the 50-75 percent band used by the 1982 Military Balance and by the CIA (1983, excerpt). Sources conflict: another gives 30-70 percent, average just over 50. Time to be ready ranges from 2-4 days (CIA 1982, reduced-strength ready units) to 30 days (GlobalSecurity). Four days is filling only, not training.",
+    "sources": [
+     "https://samlib.ru/t/temezhnikow_e_a/mb1982.shtml",
+     "https://www.cia.gov/readingroom/docs/1983-08-01a.pdf",
+     "https://www.globalsecurity.org/military/world/russia/army-intro.htm",
+     "https://www.cia.gov/readingroom/docs/1982-11-01a.pdf"
+    ]
+   },
+   {
+    "country": "ussr",
+    "category": "Category C (low-strength cadre)",
+    "whichFormations": "Most divisions in the western USSR. The 1984 estimate judged almost all Soviet divisions there not ready.",
+    "peacetimeManningPercent": 15,
+    "daysToFill": 10,
+    "basis": "estimate",
+    "note": "The formal definition was anything below 50 percent (CIA 1983, excerpt). Estimates of real manning: 10-20 percent (CIA 1983 and 1987), 5-25 percent (CIA 1982), about 25 percent (Military Balance 1982), all excerpts. Many needed 10,000 or more reservists each. Ten days to fill is an estimate; add 20-30 days of training for real fighting value. Other sources give two months, or 90-180 days, before use.",
+    "sources": [
+     "https://www.cia.gov/readingroom/docs/1982-11-01a.pdf",
+     "https://www.cia.gov/readingroom/docs/1983-08-01a.pdf",
+     "https://www.cia.gov/readingroom/docs/1987-09-01.pdf",
+     "https://nsarchive.gwu.edu/sites/default/files/documents/5028377/Document-21-Warning-of-War-In-Europe-National.pdf"
+    ]
+   },
+   {
+    "country": "ussr",
+    "category": "Mobilization base divisions (equipment only)",
+    "whichFormations": "About 25 unmanned equipment sets across the USSR in 1982",
+    "peacetimeManningPercent": 1,
+    "daysToFill": 60,
+    "basis": "estimate",
+    "note": "The CIA collection (opened) says these bases were created in the 1960s to store older equipment for inactive divisions and that more than 20 were given small cadres between 1975 and 1984. The count of 25 is an excerpt. Manning and days are estimates.",
+    "sources": [
+     "https://www.cia.gov/resources/csi/static/At-Cold-Wars-End5-Military-Balance-I-and-2.pdf",
+     "https://www.cia.gov/readingroom/docs/1982-11-01a.pdf"
+    ]
+   },
+   {
+    "country": "gdr",
+    "category": "Regular divisions",
+    "whichFormations": "The six active divisions: 1st, 4th, 8th and 11th Motor Rifle, 7th and 9th Tank",
+    "peacetimeManningPercent": 90,
+    "daysToFill": 2,
+    "basis": "estimate",
+    "note": "A 1971 CIA paper (excerpt) put East German divisions at 90 to 95 percent of authorized strength; nothing closer to 1985 was found. German Wikipedia (opened) says first-echelon troops were largely independent of mobilization and could fight almost at once, and that the six divisions had to keep 85 percent of their people present in barracks at all times. That 85 percent is about leave, not about filled posts.",
+    "sources": [
+     "https://www.cia.gov/readingroom/docs/1971-02-01.pdf",
+     "https://de.wikipedia.org/wiki/Nationale_Volksarmee",
+     "https://en.wikipedia.org/wiki/Land_Forces_of_the_National_People%27s_Army"
+    ]
+   },
+   {
+    "country": "gdr",
+    "category": "Mobilization and reserve divisions",
+    "whichFormations": "6th (Königswartha), 10th (Ronneburg), 17th (Petersroda), 19th (Wulkow) and 20th (Bredenfelde) Motor Rifle Divisions",
+    "peacetimeManningPercent": 15,
+    "daysToFill": 2,
+    "basis": "estimate",
+    "note": "The timing is sourced: mobilized within two days, fully usable two days after that. In peace their cadre was the permanent staff of training centres and NCO schools (the 19th was not based on one). The 6th, 10th and 17th would have joined 3rd Army in the south. The 15 percent is an estimate; no figure was found.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Land_Forces_of_the_National_People%27s_Army",
+     "https://de.wikipedia.org/wiki/Nationale_Volksarmee"
+    ]
+   },
+   {
+    "country": "pol",
+    "category": "Category 1 divisions",
+    "whichFormations": "Five tank divisions (5th, 10th, 11th, 16th, 20th) and three mechanized divisions (which ones is not sourced)",
+    "peacetimeManningPercent": 78,
+    "daysToFill": 3,
+    "basis": "estimate",
+    "note": "The split comes from Military Balance editions of 1984-1987 quoted in a US report (excerpt, damaged text); the tank division numbers are from a 1985 order of battle (Wikipedia, opened). Category 1 meant at least 75 percent strength. The 6th Air Assault and 7th Naval Assault Divisions come on top. The CIA said in 1982 that a few Polish divisions could probably be mobilized as fast as Soviet ones. A secondary study gives 10 days instead of 3.",
+    "sources": [
+     "https://apps.dtic.mil/sti/tr/pdf/ADA216956.pdf",
+     "https://en.wikipedia.org/wiki/Polish_People%27s_Army_order_of_battle",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1982.shtml",
+     "https://www.cia.gov/readingroom/docs/1982-11-01a.pdf",
+     "https://oaktrust.library.tamu.edu/server/api/core/bitstreams/8e7ce44b-24ef-40ac-a58b-b715d42ca105/content"
+    ]
+   },
+   {
+    "country": "pol",
+    "category": "Category 2 divisions",
+    "whichFormations": "Two mechanized divisions (what is left when three Category 1 and three Category 3 are taken from the eight that existed)",
+    "peacetimeManningPercent": 60,
+    "daysToFill": 7,
+    "basis": "estimate",
+    "note": "The damaged excerpt seemed to say four, but Poland had only eight mechanized divisions in 1985 (1st, 2nd, 3rd, 4th, 8th, 9th, 12th, 15th; Wikipedia, opened), so three, four and three cannot all be right. Two also fits the 1984 US estimate of five low-strength divisions (two plus three). Manning is within the 50-75 percent band; days are an estimate.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Polish_People%27s_Army_order_of_battle",
+     "https://apps.dtic.mil/sti/tr/pdf/ADA216956.pdf",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1982.shtml",
+     "https://nsarchive.gwu.edu/sites/default/files/documents/5028377/Document-21-Warning-of-War-In-Europe-National.pdf"
+    ]
+   },
+   {
+    "country": "pol",
+    "category": "Category 3 and low-strength divisions",
+    "whichFormations": "Three mechanized divisions by the Military Balance; probably those of the Warsaw district (1st, 3rd, 9th), which is only an inference",
+    "peacetimeManningPercent": 25,
+    "daysToFill": 14,
+    "basis": "estimate",
+    "note": "The 1984 US estimate classed five Polish divisions as low-strength, not ready and most in need of training after mobilization (excerpt). A 1979 CIA document speaks of Polish cadre units at up to 35 percent strength (excerpt). 25 percent is the general Category 3 definition of the Military Balance; days are an estimate.",
+    "sources": [
+     "https://apps.dtic.mil/sti/tr/pdf/ADA216956.pdf",
+     "https://nsarchive.gwu.edu/sites/default/files/documents/5028377/Document-21-Warning-of-War-In-Europe-National.pdf",
+     "https://www.cia.gov/readingroom/docs/1979-05-07.pdf",
+     "https://en.wikipedia.org/wiki/Polish_People%27s_Army_order_of_battle"
+    ]
+   },
+   {
+    "country": "pol",
+    "category": "Reserve divisions on paper",
+    "whichFormations": "Up to ten reserve divisions",
+    "peacetimeManningPercent": 3,
+    "daysToFill": 30,
+    "basis": "estimate",
+    "note": "The count is one damaged excerpt and should be treated with doubt; the 1985 order of battle does not list them. Manning and days are estimates.",
+    "sources": [
+     "https://apps.dtic.mil/sti/tr/pdf/ADA216956.pdf"
+    ]
+   },
+   {
+    "country": "csk",
+    "category": "Category 1 divisions",
+    "whichFormations": "One tank division and five motor rifle divisions (2nd, 3rd, 15th, 19th, 20th), under 1st and 4th Army in the west",
+    "peacetimeManningPercent": 78,
+    "daysToFill": 3,
+    "basis": "estimate",
+    "note": "Counts from an excerpt; division numbers from a late 1980s listing (Wikipedia, opened). Together with the four divisions below this makes five tank and five motor rifle divisions, which matches that listing. The best manning source is old: a 1971 CIA report says most Czechoslovak divisions were probably manned at 75 to 80 percent. The 1984 estimate confirms divisions there were not fully manned in peace. Days are an estimate; a secondary study gives 10.",
+    "sources": [
+     "https://apps.dtic.mil/sti/tr/pdf/ADA216956.pdf",
+     "https://www.cia.gov/readingroom/docs/1971-02-01.pdf",
+     "https://en.wikipedia.org/wiki/Outline_of_the_Czechoslovak_People%27s_Army_at_the_end_of_the_Cold_War",
+     "https://en.wikipedia.org/wiki/Czechoslovak_People%27s_Army"
+    ]
+   },
+   {
+    "country": "csk",
+    "category": "Category 2 divisions",
+    "whichFormations": "Two tank divisions, two of the 1st, 4th and 9th (which two is an inference)",
+    "peacetimeManningPercent": 60,
+    "daysToFill": 7,
+    "basis": "estimate",
+    "note": "Count from an excerpt; manning is within the general 50-75 percent band; days are an estimate.",
+    "sources": [
+     "https://apps.dtic.mil/sti/tr/pdf/ADA216956.pdf",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1982.shtml",
+     "https://en.wikipedia.org/wiki/Outline_of_the_Czechoslovak_People%27s_Army_at_the_end_of_the_Cold_War"
+    ]
+   },
+   {
+    "country": "csk",
+    "category": "Category 3 and low-strength divisions",
+    "whichFormations": "Two tank divisions by the Military Balance, probably the 13th (Topoľčany) and 14th (Prešov) in the Eastern District (an inference); three low-strength divisions by the 1984 US estimate",
+    "peacetimeManningPercent": 25,
+    "daysToFill": 14,
+    "basis": "estimate",
+    "note": "The 1984 estimate classed three Czechoslovak divisions as not ready (excerpt). Wikipedia (opened) places the 13th and 14th Tank Divisions in the Eastern District and says the 13th became a training division after 1968, with 4,000 permanent staff and 2,400 trainees, which would be more than 25 percent of a full division. Manning and days are estimates.",
+    "sources": [
+     "https://apps.dtic.mil/sti/tr/pdf/ADA216956.pdf",
+     "https://nsarchive.gwu.edu/sites/default/files/documents/5028377/Document-21-Warning-of-War-In-Europe-National.pdf",
+     "https://en.wikipedia.org/wiki/13th_Tank_Division_(Czechoslovakia)",
+     "https://en.wikipedia.org/wiki/Outline_of_the_Czechoslovak_People%27s_Army_at_the_end_of_the_Cold_War"
+    ]
+   },
+   {
+    "country": "csk",
+    "category": "Reserve divisions on paper",
+    "whichFormations": "Five divisions formed only on full mobilization: 16th and 17th Tank, 18th, 26th and 32nd Motor Rifle",
+    "peacetimeManningPercent": 3,
+    "daysToFill": 30,
+    "basis": "estimate",
+    "note": "Numbers and names are from a late 1980s listing (Wikipedia, opened), each raised by an active parent division (1st, 13th, 15th, 3rd and 14th). The 1989 Military Balance also counts five mobilization divisions, but as one tank and four motor rifle (excerpt). Manning and days are estimates.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Outline_of_the_Czechoslovak_People%27s_Army_at_the_end_of_the_Cold_War",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1989.shtml",
+     "https://apps.dtic.mil/sti/tr/pdf/ADA216956.pdf"
+    ]
+   },
+   {
+    "country": "frg",
+    "category": "Field army divisions",
+    "whichFormations": "The twelve divisions of the three corps",
+    "peacetimeManningPercent": 69,
+    "daysToFill": 3,
+    "basis": "estimate",
+    "note": "An excerpt says divisions would grow from a peace strength of 18,000 to a war strength of 26,000, which is 69 percent. Much of the gap was support units and replacements, so the fighting battalions were fuller than this. A Bundestag paper of the 1970s puts the whole field army's gap at 160,000 men (excerpt). Days are an estimate.",
+    "sources": [
+     "https://de.wikipedia.org/wiki/7._Panzerdivision_(Bundeswehr)",
+     "https://de.wikipedia.org/wiki/6._Panzergrenadierdivision_(Bundeswehr)",
+     "https://dserver.bundestag.de/btd/07/038/0703843.pdf"
+    ]
+   },
+   {
+    "country": "frg",
+    "category": "Home defence brigades, partly active (50 series)",
+    "whichFormations": "Heimatschutzbrigaden 51 to 56. The 51st went to 6th Panzergrenadier Division and the 56th to 1st Mountain Division, soon after the army structure of the early 1980s came in.",
+    "peacetimeManningPercent": 56,
+    "daysToFill": 3,
+    "basis": "estimate",
+    "note": "The strength is sourced: about 2,500 active soldiers growing to about 4,500, which is 56 percent. About half the battalions and companies were equipment-only units in depots. Days are an estimate.",
+    "sources": [
+     "https://de.wikipedia.org/wiki/Heimatschutzbrigade"
+    ]
+   },
+   {
+    "country": "frg",
+    "category": "Home defence brigades, equipment units (60 series)",
+    "whichFormations": "Heimatschutzbrigaden 61 to 66",
+    "peacetimeManningPercent": 3,
+    "daysToFill": 5,
+    "basis": "estimate",
+    "note": "Sourced: only a few active soldiers, almost wholly equipment units, war strength about 2,800. The 3 percent and the five days are estimates.",
+    "sources": [
+     "https://de.wikipedia.org/wiki/Heimatschutzbrigade"
+    ]
+   },
+   {
+    "country": "nld",
+    "category": "Forward brigade in Germany",
+    "whichFormations": "41st Armoured Brigade (reinforced, 5,500 men)",
+    "peacetimeManningPercent": 95,
+    "daysToFill": 1,
+    "basis": "estimate",
+    "note": "The 1989 thesis (opened) says it is the only Dutch brigade not partly dependent on mobilization. The 95 percent is an estimate.",
+    "sources": [
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf"
+    ]
+   },
+   {
+    "country": "nld",
+    "category": "Active brigades in the Netherlands",
+    "whichFormations": "11th, 12th, 13th, 42nd and 43rd Brigades",
+    "peacetimeManningPercent": 68,
+    "daysToFill": 2,
+    "basis": "estimate",
+    "note": "68 percent is worked out from sourced figures for one of them: 13th Armoured Brigade had 2,542 men in peace and 3,758 in war, with one tank battalion (the 49th) existing only on mobilization. The others are assumed to be similar. For the whole 1st Netherlands Corps an excerpt gives 32,816 in peace against 87,519 in war, 37 percent. Men released in the last 6-8 months could be recalled within 24 hours. Two days is an estimate.",
+    "sources": [
+     "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/13-pabrig.html",
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf",
+     "https://orbat85.nl/sitemap.html"
+    ]
+   },
+   {
+    "country": "nld",
+    "category": "Reserve brigades, partly filled by the RIM system",
+    "whichFormations": "51st, 52nd and 53rd Brigades, and the 101st Infantry Brigade",
+    "peacetimeManningPercent": 0,
+    "daysToFill": 4,
+    "basis": "sourced",
+    "note": "52nd Brigade had 5 men in peace and 4,057 in war; 101st Infantry Brigade had none in peace and 4,870 in war. In the RIM system whole companies that had finished service 4 to 20 months earlier moved together into a reserve unit, so crews knew each other; most battalions of the 52nd were filled this way. The 101st was filled mostly by older reservists, up to eight and a half years after service, so it should be weaker. Weapons were stored ready in over 60 mobilization centres. Parliament had to approve. Planned time to be in position was three to four days; within the first 24 hours only the most important reserve units would be ready to move.",
+    "sources": [
+     "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/52-painfbrig.html",
+     "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/101-infbrig.html",
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf"
+    ]
+   },
+   {
+    "country": "bel",
+    "category": "Active brigades",
+    "whichFormations": "4th Mechanised (Soest) and 17th Armoured (Siegen) in Germany; 1st (Bourg Leopold) and 7th (Marche) Mechanised in Belgium",
+    "peacetimeManningPercent": 85,
+    "daysToFill": 2,
+    "basis": "estimate",
+    "note": "Locations are sourced for 1985. The thesis (opened) calls the two brigades in Germany combat ready, with about 28,000 Belgian troops there. Official claims said corps units could be ready within 24 hours (excerpt). The manning figure is an estimate.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/I_(Belgian)_Corps",
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf",
+     "https://apps.dtic.mil/sti/tr/pdf/ADA355844.pdf"
+    ]
+   },
+   {
+    "country": "bel",
+    "category": "Reserve brigades",
+    "whichFormations": "10th Mechanised (Limbourg) and 12th Motorised (Liège) Brigades",
+    "peacetimeManningPercent": 5,
+    "daysToFill": 6,
+    "basis": "estimate",
+    "note": "Sourced: both were reserve brigades in 1985, meant to strengthen the two divisions and slightly larger than active brigades. Six days is the army leadership's belief for all reserve units (excerpt, undated study). No figure for the peacetime cadre was found; 5 percent is an estimate.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/I_(Belgian)_Corps",
+     "https://en.wikipedia.org/wiki/Belgian_Land_Component",
+     "https://apps.dtic.mil/sti/tr/pdf/ADA237248.pdf"
+    ]
+   },
+   {
+    "country": "fra",
+    "category": "Active divisions",
+    "whichFormations": "The divisions of the three corps and the five divisions of the Rapid Action Force (47,000 men, created 1 July 1984)",
+    "peacetimeManningPercent": 90,
+    "daysToFill": 3,
+    "basis": "estimate",
+    "note": "No manning percentage was found; this is an estimate. From June 1984, men released in the last 12 months went straight back to their old regiments on mobilization, to speed it up (excerpt).",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Rapid_Action_Force_(France)",
+     "https://tanknet.org/index.php?%2Ftopic%2F47533-gordon-macinlays-1984-orbat-toe-review-of-french-forces="
+    ]
+   },
+   {
+    "country": "fra",
+    "category": "Reserve divisions and zone brigades",
+    "whichFormations": "12th (Saumur) and 14th (Montpellier) Light Armoured Divisions raised from the army schools, plus reserve infantry divisions or zone defence brigades such as the 102nd and 108th. The exact number in 1985 is not confirmed.",
+    "peacetimeManningPercent": 5,
+    "daysToFill": 7,
+    "basis": "estimate",
+    "note": "The two school divisions are in the 1989 Military Balance (excerpt) and in a 1989 listing (Wikipedia, opened); a French army study of April 1985 on the 12th (excerpt) shows it already existed. The zone brigades are from the 1989 listing. A 1984 review (excerpt) says reserve divisions used older equipment such as 105 mm howitzers and that one had 6,400 men, 7,000 on mobilization. Manning and days are estimates; the two school divisions had more people and good equipment.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Structure_of_the_French_Army_in_1989",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1989.shtml",
+     "https://tanknet.org/index.php?%2Ftopic%2F47533-gordon-macinlays-1984-orbat-toe-review-of-french-forces="
+    ]
+   },
+   {
+    "country": "dnk",
+    "category": "Standing brigades (covering force)",
+    "whichFormations": "Three Jutland brigades (Fredericia, Skive, Haderslev) and two Zealand brigades, by a 1989 listing",
+    "peacetimeManningPercent": 60,
+    "daysToFill": 1,
+    "basis": "estimate",
+    "note": "An Augmentation Force of 4,500 men on immediate recall filled these out (excerpt, 1985). The percentage is an estimate.",
+    "sources": [
+     "https://samlib.ru/t/temezhnikow_e_a/mb1985.shtml",
+     "https://en.wikipedia.org/wiki/Outline_of_the_Danish_Armed_Forces_at_the_end_of_the_Cold_War"
+    ]
+   },
+   {
+    "country": "dnk",
+    "category": "Reserve battle groups and regional units",
+    "whichFormations": "Jutland Battle Group (Holstebro), four Zealand battle groups, regional units, and the Bornholm battle group, which had one active infantry battalion",
+    "peacetimeManningPercent": 3,
+    "daysToFill": 2,
+    "basis": "estimate",
+    "note": "The Danes believed reserves could be mobilized in 24 hours (excerpt); two days allows some delay. The percentage is an estimate and is too low for Bornholm. Structure is from a 1989 listing. By agreements after 1945, foreign troops could not reinforce Bornholm.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Outline_of_the_Danish_Armed_Forces_at_the_end_of_the_Cold_War",
+     "https://apps.dtic.mil/sti/tr/pdf/ADA237248.pdf"
+    ]
+   },
+   {
+    "country": "gbr",
+    "category": "1st British Corps in Germany",
+    "whichFormations": "The armoured divisions of 1st British Corps (about 55,000 men in peace)",
+    "peacetimeManningPercent": 75,
+    "daysToFill": 4,
+    "basis": "estimate",
+    "note": "A 1978 answer in Parliament (excerpt) gave about 12,200 men per division in peace and 16,300 in war, which is 75 percent. The whole British Army of the Rhine would more than double on mobilization (1977 answer, excerpt). The 55,000 is in the 1989 thesis (opened) and in a 1985 answer. Days are an estimate.",
+    "sources": [
+     "https://api.parliament.uk/historic-hansard/written-answers/1978/mar/02/british-army-of-the-rhine",
+     "https://api.parliament.uk/historic-hansard/written_answers/1977/mar/17/british-army-of-the-rhine",
+     "https://api.parliament.uk/historic-hansard/written-answers/1985/mar/26/british-army-of-the-rhine",
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf"
+    ]
+   },
+   {
+    "country": "gbr",
+    "category": "Reinforcing division and Territorial Army",
+    "whichFormations": "2nd Infantry Division, with regular and Territorial brigades (15th, 24th and 49th Brigades, the same in 1984-85)",
+    "peacetimeManningPercent": 80,
+    "daysToFill": 7,
+    "basis": "estimate",
+    "note": "An additional division within one week of mobilization is sourced (1989 thesis). The Territorial Army had 73,462 members at 31 January 1985 (Hansard, excerpt), against a target of 86,000 by 1990 (excerpt), but they were part-timers, so 'manning' here means recruited strength, and is an estimate.",
+    "sources": [
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf",
+     "https://en.wikipedia.org/wiki/Structure_of_the_British_Army_in_1989",
+     "https://api.parliament.uk/historic-hansard/written-answers/1985/nov/22/reserve-forces",
+     "https://samlib.ru/t/temezhnikow_e_a/mb1985.shtml"
+    ]
+   },
+   {
+    "country": "usa",
+    "category": "Divisions stationed in West Germany",
+    "whichFormations": "Forces of V and VII Corps",
+    "peacetimeManningPercent": 95,
+    "daysToFill": 1,
+    "basis": "estimate",
+    "note": "No manning percentage was found; this is an estimate.",
+    "sources": [
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf"
+    ]
+   },
+   {
+    "country": "usa",
+    "category": "Reinforcing divisions from the United States",
+    "whichFormations": "Dual-based units flown in under the Reforger plan",
+    "peacetimeManningPercent": 90,
+    "daysToFill": 14,
+    "basis": "estimate",
+    "note": "Within two weeks of the first NATO alert the US force in Western Europe would double to 12 divisions (1989 thesis, opened). Reforger rehearsed flying a division or more to West Germany in a regular exercise. The percentage is an estimate.",
+    "sources": [
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf",
+     "https://en.wikipedia.org/wiki/Exercise_Reforger"
+    ]
+   },
+   {
+    "country": "can",
+    "category": "Brigade in Germany",
+    "whichFormations": "4th Canadian Mechanized Brigade Group (Lahr)",
+    "peacetimeManningPercent": 70,
+    "daysToFill": 10,
+    "basis": "estimate",
+    "note": "About 1,400 people from a brigade in Canada would have been flown over to bring it to full war strength (excerpt). With a peace strength of about 3,200 (an estimate) that gives 70 percent. Days are an estimate. Wikipedia (opened) confirms the base and its reserve role in southern Germany.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/4_Canadian_Mechanized_Brigade_Group",
+     "https://www.canadiansoldiers.com/organization/orgformations/4cmbg.htm"
+    ]
+   }
+  ],
+  "notes": "How to read this: each item has one basis label, and the weakest one that applies is used, so 'estimate' often sits on an item whose note names sourced parts. Main gaps: (1) The Military Balance 1985 was seen only as search excerpts from an unofficial transcription, sometimes without the country name visible; no 1985 total was found for the Netherlands, France, Czechoslovakia or East Germany. (2) The CIA reading room returned only its landing page, so its 1971-1987 readiness studies are excerpts; one CIA volume was opened in full. (3) No source gave day counts for France, Canada, Luxembourg or the US National Guard. (4) No peacetime manning percentages for the mid 1980s were found for East German, French, Danish, US or Belgian units; the British figure is from 1978. (5) Reservist totals are not like for like: some are everyone who served in the last five years (USSR), some only men with a wartime post (GDR, Poland), the Dutch one is army only and the Danish one includes the Home Guard. (6) The day counts are official plans, which are optimistic, and filling a unit is not training it: CIA work adds about 14 days of training for a large attack and 20 to 30 days for low-strength Soviet divisions. (7) On scale, the 1984 US estimate says upward of one million reservists would have to be called up across the western USSR, Poland, Czechoslovakia and East Germany (excerpt)."
+ },
+ "politics": {
+  "nuclear": [
+   {
+    "id": "usa",
+    "strategicWarheads": 12000,
+    "theaterWarheads": 11000,
+    "basis": "estimate",
+    "doctrine": "Flexible response (NATO strategy MC 14/3 of 1967): answer an attack at its own level first, then escalate deliberately (including a demonstrative or selective nuclear strike), then a general nuclear response. The US and NATO refused to promise no first use. New missiles were arriving: 108 Pershing II (complete in late 1985) and 464 planned cruise missiles. Total stockpile: 23,368 in a 2010 Bulletin table (excerpt), which this split nearly matches. Wikipedia's table (opened) shows 21,392 under 1985 and 23,368 under 1980, but its US row looks shifted by one column. The split into strategic and theater is an estimate. Theater means every non-strategic warhead worldwide; in Europe NATO decided at Montebello in October 1983 to withdraw 1,400, and the stock there in 1985 was very roughly 5,000 to 6,000 (an estimate). One 1987 estimate puts US and allied warheads for Europe at about 4,600.",
+    "whoDecides": "The US President. Weapons lent to allied forces (West German, Dutch, Belgian and others) stayed under US control until he released them; the host country also had to take part. NATO's Nuclear Planning Group set policy, and allies expected to be consulted if time allowed. This description is general knowledge, not a quoted source.",
+    "sources": [
+     "https://journals.sagepub.com/doi/10.2968/066004008",
+     "https://en.wikipedia.org/wiki/Historical_nuclear_weapons_stockpiles_and_nuclear_tests_by_country",
+     "https://en.wikipedia.org/wiki/Flexible_response",
+     "https://en.wikipedia.org/wiki/No_first_use",
+     "https://en.wikipedia.org/wiki/NATO_Double-Track_Decision",
+     "https://en.wikipedia.org/wiki/Nuclear_sharing",
+     "https://www.nato.int/en/about-us/official-texts-and-resources/official-texts/1983/10/27/the-montebello-decision-on-reductions-of-nuclear-forces",
+     "https://csmonitor.com/1987/0417/anukes.html"
+    ]
+   },
+   {
+    "id": "ussr",
+    "strategicWarheads": 10000,
+    "theaterWarheads": 18000,
+    "basis": "estimate",
+    "doctrine": "In public, a promise never to use nuclear weapons first (Brezhnev, read out by Gromyko at the UN in 1982). Papers found later show that a first strike was planned for all the same (Wikipedia, opened), and planners strongly preferred to strike first if NATO was judged about to use nuclear weapons, while hoping to win with conventional forces (CIA analysis, excerpt). The 1979 exercise plan 'Seven Days to the River Rhine' answered a NATO strike on Poland and Czechoslovakia with nuclear strikes on West Germany, Belgium, the Netherlands, Denmark and north-east Italy, but its maps left out Britain and France. Total stockpile 39,197 in 1985 (Wikipedia, opened; an older table says 44,000). About 10,000 strategic warheads is a Princeton analysis of 1985 (excerpt); press reports of that year say 9,000. A 1989 estimate put 47 percent in non-strategic forces, which gives roughly 18,000; the remaining 11,000 or so were mostly defensive warheads. SS-20: 441 launchers with 1,323 warheads in 1985 (CIA, excerpt).",
+    "whoDecides": "The General Secretary and the top political leadership, with launch orders sent through the General Staff. Pact allies had aircraft and missiles able to carry nuclear weapons, but the warheads stayed in Soviet hands. An automatic back-up launch system is said to have entered service in January 1985, though accounts of it conflict. The first two sentences are general knowledge.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Historical_nuclear_weapons_stockpiles_and_nuclear_tests_by_country",
+     "https://en.wikipedia.org/wiki/No_first_use",
+     "https://en.wikipedia.org/wiki/Seven_Days_to_the_River_Rhine",
+     "https://en.wikipedia.org/wiki/Dead_Hand",
+     "https://sgs.princeton.edu/sites/default/files/2019-10/feiveson-ullman-vonhippel-1985.pdf",
+     "https://cia.gov/readingroom/document/cia-rdp87t00495r000300230006-7",
+     "https://cia.gov/readingroom/document/06568476"
+    ]
+   },
+   {
+    "id": "gbr",
+    "strategicWarheads": 160,
+    "theaterWarheads": 260,
+    "basis": "estimate",
+    "doctrine": "An independent last-resort deterrent that was also assigned to NATO. Four Polaris submarines with 16 missiles each. Missiles were being changed from three warheads to two hardened ones plus decoys (Chevaline), so the possible load for all 64 missiles was 128 to 192; 160 is a middle value. The RAF and Navy had WE.177 bombs. Their number is uncertain even on one page: the text says 200 to 250 in all, the table about 319, of which about 53 were the high-yield strategic version. Total stockpile 422 in 1985 (Wikipedia, opened; an older table says 300), and 260 is what is left after Polaris. British forces in Germany also had US-owned shells and Lance missiles, which are not counted here.",
+    "whoDecides": "The Prime Minister. If the government were destroyed, sealed letters from the Prime Minister on each submarine gave the captains their orders.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Historical_nuclear_weapons_stockpiles_and_nuclear_tests_by_country",
+     "https://en.wikipedia.org/wiki/Polaris_(UK_nuclear_programme)",
+     "https://en.wikipedia.org/wiki/WE.177",
+     "https://en.wikipedia.org/wiki/Nuclear_weapons_of_the_United_Kingdom",
+     "https://en.wikipedia.org/wiki/Letters_of_last_resort",
+     "https://en.wikipedia.org/wiki/Nuclear_sharing"
+    ]
+   },
+   {
+    "id": "fra",
+    "strategicWarheads": 230,
+    "theaterWarheads": 130,
+    "basis": "estimate",
+    "doctrine": "Deterrence of the strong by the weak: threaten Soviet cities so that attacking France is never worth it. Short-range weapons (Pluton missiles and AN-52 bombs on aircraft) were a single 'final warning' shot before the strategic strike, not weapons for a long battle. France was outside NATO's joint command and its plans. Total 360 in 1985 (Wikipedia, opened). The split is an estimate, but the parts fit: five older submarines with 16 single-warhead missiles, L'Inflexible with 96 warheads (first patrol May 1985, excerpt), 18 missiles on the Albion plateau and about 34 Mirage IV bombers make about 228. Pluton's short range meant it would land on West German soil, which strained relations with Bonn.",
+    "whoDecides": "The President of the Republic alone, with no formal duty to consult anyone.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Historical_nuclear_weapons_stockpiles_and_nuclear_tests_by_country",
+     "https://en.wikipedia.org/wiki/Force_de_dissuasion",
+     "https://en.wikipedia.org/wiki/Pluton_(missile)",
+     "https://nuclearweaponarchive.org/France/FranceArsenalRecent.html"
+    ]
+   }
+  ],
+  "treaties": [
+   {
+    "name": "North Atlantic Treaty (NATO)",
+    "year": 1949,
+    "members": [
+     "usa",
+     "can",
+     "gbr",
+     "fra",
+     "bel",
+     "nld",
+     "lux",
+     "dnk",
+     "frg"
+    ],
+    "kind": "alliance",
+    "obligation": "An armed attack on one member counts as an attack on all; each must help, but chooses the action it thinks necessary. France was a member but outside the joint military command since 1966. West Germany joined in 1955.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/NATO"
+    ]
+   },
+   {
+    "name": "Warsaw Pact (Treaty of Friendship, Cooperation and Mutual Assistance)",
+    "year": 1955,
+    "members": [
+     "ussr",
+     "gdr",
+     "pol",
+     "csk"
+    ],
+    "kind": "alliance",
+    "obligation": "Mutual military help if a member is attacked, under a Soviet-led joint command. Renewed in April 1985: Wikipedia (opened) says for thirty years; excerpts of the protocol of 26 April say 20 years plus a further 10. Bulgaria, Hungary and Romania were also members.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Warsaw_Pact",
+     "https://www.mofa.go.jp/mofaj/gaiko/bluebook/1986/s61-shiryou-501.htm",
+     "https://www.nato.int/en/news-and-events/articles/news/1985/04/26/the-1955-treaty-of-friendship-cooperation-and-mutual-assistance-establishing-the-warsaw-treaty-organisation-is-extended-for-20-years-by-leaders-of"
+    ]
+   },
+   {
+    "name": "Western European Union (modified Brussels Treaty)",
+    "year": 1954,
+    "members": [
+     "gbr",
+     "fra",
+     "frg",
+     "bel",
+     "nld",
+     "lux"
+    ],
+    "kind": "alliance",
+    "obligation": "A mutual defence clause among its members, firmer in wording than NATO's (the comparison is general knowledge); Italy also belonged. Mostly dormant from 1954 and being revived from 1984. It was also the basis of Britain's promise to keep 55,000 troops in Germany (excerpt).",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Western_European_Union",
+     "https://api.parliament.uk/historic-hansard/written-answers/1985/mar/26/british-army-of-the-rhine"
+    ]
+   },
+   {
+    "name": "Bonn-Paris conventions",
+    "year": 1952,
+    "members": [
+     "usa",
+     "gbr",
+     "fra",
+     "frg"
+    ],
+    "kind": "other",
+    "obligation": "Ended the occupation of West Germany and set the rights and duties of the foreign forces that stayed there. Signed in May 1952, in force since 5 May 1955. The three powers kept their rights over Berlin and Germany as a whole (general knowledge).",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Bonn%E2%80%93Paris_conventions"
+    ]
+   },
+   {
+    "name": "Élysée Treaty",
+    "year": 1963,
+    "members": [
+     "fra",
+     "frg"
+    ],
+    "kind": "other",
+    "obligation": "Regular consultation on defence, education and youth, with heads of government meeting at least twice a year. Not a promise to fight.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/%C3%89lys%C3%A9e_Treaty"
+    ]
+   },
+   {
+    "name": "Treaty of Moscow",
+    "year": 1970,
+    "members": [
+     "frg",
+     "ussr"
+    ],
+    "kind": "nonAggression",
+    "obligation": "Both renounce force and accept the post-war borders, including the Oder-Neisse line. Signed 12 August 1970; in force from 1972 (general knowledge).",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Treaty_of_Moscow_(1970)"
+    ]
+   },
+   {
+    "name": "Treaty of Warsaw",
+    "year": 1970,
+    "members": [
+     "frg",
+     "pol"
+    ],
+    "kind": "nonAggression",
+    "obligation": "Both commit to non-violence and accept the Oder-Neisse border. Signed 7 December 1970, ratified by the Bundestag 17 May 1972. The final border treaty came only in 1990, and Poland worried until then that a German government might reclaim the land.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Treaty_of_Warsaw_(1970)"
+    ]
+   },
+   {
+    "name": "Four Power Agreement on Berlin",
+    "year": 1971,
+    "members": [
+     "usa",
+     "gbr",
+     "fra",
+     "ussr"
+    ],
+    "kind": "other",
+    "obligation": "The four powers confirm their rights and duties in Berlin and secure access to West Berlin. Agreed 3 September 1971, in force from 3 June 1972.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Four_Power_Agreement_on_Berlin"
+    ]
+   },
+   {
+    "name": "Transit Agreement",
+    "year": 1971,
+    "members": [
+     "frg",
+     "gdr"
+    ],
+    "kind": "other",
+    "obligation": "Rules for civilian traffic between West Germany and West Berlin across East Germany. Signed 17 December 1971, in force from 3 June 1972 (often called the 1972 agreement).",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Transit_Agreement_(1972)"
+    ]
+   },
+   {
+    "name": "Basic Treaty between the two German states",
+    "year": 1972,
+    "members": [
+     "frg",
+     "gdr"
+    ],
+    "kind": "nonAggression",
+    "obligation": "Each respects the other's sovereignty; permanent missions instead of embassies. Both also renounce force (general knowledge). Signed 21 December 1972, in force June 1973.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Basic_Treaty,_1972",
+     "https://en.wikipedia.org/wiki/Four_Power_Agreement_on_Berlin"
+    ]
+   },
+   {
+    "name": "Treaty of Prague",
+    "year": 1973,
+    "members": [
+     "frg",
+     "csk"
+    ],
+    "kind": "nonAggression",
+    "obligation": "The 1938 Munich Agreement is declared void, borders are inviolable and territorial claims are dropped. Signed 11 December 1973.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Treaty_of_Prague_(1973)"
+    ]
+   },
+   {
+    "name": "Anti-Ballistic Missile Treaty",
+    "year": 1972,
+    "members": [
+     "usa",
+     "ussr"
+    ],
+    "kind": "other",
+    "obligation": "Each side may have only one small missile defence site (two until 1974), with at most 100 interceptors, so both stay open to a counter-strike. Signed 26 May 1972. Reagan's missile shield plan of 1983 put it in question.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Anti-Ballistic_Missile_Treaty"
+    ]
+   },
+   {
+    "name": "Agreement on the Prevention of Nuclear War",
+    "year": 1973,
+    "members": [
+     "usa",
+     "ussr"
+    ],
+    "kind": "nonAggression",
+    "obligation": "The two powers agree to act so as to avoid nuclear war and to consult urgently if the risk of one appears. The opened page confirms only that the agreement exists; the terms are general knowledge.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/NATO_Double-Track_Decision"
+    ]
+   },
+   {
+    "name": "Nuclear Non-Proliferation Treaty",
+    "year": 1968,
+    "members": [
+     "usa",
+     "ussr",
+     "gbr",
+     "can",
+     "frg",
+     "bel",
+     "nld",
+     "lux",
+     "dnk",
+     "gdr",
+     "pol",
+     "csk"
+    ],
+    "kind": "other",
+    "obligation": "States without nuclear weapons promise not to get them; those with them promise not to pass them on. In force from 1970. France stayed out until 1992. (That all the smaller states here had joined by 1985 is general knowledge.)",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Treaty_on_the_Non-Proliferation_of_Nuclear_Weapons"
+    ]
+   },
+   {
+    "name": "Helsinki Final Act",
+    "year": 1975,
+    "members": [
+     "usa",
+     "can",
+     "gbr",
+     "fra",
+     "bel",
+     "nld",
+     "lux",
+     "dnk",
+     "frg",
+     "ussr",
+     "gdr",
+     "pol",
+     "csk"
+    ],
+    "kind": "other",
+    "obligation": "Political promise, not legally binding: no threat or use of force, inviolable frontiers, human rights, and notice of large military exercises. Signed 1 August 1975 by 35 states. (The exercise-notice point is general knowledge.)",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Helsinki_Accords"
+    ]
+   },
+   {
+    "name": "European Economic Community",
+    "year": 1957,
+    "members": [
+     "frg",
+     "fra",
+     "bel",
+     "nld",
+     "lux",
+     "gbr",
+     "dnk"
+    ],
+    "kind": "trade",
+    "obligation": "Customs union and common market with a common outside tariff. Six founders; Britain, Denmark and Ireland joined in 1973. Italy, Ireland and Greece were also members in 1985.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/European_Economic_Community"
+    ]
+   },
+   {
+    "name": "Benelux Economic Union",
+    "year": 1958,
+    "members": [
+     "bel",
+     "nld",
+     "lux"
+    ],
+    "kind": "trade",
+    "obligation": "Free movement of people, goods, capital and services between the three countries. Signed 3 February 1958, in force from 1 November 1960. Belgium and Luxembourg had their own economic union since 1921.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Benelux"
+    ]
+   },
+   {
+    "name": "Comecon",
+    "year": 1949,
+    "members": [
+     "ussr",
+     "gdr",
+     "pol",
+     "csk"
+    ],
+    "kind": "trade",
+    "obligation": "Coordinated planning and trade among socialist states, with Soviet oil and gas exchanged for manufactured goods. Other members outside this list.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Comecon"
+    ]
+   },
+   {
+    "name": "US-UK Mutual Defence Agreement",
+    "year": 1958,
+    "members": [
+     "usa",
+     "gbr"
+    ],
+    "kind": "other",
+    "obligation": "Exchange of nuclear weapon data, designs and materials.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Nuclear_weapons_of_the_United_Kingdom"
+    ]
+   },
+   {
+    "name": "Allied military liaison mission agreements",
+    "year": 1947,
+    "members": [
+     "usa",
+     "gbr",
+     "fra",
+     "ussr"
+    ],
+    "kind": "other",
+    "obligation": "Small Western teams could travel in East Germany and Soviet teams in West Germany. This lawful watching reduced surprise and also caused incidents. British agreement 16 September 1946, US March 1947, French April 1947.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Military_liaison_missions",
+     "https://en.wikipedia.org/wiki/BRIXMIS"
+    ]
+   },
+   {
+    "name": "Soviet-East German friendship treaty",
+    "year": 1975,
+    "members": [
+     "ussr",
+     "gdr"
+    ],
+    "kind": "alliance",
+    "obligation": "Friendship, cooperation and mutual military help for 25 years. Signed 7 October 1975.",
+    "basis": "excerpt",
+    "sources": [
+     "https://www.verfassungen.de/ddr/ddr-leiste2.htm",
+     "https://wissen.de/lexikon/deutsch-sowjetischer-vertrag-freundschaftsvertrag1975"
+    ]
+   },
+   {
+    "name": "Soviet-Czechoslovak friendship treaty",
+    "year": 1970,
+    "members": [
+     "ussr",
+     "csk"
+    ],
+    "kind": "alliance",
+    "obligation": "Mutual help, and a shared duty to 'defend socialism', written after the 1968 invasion. Signed 6 May 1970.",
+    "basis": "excerpt",
+    "sources": [
+     "http://www.forost.ungarisches-institut.de/sammlung.php?q=008"
+    ]
+   },
+   {
+    "name": "Soviet-Polish friendship treaty",
+    "year": 1965,
+    "members": [
+     "ussr",
+     "pol"
+    ],
+    "kind": "alliance",
+    "obligation": "Friendship, cooperation and mutual help; also backs the Oder-Neisse border. Signed in Warsaw 8 April 1965, in force from 21 April 1965, replacing the treaty of 1945.",
+    "basis": "excerpt",
+    "sources": [
+     "https://treaties.un.org/doc/Publication/UNTS/Volume%20540/volume-540-I-7845-English.pdf",
+     "https://www.prawo.pl/akty/dz-u-1965-20-130,16786357.html"
+    ]
+   },
+   {
+    "name": "Polish-Czechoslovak friendship treaty",
+    "year": 1967,
+    "members": [
+     "pol",
+     "csk"
+    ],
+    "kind": "alliance",
+    "obligation": "Friendship, cooperation and mutual help. Signed in Warsaw 1 March 1967, replacing the treaty of 1947; ended only in 1992.",
+    "basis": "excerpt",
+    "sources": [
+     "https://eli.gov.pl/eli/DU/1967/98/ogl",
+     "https://www.psp.cz/eknih/1964ns/tisky/t0118_00.htm"
+    ]
+   },
+   {
+    "name": "East German-Polish friendship treaty",
+    "year": 1977,
+    "members": [
+     "gdr",
+     "pol"
+    ],
+    "kind": "alliance",
+    "obligation": "Friendship, cooperation and mutual help for 25 years. Signed 28 May 1977.",
+    "basis": "excerpt",
+    "sources": [
+     "https://www.verfassungen.de/ddr/ddr-leiste2.htm",
+     "https://www.zeitklicks.de/zeitstrahl/1977/freundschaftsabkommen"
+    ]
+   },
+   {
+    "name": "East German-Czechoslovak friendship treaty",
+    "year": 1977,
+    "members": [
+     "gdr",
+     "csk"
+    ],
+    "kind": "alliance",
+    "obligation": "Friendship, cooperation and mutual help. Signed 3 October 1977.",
+    "basis": "excerpt",
+    "sources": [
+     "https://www.verfassungen.de/ddr/ddr-leiste2.htm",
+     "https://www.zeitklicks.de/zeitstrahl/1977/freundschaftsabkommen"
+    ]
+   }
+  ],
+  "governments": [
+   {
+    "id": "frg",
+    "leader": "Helmut Kohl (Chancellor)",
+    "government": "Centre-right coalition of CDU/CSU and FDP. Kohl took office on 1 October 1982; this cabinet dates from 30 March 1983, after he won the election of 6 March.",
+    "stabilityPercent": 75,
+    "why": "A safe majority until the 1987 election, and the missile deployment had been carried through. But the Flick party-donations scandal cost the economics minister Lambsdorff and the Bundestag president Barzel their posts in 1984, and the CDU fell to 36.5 percent in North Rhine-Westphalia on 12 May 1985 while the SPD won 52.1 percent. The peace movement was large.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/First_Kohl_cabinet",
+     "https://en.wikipedia.org/wiki/Second_Kohl_cabinet",
+     "https://en.wikipedia.org/wiki/Flick_affair",
+     "https://en.wikipedia.org/wiki/1985_North_Rhine-Westphalia_state_election"
+    ]
+   },
+   {
+    "id": "usa",
+    "leader": "Ronald Reagan (President)",
+    "government": "Republican president at the start of his second term; the House of Representatives was held by the Democrats",
+    "stabilityPercent": 90,
+    "why": "Re-elected by a landslide in November 1984 (general knowledge). Military spending and policy towards Moscow were argued over, but not the government itself. The Bitburg cemetery visit in May 1985 caused an outcry at home.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Bitburg_controversy_(1985)",
+     "https://en.wikipedia.org/wiki/Able_Archer_83"
+    ]
+   },
+   {
+    "id": "gbr",
+    "leader": "Margaret Thatcher (Prime Minister)",
+    "government": "Conservative single-party majority since 1979, renewed in 1983",
+    "stabilityPercent": 80,
+    "why": "A large majority, and the year-long miners' strike ended in defeat for the union in March 1985. Unemployment above 3 million and the conflict in Northern Ireland, including the Brighton bomb of October 1984, were strains.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Margaret_Thatcher"
+    ]
+   },
+   {
+    "id": "can",
+    "leader": "Brian Mulroney (Prime Minister)",
+    "government": "Progressive Conservative majority elected in September 1984",
+    "stabilityPercent": 88,
+    "why": "A new government with a very large majority and warm ties to Washington, shown at the 'Shamrock Summit' with Reagan in March 1985.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Brian_Mulroney"
+    ]
+   },
+   {
+    "id": "fra",
+    "leader": "François Mitterrand (President), Laurent Fabius (Prime Minister)",
+    "government": "Socialist government with an assembly majority; Fabius in office since 17 July 1984",
+    "stabilityPercent": 70,
+    "why": "The president was secure in office, but the government was unpopular after the turn to austerity in March 1983 and lost its majority in March 1986. In July 1985 French agents sank the Rainbow Warrior in New Zealand, which became a scandal. Defence policy itself was widely agreed.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Fran%C3%A7ois_Mitterrand",
+     "https://en.wikipedia.org/wiki/Laurent_Fabius"
+    ]
+   },
+   {
+    "id": "bel",
+    "leader": "Wilfried Martens (Prime Minister)",
+    "government": "Coalition of Christian democrats and liberals from both language groups, since December 1981",
+    "stabilityPercent": 62,
+    "why": "A four-party coalition strained by austerity, by language disputes and by the decision announced on 15 March 1985 to accept cruise missiles. The first 16 were in place at Florennes within hours, and a confidence vote followed (excerpt). The coalition still won the election of 13 October 1985 and continued; Martens stayed in office until 1992.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Wilfried_Martens",
+     "https://en.wikipedia.org/wiki/1985_Belgian_general_election",
+     "https://paperspast.natlib.govt.nz/newspapers/CHP19850318.2.70.7",
+     "https://www.csmonitor.com/1985/0318/oploy.html"
+    ]
+   },
+   {
+    "id": "nld",
+    "leader": "Ruud Lubbers (Prime Minister)",
+    "government": "Coalition of CDA and VVD since 4 November 1982",
+    "stabilityPercent": 72,
+    "why": "A clear majority that lasted its full term. Its hardest question was whether to take 48 cruise missiles; the decision was put off until November 1985 because of strong public protest and doubters in the CDA.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/First_Lubbers_cabinet",
+     "https://en.wikipedia.org/wiki/NATO_Double-Track_Decision",
+     "https://www.wilsoncenter.org/publication/explaining-dutch-reservations-about-natos-1979-dual-track-decision",
+     "https://paperspast.natlib.govt.nz/newspapers/CHP19851205.2.82.1"
+    ]
+   },
+   {
+    "id": "lux",
+    "leader": "Jacques Santer (Prime Minister)",
+    "government": "Coalition of the Christian Social People's Party with the Socialist Workers' Party, since 20 July 1984",
+    "stabilityPercent": 92,
+    "why": "A new coalition of the two largest parties in a small, prosperous and consensual state; the coalition lasted until 1999.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Jacques_Santer"
+    ]
+   },
+   {
+    "id": "dnk",
+    "leader": "Poul Schlüter (Prime Minister)",
+    "government": "Four-party centre-right minority government since 10 September 1982",
+    "stabilityPercent": 60,
+    "why": "Governed without a majority. The Social Liberals backed its economic policy but joined the opposition on security, so between 1982 and 1988 the government had to state reservations to NATO decisions 23 times against its own wishes.",
+    "sources": [
+     "https://da.wikipedia.org/wiki/Fodnotepolitik",
+     "https://en.wikipedia.org/wiki/Poul_Schl%C3%BCter"
+    ]
+   },
+   {
+    "id": "ussr",
+    "leader": "Mikhail Gorbachev (General Secretary since 11 March 1985)",
+    "government": "One-party Communist state",
+    "stabilityPercent": 82,
+    "why": "Three old leaders had died within three years; a younger one was now replacing rivals with his own people. The economy was slowing and the war in Afghanistan went on, but there was no organised opposition to party rule.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Mikhail_Gorbachev",
+     "https://en.wikipedia.org/wiki/Soviet_Army"
+    ]
+   },
+   {
+    "id": "gdr",
+    "leader": "Erich Honecker (General Secretary of the SED)",
+    "government": "One-party Communist state backed by a large Soviet garrison and the State Security service",
+    "stabilityPercent": 75,
+    "why": "Firm control on the surface and no open crisis in 1985, but dependent on Soviet troops and on West German credits, with many people wanting to leave. Honecker began to drift apart from Gorbachev from 1985 on.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Erich_Honecker",
+     "https://csmonitor.com/1984/0905/090543.html"
+    ]
+   },
+   {
+    "id": "pol",
+    "leader": "Wojciech Jaruzelski (First Secretary, and Prime Minister until 6 November 1985)",
+    "government": "Communist party state led by a general; martial law ended 22 July 1983",
+    "stabilityPercent": 45,
+    "why": "The weakest government in the list. Solidarity was banned but alive underground, the economy was in debt and under US sanctions, and the murder of the priest Jerzy Popiełuszko by secret police in October 1984 shocked the country. The army and police stayed loyal.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Wojciech_Jaruzelski",
+     "https://en.wikipedia.org/wiki/Jerzy_Popie%C5%82uszko",
+     "https://www.csce.gov/sites/evo-subsites/csce.house.gov/files/migrated/uploads/2016/02/Eighteenth-Semiannual-Report-on-the-Implementation-of-the-Helsinki-Final-Act-US-Department-of-State.pdf"
+    ]
+   },
+   {
+    "id": "csk",
+    "leader": "Gustáv Husák (General Secretary and President)",
+    "government": "One-party Communist state, installed after the Soviet invasion of 1968",
+    "stabilityPercent": 72,
+    "why": "Quiet and rigid, with small dissident groups under police pressure and Soviet troops in the country. Its calm rested on resignation and not on support.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Gust%C3%A1v_Hus%C3%A1k",
+     "https://www.csce.gov/sites/evo-subsites/csce.house.gov/files/migrated/uploads/2016/02/Eighteenth-Semiannual-Report-on-the-Implementation-of-the-Helsinki-Final-Act-US-Department-of-State.pdf"
+    ]
+   }
+  ],
+  "relations": [
+   {
+    "a": "usa",
+    "b": "ussr",
+    "situation": "Tense, but talking again",
+    "warmthPercent": 22,
+    "why": "1983 was the low point (airliner, missiles, Star Wars speech). Arms talks opened again in Geneva on 12 March 1985 (excerpt) and the leaders met there on 19-21 November 1985. The Nicholson shooting and spy arrests kept distrust high.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Able_Archer_83",
+     "https://en.wikipedia.org/wiki/Geneva_Summit_(1985)",
+     "https://history.state.gov/historicaldocuments/frus1981-88v05/d4",
+     "https://en.wikipedia.org/wiki/Arthur_D._Nicholson"
+    ]
+   },
+   {
+    "a": "frg",
+    "b": "usa",
+    "situation": "Close allies",
+    "warmthPercent": 85,
+    "why": "Kohl carried out the Pershing deployment despite protest, and Reagan repaid him with the Bitburg visit in May 1985. Bonn depended on US protection.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Bitburg_controversy_(1985)",
+     "https://en.wikipedia.org/wiki/NATO_Double-Track_Decision"
+    ]
+   },
+   {
+    "a": "frg",
+    "b": "gdr",
+    "situation": "Rivals who kept working together",
+    "warmthPercent": 42,
+    "why": "The Basic Treaty held, and a credit of about one billion marks arranged by Strauss in 1983 helped East Berlin. Honecker's visit planned for September 1984 was called off, mainly under Soviet pressure; it took place in September 1987.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Basic_Treaty,_1972",
+     "https://csmonitor.com/1984/0830/083041.html",
+     "https://csmonitor.com/1984/0905/090543.html",
+     "https://en.wikipedia.org/wiki/Erich_Honecker"
+    ]
+   },
+   {
+    "a": "frg",
+    "b": "ussr",
+    "situation": "Cold, with steady trade",
+    "warmthPercent": 32,
+    "why": "Moscow punished Bonn in words for accepting the missiles, but the 1970 treaty and the trade between them continued.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Treaty_of_Moscow_(1970)",
+     "https://csmonitor.com/1984/0905/090543.html"
+    ]
+   },
+   {
+    "a": "fra",
+    "b": "frg",
+    "situation": "Close partners",
+    "warmthPercent": 86,
+    "why": "Regular summits under the 1963 treaty and joint leadership of the European Community. The short range of French Pluton missiles, which could hit only West Germany or France itself, was a sore point.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/%C3%89lys%C3%A9e_Treaty",
+     "https://en.wikipedia.org/wiki/Force_de_dissuasion",
+     "https://en.wikipedia.org/wiki/Pluton_(missile)"
+    ]
+   },
+   {
+    "a": "gbr",
+    "b": "usa",
+    "situation": "Very close allies",
+    "warmthPercent": 92,
+    "why": "Nuclear cooperation since 1958, US bases and cruise missiles in Britain, and warm personal ties between Thatcher and Reagan.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Nuclear_weapons_of_the_United_Kingdom",
+     "https://en.wikipedia.org/wiki/Margaret_Thatcher"
+    ]
+   },
+   {
+    "a": "fra",
+    "b": "usa",
+    "situation": "Allies with reservations",
+    "warmthPercent": 68,
+    "why": "France stayed outside NATO's command and guarded its independence, but backed the missile deployment and passed on the Farewell spy material.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Force_de_dissuasion",
+     "https://en.wikipedia.org/wiki/Farewell_Dossier"
+    ]
+   },
+   {
+    "a": "can",
+    "b": "usa",
+    "situation": "Close allies, improving",
+    "warmthPercent": 88,
+    "why": "Mulroney reversed Trudeau's more distant line; summit in Quebec on 17-18 March 1985.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Brian_Mulroney"
+    ]
+   },
+   {
+    "a": "gbr",
+    "b": "ussr",
+    "situation": "Cool, then a spy quarrel",
+    "warmthPercent": 32,
+    "why": "Thatcher had found Gorbachev a man she could deal with in December 1984 (general knowledge), but in September 1985 both sides expelled 31 people each after Gordievsky's defection (excerpt).",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Oleg_Gordievsky",
+     "https://csmonitor.com/1985/0913/odip.html"
+    ]
+   },
+   {
+    "a": "fra",
+    "b": "ussr",
+    "situation": "Cool",
+    "warmthPercent": 35,
+    "why": "France expelled 47 Soviet officials on 5 April 1983 and Moscow did not strike back (excerpt).",
+    "sources": [
+     "https://csmonitor.com/1983/0407/040771.html",
+     "https://content.time.com/time/magazine/article/0,9171,953793,00.html"
+    ]
+   },
+   {
+    "a": "fra",
+    "b": "gbr",
+    "situation": "Allies and rivals in the Community",
+    "warmthPercent": 72,
+    "why": "Both nuclear powers and allies. The long argument over Britain's budget share in the Community was settled in 1984 (general knowledge).",
+    "sources": [
+     "https://en.wikipedia.org/wiki/European_Economic_Community"
+    ]
+   },
+   {
+    "a": "dnk",
+    "b": "usa",
+    "situation": "Allies, with friction",
+    "warmthPercent": 68,
+    "why": "Parliament forced the government to distance itself from NATO nuclear policy. A Danish study found the wider effect was limited.",
+    "sources": [
+     "https://da.wikipedia.org/wiki/Fodnotepolitik"
+    ]
+   },
+   {
+    "a": "nld",
+    "b": "usa",
+    "situation": "Allies, waiting on the missile decision",
+    "warmthPercent": 74,
+    "why": "The Hague kept delaying the cruise missiles until November 1985 and dropped two nuclear tasks, which other allies criticised.",
+    "sources": [
+     "https://paperspast.natlib.govt.nz/newspapers/CHP19851205.2.82.1",
+     "https://www.wilsoncenter.org/publication/explaining-dutch-reservations-about-natos-1979-dual-track-decision"
+    ]
+   },
+   {
+    "a": "bel",
+    "b": "usa",
+    "situation": "Allies",
+    "warmthPercent": 78,
+    "why": "Belgium accepted cruise missiles at Florennes in March 1985 despite protest.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/NATO_Double-Track_Decision",
+     "https://paperspast.natlib.govt.nz/newspapers/CHP19850318.2.70.7"
+    ]
+   },
+   {
+    "a": "bel",
+    "b": "nld",
+    "situation": "Very close neighbours",
+    "warmthPercent": 88,
+    "why": "Partners in Benelux, the Community and the northern part of NATO's front.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Benelux",
+     "https://en.wikipedia.org/wiki/European_Economic_Community"
+    ]
+   },
+   {
+    "a": "bel",
+    "b": "lux",
+    "situation": "Very close neighbours",
+    "warmthPercent": 93,
+    "why": "Partners in Benelux, with an economic union and a fixed currency link since 1921.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Benelux"
+    ]
+   },
+   {
+    "a": "bel",
+    "b": "frg",
+    "situation": "Close allies",
+    "warmthPercent": 80,
+    "why": "Partners in the Community; two Belgian brigades and about 28,000 Belgian troops were stationed in West Germany.",
+    "sources": [
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf",
+     "https://en.wikipedia.org/wiki/I_(Belgian)_Corps"
+    ]
+   },
+   {
+    "a": "gdr",
+    "b": "ussr",
+    "situation": "Dependent ally",
+    "warmthPercent": 78,
+    "why": "The largest Soviet garrison abroad and Soviet energy kept East Berlin loyal. Moscow stopped Honecker's trip to Bonn, and disagreement over reform began in 1985.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Group_of_Soviet_Forces_in_Germany",
+     "https://en.wikipedia.org/wiki/Erich_Honecker",
+     "https://csmonitor.com/1984/0905/090543.html"
+    ]
+   },
+   {
+    "a": "pol",
+    "b": "ussr",
+    "situation": "Alliance of governments, not of peoples",
+    "warmthPercent": 65,
+    "why": "Jaruzelski needed Soviet backing, while most Poles resented it. Moscow doubted Polish reliability after 1980-81.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Wojciech_Jaruzelski",
+     "https://www.cia.gov/readingroom/docs/1983_06_28_MILITARY_RELIABILITY_OF_THE_SOVIET_UNIONS_WARSAW_PACT_ALLIES.PDF"
+    ]
+   },
+   {
+    "a": "csk",
+    "b": "ussr",
+    "situation": "Obedient ally",
+    "warmthPercent": 78,
+    "why": "Husák's leadership owed its place to the 1968 invasion, and Soviet troops remained.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Gust%C3%A1v_Hus%C3%A1k",
+     "https://en.wikipedia.org/wiki/Central_Group_of_Forces"
+    ]
+   },
+   {
+    "a": "gdr",
+    "b": "pol",
+    "situation": "Uneasy allies",
+    "warmthPercent": 50,
+    "why": "East Berlin feared the Solidarity example. In late 1980 the East German army was put on raised readiness for a possible move into Poland.",
+    "sources": [
+     "https://de.wikipedia.org/wiki/Nationale_Volksarmee"
+    ]
+   },
+   {
+    "a": "csk",
+    "b": "gdr",
+    "situation": "Close, like-minded allies",
+    "warmthPercent": 76,
+    "why": "Both leaderships were orthodox and distrusted reform. Treaty of 1977.",
+    "sources": [
+     "https://www.zeitklicks.de/zeitstrahl/1977/freundschaftsabkommen"
+    ]
+   },
+   {
+    "a": "csk",
+    "b": "pol",
+    "situation": "Allies with some distrust",
+    "warmthPercent": 58,
+    "why": "Bound by the treaty of 1967, but Prague disliked the Polish opposition movement next door. The second part is a judgement.",
+    "sources": [
+     "https://eli.gov.pl/eli/DU/1967/98/ogl",
+     "https://en.wikipedia.org/wiki/Warsaw_Pact"
+    ]
+   },
+   {
+    "a": "frg",
+    "b": "pol",
+    "situation": "Correct but wary",
+    "warmthPercent": 36,
+    "why": "The 1970 treaty accepted the border, but talk by expellee groups in West Germany kept Polish fears alive (partly general knowledge).",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Treaty_of_Warsaw_(1970)"
+    ]
+   },
+   {
+    "a": "csk",
+    "b": "frg",
+    "situation": "Correct but cold",
+    "warmthPercent": 34,
+    "why": "The 1973 treaty settled the Munich question; a guarded border remained.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Treaty_of_Prague_(1973)"
+    ]
+   },
+   {
+    "a": "pol",
+    "b": "usa",
+    "situation": "Hostile governments",
+    "warmthPercent": 20,
+    "why": "US economic sanctions followed martial law in December 1981; some were still in place in 1985 (the last point is general knowledge).",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Wojciech_Jaruzelski"
+    ]
+   },
+   {
+    "a": "gdr",
+    "b": "usa",
+    "situation": "Cold",
+    "warmthPercent": 20,
+    "why": "Diplomatic relations but little contact. The status of Berlin and the shooting of Major Nicholson on East German soil weighed on them.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Arthur_D._Nicholson",
+     "https://en.wikipedia.org/wiki/Basic_Treaty,_1972"
+    ]
+   },
+   {
+    "a": "csk",
+    "b": "usa",
+    "situation": "Cold",
+    "warmthPercent": 18,
+    "why": "Arrests of religious and human-rights activists were criticised in US reports.",
+    "sources": [
+     "https://www.csce.gov/sites/evo-subsites/csce.house.gov/files/migrated/uploads/2016/02/Eighteenth-Semiannual-Report-on-the-Implementation-of-the-Helsinki-Final-Act-US-Department-of-State.pdf"
+    ]
+   },
+   {
+    "a": "frg",
+    "b": "nld",
+    "situation": "Close allies",
+    "warmthPercent": 80,
+    "why": "Heavy trade and a shared defence plan in northern Germany, with old wartime resentment fading.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/European_Economic_Community",
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf"
+    ]
+   },
+   {
+    "a": "dnk",
+    "b": "frg",
+    "situation": "Good allies",
+    "warmthPercent": 78,
+    "why": "Partners in the Community, and West German forces shared the defence of Denmark and Schleswig-Holstein (general knowledge).",
+    "sources": [
+     "https://en.wikipedia.org/wiki/European_Economic_Community"
+    ]
+   },
+   {
+    "a": "frg",
+    "b": "gbr",
+    "situation": "Allies",
+    "warmthPercent": 76,
+    "why": "1st British Corps, 55,000 men, was stationed in northern Germany.",
+    "sources": [
+     "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf"
+    ]
+   }
+  ],
+  "incidents": [
+   {
+    "what": "President Reagan announces the Strategic Defense Initiative, a planned shield against missiles",
+    "when": "1983-03-23",
+    "countries": [
+     "usa",
+     "ussr"
+    ],
+    "consequence": "Soviet leaders saw it as a break with the balance of weapons. It became the main quarrel in the arms talks (the last point is general knowledge).",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Able_Archer_83"
+    ]
+   },
+   {
+    "what": "France expels 47 Soviet diplomats, journalists and trade staff for spying, using material from the Farewell agent",
+    "when": "1983-04-05",
+    "countries": [
+     "fra",
+     "ussr"
+    ],
+    "consequence": "Moscow chose not to retaliate.",
+    "basis": "excerpt",
+    "sources": [
+     "https://csmonitor.com/1983/0407/040771.html",
+     "https://content.time.com/time/magazine/article/0,9171,953793,00.html"
+    ]
+   },
+   {
+    "what": "A Soviet Su-15 shoots down Korean Air Lines flight 007, which had strayed off course; all 269 aboard die",
+    "when": "1983-09-01",
+    "countries": [
+     "ussr",
+     "usa"
+    ],
+    "consequence": "Worldwide outrage and one of the worst points in relations. Reagan promised GPS for civilian use once it was ready.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Korean_Air_Lines_Flight_007"
+    ]
+   },
+   {
+    "what": "The Soviet warning system Oko falsely reports US missile launches; duty officer Stanislav Petrov judges it a false alarm",
+    "when": "1983-09-26",
+    "countries": [
+     "ussr",
+     "usa"
+    ],
+    "consequence": "No response was launched. The event stayed secret for years (general knowledge), so it raised the real risk but not the public tension.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/1983_Soviet_nuclear_false_alarm_incident"
+    ]
+   },
+   {
+    "what": "NATO command exercise Able Archer 83 rehearses the release of nuclear weapons, run from NATO's headquarters in Belgium",
+    "when": "1983-11-07 to 1983-11-11",
+    "countries": [
+     "usa",
+     "gbr",
+     "frg",
+     "bel",
+     "ussr",
+     "gdr",
+     "pol"
+    ],
+    "consequence": "Soviet air units in East Germany and Poland were put on alert and began loading nuclear warheads onto aircraft. The US general Perroots chose not to raise NATO's alert in reply. It ended with the exercise. Historians disagree on how close to war it came.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Able_Archer_83"
+    ]
+   },
+   {
+    "what": "The first US cruise missiles arrive in Britain (Greenham Common, 14 November) and the first Pershing II missiles in West Germany (about 23 November), after the Bundestag's approval",
+    "when": "1983-11-14 to 1983-11-24",
+    "countries": [
+     "frg",
+     "usa",
+     "gbr",
+     "ussr"
+    ],
+    "consequence": "Mass protest in the West. The Soviet side walked out of the Geneva missile talks on 23 November (excerpt), and talks resumed only in March 1985. All 108 Pershing launchers were in place by late 1985.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/NATO_Double-Track_Decision",
+     "https://api.parliament.uk/historic-hansard/commons/1983/nov/14/cruise-missiles",
+     "https://content.time.com/time/subscriber/article/0,33009,950998-1,00.html"
+    ]
+   },
+   {
+    "what": "The Soviet Union begins placing longer-range battlefield missiles (SS-12/22 type) in East Germany and Czechoslovakia as an answer to the US missiles",
+    "when": "1984-01",
+    "countries": [
+     "ussr",
+     "gdr",
+     "csk",
+     "usa",
+     "frg"
+    ],
+    "consequence": "More nuclear missiles close to the front on both sides and shorter warning times. The exact type and number differ between sources.",
+    "basis": "excerpt",
+    "sources": [
+     "https://csmonitor.com/1984/0119/011931.html",
+     "https://history.state.gov/historicaldocuments/frus1981-88v04/d221"
+    ]
+   },
+   {
+    "what": "An East German army truck rams a car of the French liaison mission near Halle on a Stasi officer's order; Warrant Officer Philippe Mariotti is killed",
+    "when": "1984-03-22",
+    "countries": [
+     "fra",
+     "gdr",
+     "ussr"
+    ],
+    "consequence": "Two other Frenchmen were hurt. East Germany blamed the French driver, and the Stasi men secretly received a bonus. A forerunner of the Nicholson case a year later.",
+    "basis": "sourced",
+    "sources": [
+     "https://fr.wikipedia.org/wiki/Mission_militaire_fran%C3%A7aise_de_liaison"
+    ]
+   },
+   {
+    "what": "Honecker puts off his planned visit to West Germany",
+    "when": "1984-09-04",
+    "countries": [
+     "gdr",
+     "frg",
+     "ussr"
+    ],
+    "consequence": "Showed that Moscow still set the limits. The credit and practical contacts went on.",
+    "basis": "excerpt",
+    "sources": [
+     "https://csmonitor.com/1984/0905/090543.html",
+     "https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/132104/4-september-1984/",
+     "https://www.cia.gov/readingroom/print/1552417"
+    ]
+   },
+   {
+    "what": "Polish secret police officers kidnap and murder the pro-Solidarity priest Jerzy Popiełuszko",
+    "when": "1984-10-19",
+    "countries": [
+     "pol"
+    ],
+    "consequence": "Public anger, and the official story of a return to normal life collapsed (excerpt). Three officers were tried and convicted.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Jerzy_Popie%C5%82uszko",
+     "https://www.csce.gov/sites/evo-subsites/csce.house.gov/files/migrated/uploads/2016/02/Eighteenth-Semiannual-Report-on-the-Implementation-of-the-Helsinki-Final-Act-US-Department-of-State.pdf"
+    ]
+   },
+   {
+    "what": "A Soviet sentry shoots dead Major Arthur Nicholson of the US liaison mission near Ludwigslust, and no medical help is given for two hours",
+    "when": "1985-03-24",
+    "countries": [
+     "usa",
+     "ussr",
+     "gdr"
+    ],
+    "consequence": "The US expelled one Soviet diplomat and cancelled joint events for the 40th anniversary of the war's end, but Reagan still wanted a summit. Soviet troops were later told not to use force against the missions, though shots were fired again in 1987. An apology came in 1988.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Arthur_D._Nicholson",
+     "https://en.wikipedia.org/wiki/Military_liaison_missions"
+    ]
+   },
+   {
+    "what": "The FBI arrests John Walker, who had sold US Navy codes to the Soviet Union since 1967",
+    "when": "1985-05-20",
+    "countries": [
+     "usa",
+     "ussr"
+    ],
+    "consequence": "The start of what the US press called the Year of the Spy, with more arrests to follow.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/John_Anthony_Walker",
+     "https://en.wikipedia.org/wiki/Year_of_the_Spy"
+    ]
+   },
+   {
+    "what": "Spy exchange on the Glienicke Bridge: 23 Western agents for four Eastern ones",
+    "when": "1985-06-12",
+    "countries": [
+     "usa",
+     "gdr",
+     "pol",
+     "ussr"
+    ],
+    "consequence": "The result of three years of talks; a sign that quiet deals still worked in a tense year. (A newspaper of the day says 25 prisoners.)",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Glienicke_Bridge"
+    ]
+   },
+   {
+    "what": "Hans-Joachim Tiedge, a head of West German counter-intelligence, defects to East Germany",
+    "when": "1985-08-19",
+    "countries": [
+     "frg",
+     "gdr"
+    ],
+    "consequence": "Grave damage to West German intelligence and embarrassment for Bonn, but policy towards East Berlin did not change (the last point is a judgement).",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Hans_Tiedge"
+    ]
+   },
+   {
+    "what": "Britain names the KGB defector Oleg Gordievsky and expels 25 Soviets; Moscow answers in kind, then six more on each side",
+    "when": "1985-09",
+    "countries": [
+     "gbr",
+     "ussr"
+    ],
+    "consequence": "Thatcher then called a halt. His reports had earlier convinced London and Washington that Soviet fear of attack was real.",
+    "basis": "excerpt",
+    "sources": [
+     "https://csmonitor.com/1985/0913/odip.html",
+     "https://www.scmp.com/news/world/europe/article/2137311/when-uk-and-russia-last-brawled-over-spies-1985-it-gutted-both",
+     "https://en.wikipedia.org/wiki/Oleg_Gordievsky"
+    ]
+   },
+   {
+    "what": "Reagan and Gorbachev meet for the first time, in Geneva",
+    "when": "1985-11-19 to 1985-11-21",
+    "countries": [
+     "usa",
+     "ussr"
+    ],
+    "consequence": "Lowered tension. They agreed that a nuclear war cannot be won and must never be fought.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Geneva_Summit_(1985)"
+    ]
+   },
+   {
+    "what": "A bomb in the La Belle discotheque in West Berlin, popular with US soldiers, kills three and injures 229",
+    "when": "1986-04-05",
+    "countries": [
+     "usa",
+     "frg",
+     "gdr"
+    ],
+    "consequence": "The US bombed Libya about ten days later. The Stasi had an early warning from an informer (excerpt), and a German court later held Libya responsible.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/1986_West_Berlin_discotheque_bombing",
+     "https://www.bundesarchiv.de/themen-entdecken/online-entdecken/themenbeitraege/toedlicher-anschlag-in-west-berlin/"
+    ]
+   },
+   {
+    "what": "The KGB holds the US journalist Nicholas Daniloff in Moscow on spying charges",
+    "when": "1986-09-02 to 1986-09-23",
+    "countries": [
+     "usa",
+     "ussr"
+    ],
+    "consequence": "A sharp diplomatic crisis that ended with his release after three weeks.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Nicholas_Daniloff"
+    ]
+   }
+  ],
+  "whyNoWar": [
+   {
+    "side": "Both",
+    "reason": "Nuclear weapons made the cost of any big war far larger than anything that could be won. The leaders said so together at Geneva in 1985. How much weight this deserves is disputed.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Geneva_Summit_(1985)",
+     "https://education.cfr.org/learn/learning-journey/contemporary-history-post-1945-introduction/how-did-the-cold-war-stay-cold"
+    ]
+   },
+   {
+    "side": "Both",
+    "reason": "Neither side actually wanted a war. The historian Vojtech Mastny, after reading the Pact's files, argued that nuclear deterrence was largely irrelevant because Moscow never wished to start a major war after two catastrophic ones.",
+    "basis": "excerpt",
+    "sources": [
+     "https://www.cato.org/node/78999/embed",
+     "https://www.cato.org/publications/how-dangerous-history-nuclear-alarmism.md"
+    ]
+   },
+   {
+    "side": "Warsaw Pact",
+    "reason": "Its war plans were offensive in form but began with a NATO attack. They expected terrible losses: the 1979 plan reckoned with two million Polish civilian dead.",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Seven_Days_to_the_River_Rhine",
+     "https://www.nato.int/docu/review/articles/2001/12/01/reassessing-the-cold-war-alliances/index.html"
+    ]
+   },
+   {
+    "side": "Warsaw Pact",
+    "reason": "There was no cheap surprise. US analysts judged in 1989 that the Soviets needed at least two to three weeks to prepare their forces in Central Europe for a sustained attack, that an attack without mobilization was extremely unlikely, and that attacking before training the reservists would seem highly risky to Moscow. They did not rule out an attack from partial mobilization in a crisis.",
+    "basis": "sourced",
+    "sources": [
+     "https://www.cia.gov/resources/csi/static/At-Cold-Wars-End5-Military-Balance-I-and-2.pdf"
+    ]
+   },
+   {
+    "side": "Warsaw Pact",
+    "reason": "Doubt that a quick win was possible. Soviet planners feared that new Western weapons would turn a breakthrough into slow 'gnawing' through defence lines. US analysts judged in 1989 that if a breakthrough took two weeks or more, ammunition near the front would last only 30 to 45 days in all. In 1985 they still credited the Pact with 60 to 90 days.",
+    "basis": "sourced",
+    "sources": [
+     "https://www.cia.gov/resources/csi/static/At-Cold-Wars-End5-Military-Balance-I-and-2.pdf"
+    ]
+   },
+   {
+    "side": "Warsaw Pact",
+    "reason": "Uncertain allies and troubles at home: Poland after Solidarity, a slowing economy and the war in Afghanistan. How far these held Moscow back is a judgement.",
+    "basis": "estimate",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Wojciech_Jaruzelski",
+     "https://en.wikipedia.org/wiki/Mikhail_Gorbachev",
+     "https://www.cia.gov/readingroom/docs/1983_06_28_MILITARY_RELIABILITY_OF_THE_SOVIET_UNIONS_WARSAW_PACT_ALLIES.PDF"
+    ]
+   },
+   {
+    "side": "NATO",
+    "reason": "It was a defensive alliance of democracies whose stated aim was to deter an attack. Its members disagreed openly even about basing missiles, so an attack by common decision was politically impossible (the conclusion is a judgement).",
+    "basis": "estimate",
+    "sources": [
+     "https://en.wikipedia.org/wiki/NATO",
+     "https://da.wikipedia.org/wiki/Fodnotepolitik",
+     "https://en.wikipedia.org/wiki/Flexible_response"
+    ]
+   },
+   {
+    "side": "Both",
+    "reason": "The main questions in Europe had been settled on paper. The treaties of 1970-73, the Berlin agreement and the Helsinki Final Act accepted the existing borders, so there was no open territorial dispute to fight over (the conclusion is a judgement).",
+    "basis": "estimate",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Helsinki_Accords",
+     "https://en.wikipedia.org/wiki/Four_Power_Agreement_on_Berlin",
+     "https://en.wikipedia.org/wiki/Treaty_of_Moscow_(1970)"
+    ]
+   },
+   {
+    "side": "Both",
+    "reason": "Contact and arms control continued, which made the other side easier to read and helped to avoid misunderstandings.",
+    "basis": "excerpt",
+    "sources": [
+     "https://education.cfr.org/learn/learning-journey/contemporary-history-post-1945-introduction/how-did-the-cold-war-stay-cold"
+    ]
+   },
+   {
+    "side": "Both",
+    "reason": "Single people chose restraint, and there was luck. Petrov reported a false alarm in September 1983 and General Perroots did not raise the alert in November 1983. Those events suggest that war by mistake was the real danger, more than war by plan (the conclusion is a judgement).",
+    "basis": "sourced",
+    "sources": [
+     "https://en.wikipedia.org/wiki/1983_Soviet_nuclear_false_alarm_incident",
+     "https://en.wikipedia.org/wiki/Able_Archer_83"
+    ]
+   }
+  ],
+  "notes": "The stability and warmth percentages are all judgement; no source measures them. They are meant to rank countries, not to be exact, and the listed links support only the facts in the text. Many incident consequences also include interpretation, marked where it matters. Every split between strategic and theater warheads is an estimate: the 1985 SIPRI and Bulletin tables were found only by title. Published totals also differ by edition (USA 21,392 to 24,237; USSR 38,582 to 44,000; UK 300 to 422). Not confirmed, and so left out: the exact Dutch and Belgian parliamentary vote counts. The Pact's extension in April 1985 is often called 30 years; the protocol says 20 plus 10. Tiedge is called a long-term East German agent by Wikipedia, which was not checked further, so only his defection is stated. Spain joined NATO in 1982 but is outside this list. For a war-start model, the evidence points to misreading in a crisis as the most likely trigger, a surprise attack from calm as extremely unlikely, and weeks of visible mobilization before any planned attack."
+ },
+ "corrections": [
+  "Trade totals of the USA, Britain, Canada, France, the Netherlands, Denmark and West Germany were recalled estimates; replaced by OECD/UN figures seen in search excerpts (e.g. West Germany 185.3/160.0, France 101.7/108.3, Netherlands 68.3/65.1, Denmark 17.8/18.7) and basis raised from estimate to excerpt.",
+  "US imports changed from 337 to 352.5bn, the OECD excerpt value; the customs-value estimate of 337 is kept in the note.",
+  "Belgium: note rewritten; joint total with Luxembourg now rests on an excerpt (56.2bn imports, about 53.8bn exports) instead of memory; the split stays an estimate.",
+  "Czechoslovakia population: the estimated 5.2m for Slovakia is replaced by 5.179m from an opened page; the sum stays 15.5m.",
+  "Sanctions: removed the US objection to Polish IMF membership, because a December 1984 press excerpt says it was lifted then; moved to the list of measures not in force.",
+  "Sanctions: export licensing corrected. The 1979 act had lapsed on 30 March 1984 and controls ran on Executive Order 12470 until 12 July 1985; the opened page does not mention the 1985 amendments, so those dates are marked as excerpts.",
+  "Sanctions: Jackson-Vanik entry corrected. The opened page does name East Germany and Czechoslovakia as subject to it, so this is no longer 'general knowledge'.",
+  "Sanctions: Aeroflot entry had no source; now supported by excerpts (suspended December 1981, resumed 29 April 1986).",
+  "Sanctions: most-favoured-nation entry now says that opened pages give only the years 1982 and 1987; the months come from excerpts.",
+  "Added two sanctions: the credit ceiling of the Stevenson and Byrd amendments, and the April 1985 cut of Soviet fishing allocations.",
+  "Notes: the advice to raise West European output by 'roughly 40 percent' was too low for West Germany; an opened purchasing-power table for 1985 gives about 90 percent for West Germany, 50 for France and 43 for Britain.",
+  "Soviet GDP note: added the 2,500bn purchasing-power figure for 1985 and the UN figure of 901.6bn for 1979, both on opened pages.",
+  "West Germany to France and to Britain: basis changed from estimate to excerpt (about DM 64.0bn and DM 46.0bn in the 1986 yearbook, garbled scan). Values unchanged.",
+  "British trade with Poland, East Germany, Czechoslovakia and the Soviet Union: 'No source found' replaced by 1984 Hansard figures (excerpt); Britain to Czechoslovakia lowered from 0.13 to 0.10; Britain to East Germany (0.12) added.",
+  "EC pairs with Britain and with Belgium: added excerpt cross-checks (manufactures in pounds for 1985; Belgian-Luxembourg partner shares for 1983). Values unchanged.",
+  "Inner-German overdraft: added that an opened page dates the 850m peak to 1983, which conflicts with the July 1985 excerpt.",
+  "Czechoslovak exports to the Soviet Union: note now says the deficit figures on the page are for the late 1970s.",
+  "CoCom: dropped the claim 'no penalties of its own', which was not confirmed on the page.",
+  "East Germany: removed the 1990 Factbook link, which does not contain the 1985 figures; added the break in the valuta series from 1985.",
+  "Military shares of the Eastern allies: added the CIA range of 5 to 8 percent of GNP (excerpt) as support; values unchanged.",
+  "FRG reservists: 750,000 (a guess) changed to 770,000, the figure in the 1985 Military Balance transcription; the same total appears in a 1970s Bundestag paper.",
+  "USA: active 2,150,000 changed to 2,151,568; reservists 1,000,000 changed to 1,212,255 (1985 transcription, parts add up). 440,900 individual ready reservists noted but not counted.",
+  "GBR: active 326,000 (unsupported) changed to 327,100; reservists 224,000 (army only) changed to 294,449 (all services).",
+  "CAN: active 83,000 is now confirmed by an excerpt; reservists 22,000 changed to 24,700.",
+  "BEL: reservists 120,000 (army only, undated study) changed to 178,500, the 1985 figure for all reserves.",
+  "LUX: strength set to 720 from the 1984 edition instead of a pure estimate.",
+  "GDR: active 175,300 and call-up 126,000 came from two different counts and gave 301,000, not the sourced war strength of 281,000. Active set to 155,000, the figure that belongs with the 126,000.",
+  "GDR regular divisions: the note on '85 percent' was wrong. The page says 85 percent of the personnel had to be present in barracks, not that 85 percent of units were on alert. Added a 1971 CIA figure of 90-95 percent manning.",
+  "USSR days: the note called the 1984 estimate (10-12 days for three fronts) shorter than the 1989 one (7-14). It lies inside that range. Reworded.",
+  "POL: Category 2 changed from four to two mechanized divisions. Three, four and three made ten, but a 1985 order of battle lists only eight. Division numbers added.",
+  "CSK: division numbers added; the five mobilization divisions are now named (16th, 17th, 18th, 26th, 32nd). The sum of five tank and five motor rifle divisions checks out.",
+  "NLD reserve brigades: the entry said all four were filled by the RIM system. The 101st Infantry Brigade was filled mostly by older reservists up to eight and a half years after service, and parts of the 52nd also were.",
+  "GBR corps manning of 75 percent now has support: a 1978 parliamentary answer gave 12,200 men per division in peace and 16,300 in war.",
+  "CAN brigade: a source was added (1,400 reinforcements needed) and manning raised from 65 to 70 percent, still an estimate.",
+  "FRA reserve divisions: 12th and 14th Light Armoured Divisions and zone brigades named.",
+  "USA nuclear total: Wikipedia's US row appears shifted by one column (21,392 fits 1990, 23,368 fits 1985). The entry now relies on 23,368, which agrees with the 12,000 plus 11,000 split.",
+  "GBR nuclear: theater warheads 200 changed to 260 so that the split adds up to the total of 422; the WE.177 page itself gives both 200-250 and about 319.",
+  "FRA nuclear: the strategic part (230) was checked by adding up submarines, land missiles and bombers (about 228).",
+  "USSR doctrine: north-east Italy added to the targets of the 1979 plan; later evidence of first-strike planning added.",
+  "Transit Agreement: year changed from 1972 to 1971 (signed 17 December 1971, in force 3 June 1972).",
+  "Treaties: the 1972 entry into force of the Moscow treaty, the renunciation of force in the Basic Treaty, and the terms of the 1973 US-Soviet agreement are not on the cited pages; now marked as general knowledge.",
+  "Soviet-Polish treaty: basis raised from estimate to excerpt; 8 April 1965 is confirmed by the UN treaty series.",
+  "Treaties added: Polish-Czechoslovak treaty 1967, Benelux 1958, Bonn-Paris conventions 1952/55, ABM Treaty 1972, Non-Proliferation Treaty 1968 (without France).",
+  "Liaison missions: British date (16 September 1946), US (March 1947) and French (April 1947) are now sourced.",
+  "Kohl: became Chancellor on 1 October 1982, not March 1983; only the second cabinet dates from then.",
+  "Jaruzelski: noted that he was Prime Minister only until 6 November 1985.",
+  "Luxembourg coalition partner and the Belgium-Luxembourg currency link are now sourced, not general knowledge.",
+  "Popiełuszko: exact date (19 October 1984) added and basis raised to sourced.",
+  "Incident on the first Pershing missiles: cruise missiles in Britain (14 November 1983) and the Soviet walkout (23 November 1983) added.",
+  "Incidents added: death of the French soldier Mariotti (22 March 1984, which the first reader could not confirm), Soviet missile counter-deployment (January 1984), Daniloff affair (September 1986).",
+  "Why no war: the 30 to 45 days applied to ammunition only, not fuel, and only if a breakthrough took two weeks or more.",
+  "La Belle: the note that East Berlin was used as a base was replaced by what the sources state.",
+  "Relation Belgium-West Germany added."
+ ],
+ "doubts": [
+  "Every figure marked excerpt was read by a search summariser, not on the page itself. The OECD series are seasonally adjusted, so they can differ by 1 to 4 percent from national totals (Denmark: 17.8bn against 16.9bn converted from kroner).",
+  "Most trade between European Community members and all Canadian flows except those with the United States are still judgement. No readable 1985 matrix was found.",
+  "Average 1985 exchange rates (DM 2.94, 1.30 dollars per pound, 10.6 kroner, 1.20 dollars per ruble) are recalled; only cross rates for January to October 1985 support the German one.",
+  "Output of the four Eastern countries is on another basis than the West. A strict current-dollar comparison would use about 71bn for Poland and far lower values for the other three.",
+  "Polish pairs are valued at roughly half of the other Comecon pairs; decide on one basis before use.",
+  "The Soviet export figures by partner in rubles (7.88, 6.95 and 6.8bn) have an uncertain year.",
+  "1985 military shares by NATO country could not be read in the NATO or CBO tables; the pairing of numbers and countries is tentative.",
+  "Whether the inner-German overdraft was already 850m in 1983 or raised to that level by the July 1985 agreement is unresolved.",
+  "Whether European Community restrictions on Soviet imports from 1982 had fully expired by 1985 was not settled; a US import ban on certain Soviet furs from 1951 was searched for but not confirmed, so it is not listed.",
+  "The Stevenson and Byrd ceilings are taken from a later fact sheet; that they applied unchanged in 1985 is inferred.",
+  "Belgian exports to West Germany (9.2bn) may be low and Dutch exports to Britain (6.4bn) may be low, judging by partner shares and importer figures.",
+  "No 1985 total was found for the active forces of the Netherlands, France, Czechoslovakia or East Germany; those rest on nearby years or judgement.",
+  "The 1985 French reserve figure (393,000) could not be found again in a second search.",
+  "All Military Balance figures come from an unofficial transcription seen only as search excerpts. The Belgian figures do not show the country name in the excerpt.",
+  "East German active strength is given as 155,000, 172,000-173,100 or 175,300 depending on the source. The difference may be posts against people, or what is counted.",
+  "Which Polish and Czechoslovak divisions belonged to which readiness category is inference. The source for the category counts is a damaged text.",
+  "One Wikipedia page gives the 13th Czechoslovak Tank Division 6,400 people in peace after 1968, which would be well above 25 percent manning.",
+  "The number of French reserve divisions in 1985 is still open. The site that might settle it could not be opened because its certificate did not match, and I did not bypass that.",
+  "The shift in Wikipedia's US stockpile row rests on one excerpt of a 2010 Bulletin table; a further search did not return the official yearly table.",
+  "The split of nuclear warheads into strategic and theater is an estimate for all four owners.",
+  "The dates of the first Soviet missiles in East Germany and their type (SS-12, SS-22 or SS-23) differ between sources.",
+  "Injuries at La Belle are given as 229 by Wikipedia and 104 by the German Federal Archives.",
+  "Day counts for France, Canada and Luxembourg, and most days to fill for lower-category units, have no source.",
+  "Most Wikipedia pages, the 1989 thesis and the CIA volume were read from copies the first reader had saved the same day; the others were fetched anew. Wikipedia pages marked as 1989 listings were used only for structure."
+ ],
+ "pagesRead": [
+  "https://da.wikipedia.org/wiki/Fodnotepolitik",
+  "https://de.wikipedia.org/wiki/Erdgas-Röhren-Geschäft",
+  "https://de.wikipedia.org/wiki/Heimatschutzbrigade",
+  "https://de.wikipedia.org/wiki/Innerdeutscher_Handel",
+  "https://de.wikipedia.org/wiki/Nationale_Volksarmee",
+  "https://de.wikipedia.org/wiki/Röhrenembargo",
+  "https://de.wikipedia.org/wiki/Territorialheer",
+  "https://en.wikipedia.org/wiki/%C3%89lys%C3%A9e_Treaty",
+  "https://en.wikipedia.org/wiki/13th_Tank_Division_(Czechoslovakia)",
+  "https://en.wikipedia.org/wiki/14th_Tank_Division_(Czechoslovakia)",
+  "https://en.wikipedia.org/wiki/1983_Soviet_nuclear_false_alarm_incident",
+  "https://en.wikipedia.org/wiki/1985_Belgian_general_election",
+  "https://en.wikipedia.org/wiki/1985_North_Rhine-Westphalia_state_election",
+  "https://en.wikipedia.org/wiki/1986_West_Berlin_discotheque_bombing",
+  "https://en.wikipedia.org/wiki/4_Canadian_Mechanized_Brigade_Group",
+  "https://en.wikipedia.org/wiki/Able_Archer_83",
+  "https://en.wikipedia.org/wiki/Anti-Ballistic_Missile_Treaty",
+  "https://en.wikipedia.org/wiki/Arthur_D._Nicholson",
+  "https://en.wikipedia.org/wiki/BRIXMIS",
+  "https://en.wikipedia.org/wiki/Basic_Treaty,_1972",
+  "https://en.wikipedia.org/wiki/Belgian_Land_Component",
+  "https://en.wikipedia.org/wiki/Belgium–Luxembourg_Economic_Union",
+  "https://en.wikipedia.org/wiki/Benelux",
+  "https://en.wikipedia.org/wiki/Bonn%E2%80%93Paris_conventions",
+  "https://en.wikipedia.org/wiki/Brian_Mulroney",
+  "https://en.wikipedia.org/wiki/Bundeswehr",
+  "https://en.wikipedia.org/wiki/Central_Group_of_Forces",
+  "https://en.wikipedia.org/wiki/Comecon",
+  "https://en.wikipedia.org/wiki/Coordinating_Committee_for_Multilateral_Export_Controls",
+  "https://en.wikipedia.org/wiki/Czechoslovak_People%27s_Army",
+  "https://en.wikipedia.org/wiki/Dead_Hand",
+  "https://en.wikipedia.org/wiki/Demographics_of_Belgium",
+  "https://en.wikipedia.org/wiki/Demographics_of_Canada",
+  "https://en.wikipedia.org/wiki/Demographics_of_Czechoslovakia",
+  "https://en.wikipedia.org/wiki/Demographics_of_Denmark",
+  "https://en.wikipedia.org/wiki/Demographics_of_East_Germany",
+  "https://en.wikipedia.org/wiki/Demographics_of_France",
+  "https://en.wikipedia.org/wiki/Demographics_of_Germany",
+  "https://en.wikipedia.org/wiki/Demographics_of_Luxembourg",
+  "https://en.wikipedia.org/wiki/Demographics_of_Poland",
+  "https://en.wikipedia.org/wiki/Demographics_of_Slovakia",
+  "https://en.wikipedia.org/wiki/Demographics_of_the_Czech_Republic",
+  "https://en.wikipedia.org/wiki/Demographics_of_the_Netherlands",
+  "https://en.wikipedia.org/wiki/Demographics_of_the_Soviet_Union",
+  "https://en.wikipedia.org/wiki/Demographics_of_the_United_Kingdom",
+  "https://en.wikipedia.org/wiki/Demographics_of_the_United_States",
+  "https://en.wikipedia.org/wiki/Economy_of_Belgium",
+  "https://en.wikipedia.org/wiki/Economy_of_East_Germany",
+  "https://en.wikipedia.org/wiki/Economy_of_Poland",
+  "https://en.wikipedia.org/wiki/Economy_of_the_Soviet_Union",
+  "https://en.wikipedia.org/wiki/Erich_Honecker",
+  "https://en.wikipedia.org/wiki/European_Economic_Community",
+  "https://en.wikipedia.org/wiki/Exercise_Reforger",
+  "https://en.wikipedia.org/wiki/Export_Administration_Act_of_1979",
+  "https://en.wikipedia.org/wiki/First_Kohl_cabinet",
+  "https://en.wikipedia.org/wiki/First_Lubbers_cabinet",
+  "https://en.wikipedia.org/wiki/Flick_affair",
+  "https://en.wikipedia.org/wiki/Florennes_Air_Base",
+  "https://en.wikipedia.org/wiki/Force_de_dissuasion",
+  "https://en.wikipedia.org/wiki/Foreign_trade_of_Communist_Czechoslovakia",
+  "https://en.wikipedia.org/wiki/Foreign_trade_of_the_Soviet_Union",
+  "https://en.wikipedia.org/wiki/Four_Power_Agreement_on_Berlin",
+  "https://en.wikipedia.org/wiki/Fran%C3%A7ois_Mitterrand",
+  "https://en.wikipedia.org/wiki/Geneva_Summit_(1985)",
+  "https://en.wikipedia.org/wiki/Glienicke_Bridge",
+  "https://en.wikipedia.org/wiki/Group_of_Soviet_Forces_in_Germany",
+  "https://en.wikipedia.org/wiki/Gust%C3%A1v_Hus%C3%A1k",
+  "https://en.wikipedia.org/wiki/Hans_Tiedge",
+  "https://en.wikipedia.org/wiki/Helmut_Kohl",
+  "https://en.wikipedia.org/wiki/Helsinki_Accords",
+  "https://en.wikipedia.org/wiki/Historical_nuclear_weapons_stockpiles_and_nuclear_tests_by_country",
+  "https://en.wikipedia.org/wiki/I_(Belgian)_Corps",
+  "https://en.wikipedia.org/wiki/Intermediate-Range_Nuclear_Forces_Treaty",
+  "https://en.wikipedia.org/wiki/International_Emergency_Economic_Powers_Act",
+  "https://en.wikipedia.org/wiki/Jackson–Vanik_amendment",
+  "https://en.wikipedia.org/wiki/Jacques_Santer",
+  "https://en.wikipedia.org/wiki/Jerzy_Popie%C5%82uszko",
+  "https://en.wikipedia.org/wiki/John_Anthony_Walker",
+  "https://en.wikipedia.org/wiki/Korean_Air_Lines_Flight_007",
+  "https://en.wikipedia.org/wiki/Land_Forces_of_the_National_People%27s_Army",
+  "https://en.wikipedia.org/wiki/Laurent_Fabius",
+  "https://en.wikipedia.org/wiki/List_of_countries_by_largest_historical_GDP",
+  "https://en.wikipedia.org/wiki/List_of_countries_by_past_and_projected_GDP_(nominal)",
+  "https://en.wikipedia.org/wiki/Luxembourg_Army",
+  "https://en.wikipedia.org/wiki/Margaret_Thatcher",
+  "https://en.wikipedia.org/wiki/Martial_law_in_Poland",
+  "https://en.wikipedia.org/wiki/Military_budget_of_the_Soviet_Union",
+  "https://en.wikipedia.org/wiki/Military_liaison_missions",
+  "https://en.wikipedia.org/wiki/NATO",
+  "https://en.wikipedia.org/wiki/NATO_Double-Track_Decision",
+  "https://en.wikipedia.org/wiki/National_People%27s_Army",
+  "https://en.wikipedia.org/wiki/Nicholas_Daniloff",
+  "https://en.wikipedia.org/wiki/No_first_use",
+  "https://en.wikipedia.org/wiki/Nuclear_sharing",
+  "https://en.wikipedia.org/wiki/Nuclear_weapons_of_the_United_Kingdom",
+  "https://en.wikipedia.org/wiki/Oleg_Gordievsky",
+  "https://en.wikipedia.org/wiki/Outline_of_the_Czechoslovak_People%27s_Army_at_the_end_of_the_Cold_War",
+  "https://en.wikipedia.org/wiki/Outline_of_the_Danish_Armed_Forces_at_the_end_of_the_Cold_War",
+  "https://en.wikipedia.org/wiki/Pluton_(missile)",
+  "https://en.wikipedia.org/wiki/Polaris_(UK_nuclear_programme)",
+  "https://en.wikipedia.org/wiki/Polish_People%27s_Army",
+  "https://en.wikipedia.org/wiki/Polish_People%27s_Army_order_of_battle",
+  "https://en.wikipedia.org/wiki/Poul_Schl%C3%BCter",
+  "https://en.wikipedia.org/wiki/RAF_Greenham_Common",
+  "https://en.wikipedia.org/wiki/Rapid_Action_Force_(France)",
+  "https://en.wikipedia.org/wiki/Second_Kohl_cabinet",
+  "https://en.wikipedia.org/wiki/Seven_Days_to_the_River_Rhine",
+  "https://en.wikipedia.org/wiki/Structure_of_the_British_Army_in_1989",
+  "https://en.wikipedia.org/wiki/Structure_of_the_French_Army_in_1989",
+  "https://en.wikipedia.org/wiki/Structure_of_the_Royal_Danish_Army",
+  "https://en.wikipedia.org/wiki/Territorial_Army_(United_Kingdom)",
+  "https://en.wikipedia.org/wiki/Transit_Agreement_(1972)",
+  "https://en.wikipedia.org/wiki/Treaty_of_Moscow_(1970)",
+  "https://en.wikipedia.org/wiki/Treaty_of_Prague_(1973)",
+  "https://en.wikipedia.org/wiki/Treaty_of_Warsaw_(1970)",
+  "https://en.wikipedia.org/wiki/Treaty_on_the_Non-Proliferation_of_Nuclear_Weapons",
+  "https://en.wikipedia.org/wiki/Vitaly_Yurchenko",
+  "https://en.wikipedia.org/wiki/WE.177",
+  "https://en.wikipedia.org/wiki/Warsaw_Pact",
+  "https://en.wikipedia.org/wiki/Western_European_Union",
+  "https://en.wikipedia.org/wiki/Wilfried_Martens",
+  "https://en.wikipedia.org/wiki/Woensdrecht_Air_Base",
+  "https://en.wikipedia.org/wiki/Wojciech_Jaruzelski",
+  "https://en.wikipedia.org/wiki/Year_of_the_Spy",
+  "https://fr.wikipedia.org/wiki/Mission_militaire_fran%C3%A7aise_de_liaison",
+  "https://ru.wikipedia.org/wiki/Внешняя_торговля_СССР",
+  "https://www.cia.gov/resources/csi/static/At-Cold-Wars-End5-Military-Balance-I-and-2.pdf",
+  "https://www.orbat85.nl/documents/DTIC/ADA208823.pdf",
+  "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/101-infbrig.html",
+  "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/13-pabrig.html",
+  "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/52-painfbrig.html",
+  "https://www.orbat85.nl/preface.html"
+ ]
+}
