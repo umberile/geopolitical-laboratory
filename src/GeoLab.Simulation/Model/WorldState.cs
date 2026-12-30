@@ -26,6 +26,11 @@ internal static class WorldState
             r.Fortification = s.Int(r.Fortification);
         }
         foreach (var c in w.Countries) Pass(c, s, regions);
+        foreach (var h in w.Commands)
+        {
+            h.Boldness = s.Int(h.Boldness);
+            h.Caution = s.Int(h.Caution);
+        }
         foreach (var f in w.Formations) Pass(f, s, regions);
 
         int battles = s.Length(w.Ongoing.Count);

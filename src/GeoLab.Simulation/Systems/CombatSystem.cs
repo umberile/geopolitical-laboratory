@@ -90,12 +90,14 @@ internal static class CombatSystem
         // Pressing from several regions at once splits the defence.
         int directions = attack.Select(e => e.Formation.Location).Distinct().Count();
         int flanking = Fx.One + Math.Min(directions - 1, 3) * rules.FlankBonus;
-        foreach (var e in attack) e.Factors[(int)CombatFactor.Flanking] = flanking;
+        int together = CombatModel.Coordination(w, attack.Select(e => e.Formation)), holding = CombatModel.Coordination(w, defense.Select(e => e.Formation));
+        foreach (var e in attack) (e.Factors[(int)CombatFactor.Flanking], e.Factors[(int)CombatFactor.Coordination]) = (flanking, together);
+        foreach (var e in defense) e.Factors[(int)CombatFactor.Coordination] = holding;
 
         int attackLuck = Fx.One + w.Random.Range(RandomStream.AttackFriction, w.Tick, b.Region, 0, -rules.Friction, rules.Friction);
         int defenseLuck = Fx.One + w.Random.Range(RandomStream.DefenseFriction, w.Tick, b.Region, 0, -rules.Friction, rules.Friction);
-        b.AttackPower = Math.Max(1, Fx.Mul(attack.Sum(e => e.Power), flanking));
-        b.DefensePower = Math.Max(1, defense.Sum(e => e.Power));
+        b.AttackPower = Math.Max(1, Fx.Mul(Fx.Mul(attack.Sum(e => e.Power), flanking), together));
+        b.DefensePower = Math.Max(1, Fx.Mul(defense.Sum(e => e.Power), holding));
         b.Ratio = Fx.Ratio(b.AttackPower, b.DefensePower);
         b.AttackFactors = Average(attack);
         b.DefenseFactors = Average(defense);

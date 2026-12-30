@@ -18,6 +18,8 @@ public class TimelineTests
 
     private static ulong Plain(ulong seed, long hours, params Intervention[] log) => Simulator.Replay(TestWorlds.Theater, seed, log, hours).StateHash();
 
+    private static string Text(SimEvent e) => System.Text.Json.JsonSerializer.Serialize(e);
+
     // ---- State ------------------------------------------------------------------------------
 
     /// <summary>
@@ -28,14 +30,15 @@ public class TimelineTests
     public void NothingIsLeftOutOfAFingerprintOrCheckpoint()
     {
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        var theater = TestWorlds.Theater with { Headquarters = [new() { Id = "hq", Name = "HQ", ShortName = "HQ", Country = TestWorlds.Theater.Countries[1].Id }] };
         // Fixed when the world is built from its scenario, so there is nothing to save.
-        string[] built = ["Region.Links", "World.Depots", "Country.InitialIndustry", "Country.InitialPersonnel", "Country.SupplyOutput", "Country.EquipmentOutput"];
-        var sim = new Simulator(TestWorlds.Theater, 1);
+        string[] built = ["Region.Links", "World.Depots", "Region.DepotUsers", "Command.Sector", "Command.Objectives", "Country.InitialIndustry", "Country.InitialPersonnel", "Country.SupplyOutput", "Country.EquipmentOutput"];
+        var sim = new Simulator(theater, 1);
         while (sim.World.Battles.Count == 0 || sim.World.Battles[0].Hours < 5) sim.Step();
         var w = sim.World;
         var start = sim.Capture();
         int tried = 0;
-        object[] things = [w, w.Countries[1], w.Regions[1], w.Formations[1], w.Formations[1].Order, w.Battles[0]];
+        object[] things = [w, w.Countries[1], w.Regions[1], w.Formations[1], w.Formations[1].Order, w.Battles[0], w.Commands[0]];
         for (int k = 0; k < things.Length; k++)
         {
             foreach (var p in things[k].GetType().GetProperties(all))
@@ -44,7 +47,7 @@ public class TimelineTests
                 bool settable = p.SetMethod is { } set && !set.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(System.Runtime.CompilerServices.IsExternalInit));
                 bool container = p.PropertyType != typeof(string) && p.GetValue(things[k]) is Ledger<int> or Ledger<long> or Array or IList;
                 if (built.Contains(name) || p.GetValue(things[k]) is IEnumerable and not string && !container || !settable && !container) continue;
-                if (things[k] is World && p.Name is "Countries" or "Regions" or "Connections" or "Formations" or "Battles" or "Ongoing") continue;
+                if (things[k] is World && p.Name is "Countries" or "Regions" or "Connections" or "Formations" or "Commands" or "Battles" or "Ongoing") continue;
                 object? old = p.GetValue(things[k]);
                 if (settable && !container) p.SetValue(things[k], Other(old!));
                 else if (settable) p.SetValue(things[k], new[] { 1, 0 });
@@ -52,7 +55,7 @@ public class TimelineTests
                 Assert.True(sim.StateHash() != start.Hash, $"{name} is not part of the fingerprint.");
 
                 var altered = sim.Capture();
-                var copy = new Simulator(TestWorlds.Theater, 99);
+                var copy = new Simulator(theater, 99);
                 copy.Restore(altered, w.Events.All, []);
                 Assert.Equal(altered.Hash, copy.StateHash());
 
@@ -106,7 +109,7 @@ public class TimelineTests
         e.Step();
         Assert.Equal(Plain(2, 961), e.Simulator.StateHash());
         Assert.Equal(961, e.Current.End);
-        Assert.Equal(e.Simulator.World.Events.All, e.Current.Events);
+        Assert.Equal(e.Simulator.World.Events.All.Select(Text), e.Current.Events.Select(Text)); // The rewound hours were simulated again, so the objects differ.
         Assert.Throws<ArgumentOutOfRangeException>(() => e.GoTo(962));
         Assert.Throws<ArgumentOutOfRangeException>(() => e.GoTo(-1));
     }

@@ -9,7 +9,7 @@ namespace GeoLab.Simulation;
 /// the same world, so this record is the only way anything outside may alter a running simulation.
 /// </summary>
 /// <param name="Tick">The hour at which the change takes effect, before anything else happens.</param>
-/// <param name="Kind">"formation", "country", "region" or "relation".</param>
+/// <param name="Kind">"formation", "country", "headquarters", "region" or "relation".</param>
 /// <param name="Target">Entity id. For a relation, two country ids joined by a slash.</param>
 /// <param name="Field">A name from <see cref="Interventions.FieldsOf"/>.</param>
 public sealed record Intervention(long Tick, string Kind, string Target, string Field, long Value);
@@ -35,6 +35,8 @@ public static class Interventions
         Of<Country>("country", "attackThreshold", "Odds wanted before attacking", 100_000, FindCountry, c => c.AttackThreshold, (c, v) => c.AttackThreshold = (int)v, 1000),
         Of<Country>("country", "intelligenceReliability", "Intelligence reliability", Fx.One, FindCountry, c => c.IntelligenceReliability, (c, v) => c.IntelligenceReliability = (int)v),
         Of<Country>("country", "allianceCommitment", "Alliance commitment", Fx.One, FindCountry, c => c.AllianceCommitment, (c, v) => c.AllianceCommitment = (int)v),
+        Of<Command>("headquarters", "aggression", "Commander's aggression", Fx.One, FindCommand, h => h.Aggression, (h, v) => h.SetAggression((int)v)),
+        Of<Command>("headquarters", "attackThreshold", "Odds wanted before attacking", 100_000, FindCommand, h => h.AttackThreshold, (h, v) => h.SetAttackThreshold((int)v), 1000),
         Of<Region>("region", "infrastructure", "Infrastructure", Fx.One, FindRegion, r => r.Infrastructure, (r, v) => r.Infrastructure = (int)v),
         Of<Region>("region", "fortification", "Fortification", Fx.One, FindRegion, r => r.Fortification, (r, v) => r.Fortification = (int)v),
         new(new EditableField("relation", "war", "At war", 0, 1), GetWar, SetWar),
@@ -93,14 +95,32 @@ public static class Interventions
         access.Set(w, i.Target, i.Value);
         long after = access.Get(w, i.Target);
         string name = NameOf(w, i);
+        var causes = new List<EventCause> { new("Player decision", "Changed from outside the simulation.", Fx.One) };
+        int[] countries = i.Kind switch
+        {
+            "country" => [FindCountry(w, i.Target).Index],
+            "headquarters" => [FindCommand(w, i.Target).Country],
+            "relation" => [Pair(w, i.Target).A, Pair(w, i.Target).B],
+            _ => [],
+        };
+        if (i.Kind == "relation")
+        {
+            var (a, b) = Pair(w, i.Target);
+            int[] others = [.. w.Bloc(a).Concat(w.Bloc(b)).Except(countries).Order()];
+            if (others.Length > 0)
+            {
+                causes.Add(new("Mutual defence", $"Alliances bind {string.Join(", ", others.Select(o => w.Countries[o].Name))} to do the same.", 8000));
+                countries = [.. countries, .. others];
+            }
+        }
         w.Events.Add(new SimEvent
         {
             Id = w.Events.NextId, Tick = w.Tick, Kind = EventKind.Intervention, Importance = 3,
             Headline = $"Intervention: {name}, {access.Field.Label.ToLowerInvariant()} changed",
-            Countries = i.Kind == "country" ? [FindCountry(w, i.Target).Index] : i.Kind == "relation" ? [Pair(w, i.Target).A, Pair(w, i.Target).B] : [],
+            Countries = countries,
             Regions = i.Kind == "region" ? [FindRegion(w, i.Target).Index] : [],
             Formations = i.Kind == "formation" ? [FindFormation(w, i.Target).Index] : [],
-            Causes = [new EventCause("Player decision", "Changed from outside the simulation.", Fx.One)],
+            Causes = causes,
             Changes = [new(name, access.Field.Label, Show(access.Field, before), Show(access.Field, after))],
         });
     }
@@ -115,6 +135,7 @@ public static class Interventions
     {
         "formation" => FindFormation(w, i.Target).Name,
         "country" => FindCountry(w, i.Target).Name,
+        "headquarters" => FindCommand(w, i.Target).Name,
         "region" => FindRegion(w, i.Target).Name,
         _ => $"{w.Countries[Pair(w, i.Target).A].Name} and {w.Countries[Pair(w, i.Target).B].Name}",
     };
@@ -135,6 +156,9 @@ public static class Interventions
     private static Country FindCountry(World w, string id) =>
         w.Countries.FirstOrDefault(c => c.Def.Id == id) ?? throw new ArgumentException($"There is no country '{id}'.");
 
+    private static Command FindCommand(World w, string id) =>
+        w.Commands.FirstOrDefault(h => h.Def.Id == id) ?? throw new ArgumentException($"There is no headquarters '{id}'.");
+
     private static Region FindRegion(World w, string id) =>
         w.Regions.FirstOrDefault(r => r.Def.Id == id) ?? throw new ArgumentException($"There is no region '{id}'.");
 
@@ -154,6 +178,6 @@ public static class Interventions
     private static void SetWar(World w, string target, long value)
     {
         var (a, b) = Pair(w, target);
-        w.AtWar[a, b] = w.AtWar[b, a] = value == 1;
+        w.SetWar(a, b, value == 1);
     }
 }

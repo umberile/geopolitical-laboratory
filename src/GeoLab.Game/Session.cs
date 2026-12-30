@@ -278,6 +278,7 @@ internal sealed class Session
             "region" => new Selection(SelectionKind.Region, World.Regions.FirstOrDefault(r => r.Def.Id == id)?.Index ?? -1),
             "formation" => new Selection(SelectionKind.Formation, World.Formations.FirstOrDefault(f => f.Def.Id == id)?.Index ?? -1),
             "country" => new Selection(SelectionKind.Country, World.Countries.FirstOrDefault(c => c.Def.Id == id)?.Index ?? -1),
+            "headquarters" => new Selection(SelectionKind.Headquarters, World.Commands.FirstOrDefault(h => h.Def.Id == id)?.Index ?? -1),
             "event" => new Selection(SelectionKind.Event, int.TryParse(id, out int n) && n < World.Events.All.Count ? n : -1),
             _ => Selection.None,
         };

@@ -42,7 +42,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         }
         Selected = s;
         if (s.Kind == SelectionKind.Event) _event = (w.Events.All[s.Index].Tick, w.Events.All[s.Index].Headline);
-        if (center && s.Kind is not (SelectionKind.None or SelectionKind.Country)) map.Camera.LookAt(map.WorldPosition(s));
+        if (center && s.Kind is not (SelectionKind.None or SelectionKind.Country or SelectionKind.Headquarters)) map.Camera.LookAt(map.WorldPosition(s));
     }
 
     public void Draw(Canvas canvas, float seconds)
@@ -200,6 +200,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
             case SelectionKind.Region: ShowRegion(w.Regions[Selected.Index]); break;
             case SelectionKind.Formation: ShowFormation(w.Formations[Selected.Index]); break;
             case SelectionKind.Country: ShowCountry(w.Countries[Selected.Index]); break;
+            case SelectionKind.Headquarters: ShowHeadquarters(w.Commands[Selected.Index]); break;
             case SelectionKind.Event: ShowEvent(w.Events.All[Selected.Index]); break;
             default: ShowOverview(); break;
         }
@@ -293,6 +294,8 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         }
         if (EditSection("formation", f.Def.Id)) return;
         RegionRow("Location", f.Location);
+        if (f.Command >= 0) HeadquartersRow("Under", w.Commands[f.Command]);
+        if (f.Def.Note.Length > 0) Paragraph(f.Def.Note, _t.Muted);
         Heading(f.Order.Kind switch
         {
             OrderKind.Attack => $"Attacking {w.Regions[f.Order.Target].Name}",
@@ -358,6 +361,10 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         for (int i = 0; i < c.Supplies.Count; i++) Row(w.Scenario.Supplies[i].Name, $"{c.Supplies[i] / 1000:N0} tons");
         Row("Manpower", c.Manpower.ToString("N0"));
         for (int i = 0; i < c.EquipmentStock.Count; i++) Row(w.Scenario.Equipment[i].Name, c.EquipmentStock[i].ToString("N0"));
+
+        var commands = w.Commands.Where(h => h.Country == c.Index).ToList();
+        if (commands.Count > 0) Heading("Headquarters");
+        foreach (var h in commands) HeadquartersRow(null, h);
 
         Heading("Formations");
         foreach (var f in w.Formations) if (f.Country == c.Index && !f.Destroyed) FormationRow(f);

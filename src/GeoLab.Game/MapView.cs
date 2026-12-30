@@ -8,7 +8,7 @@ namespace GeoLab.Game;
 
 internal enum MapLayer { Control, Terrain, Supply, Intelligence }
 
-internal enum SelectionKind { None, Region, Formation, Country, Event }
+internal enum SelectionKind { None, Region, Formation, Country, Headquarters, Event }
 
 internal readonly record struct Selection(SelectionKind Kind, int Index)
 {
@@ -352,8 +352,8 @@ internal sealed class MapView
                 _shown[f.Index] = float.IsNaN(_shown[f.Index].X) ? world : Vector2.Lerp(_shown[f.Index], world, ease);
                 var at = Camera.ToScreen(_shown[f.Index]);
                 var area = new Rect(at.X - size.X / 2, at.Y - size.Y / 2, size.X, size.Y);
-                bool chosen = selection.Is(SelectionKind.Formation, f.Index);
-                if (chosen) DrawRoute(c, f, at);
+                bool chosen = selection.Is(SelectionKind.Formation, f.Index) || f.Command >= 0 && selection.Is(SelectionKind.Headquarters, f.Command);
+                if (chosen && f.Order.Kind != OrderKind.Hold) DrawRoute(c, f, at);
                 CounterArt.Draw(c, area, f, _countries[f.Country], chosen, dimmed: false);
                 if (labelled)
                 {

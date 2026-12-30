@@ -4,6 +4,7 @@ using GeoLab.Engine.Graphics;
 using GeoLab.Simulation;
 using GeoLab.Simulation.Core;
 using GeoLab.Simulation.Events;
+using GeoLab.Simulation.Model;
 using GeoLab.Simulation.Timelines;
 
 namespace GeoLab.Game;
@@ -211,6 +212,38 @@ internal sealed partial class Hud
         if (_comparedAt == now || _comparedAt != Never && !driver.Paused && _sinceCompared < 0.5f) return;
         (_comparedAt, _sinceCompared) = (now, 0);
         map.Contrast = Comparison.With(Lab, _other);
+    }
+
+    private void ShowHeadquarters(Command h)
+    {
+        Title(h.Name, _countries[h.Country], $"Headquarters, {w.Countries[h.Country].Name}");
+        if (EditSection("headquarters", h.Def.Id)) return;
+        CountryRow("Country", h.Country);
+        if (h.Superior >= 0) HeadquartersRow("Under", w.Commands[h.Superior]);
+        MeterRow("Aggression", h.Aggression, _t.Muted, "How thinly this commander is willing to cover the line to gather an attack.");
+        Row("Odds wanted", $"{Fx.Times(h.AttackThreshold)} to 1");
+
+        var below = w.Commands.Where(o => o.Superior == h.Index).ToList();
+        if (below.Count > 0) Heading("Commands");
+        foreach (var o in below) HeadquartersRow(null, o);
+        if (h.Objectives.Count > 0) Heading("Objectives if ordered to attack");
+        foreach (int r in h.Objectives) RegionRow(null, r);
+        if (h.Sector.Count > 0) Heading("Sector");
+        foreach (int r in h.Sector) RegionRow(null, r);
+
+        var own = w.Formations.Where(f => f.Command == h.Index).ToList();
+        if (own.Count > 0) Heading("Formations");
+        foreach (var f in own) FormationRow(f);
+        History(e => e.Kind == EventKind.AttackOrdered && e.Formations.Any(f => w.Formations[f].Command == h.Index));
+    }
+
+    private void HeadquartersRow(string? label, Command h)
+    {
+        if (label is not null) _c.Text(_t.Text, label, new(_x, _y), Body, _t.Muted);
+        string name = _t.Text.Truncate(h.Name, Body, _width - (label is null ? 0 : 60));
+        float at = label is null ? _x : _x + _width - _t.Text.Measure(name, Body);
+        if (ui.Link(new(at, _y), name, Body, _t.Ink, _width)) Select(new Selection(SelectionKind.Headquarters, h.Index));
+        _y += 22;
     }
 
     private void ShowContrast(Timeline other)

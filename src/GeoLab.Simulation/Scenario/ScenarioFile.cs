@@ -29,7 +29,10 @@ public sealed record ScenarioFile
     /// <summary>What armies consume here: fuel, or grain, or anything else.</summary>
     public List<SupplyDef> Supplies { get; init; } = [];
     public required List<TemplateDef> Templates { get; init; }
+    public List<HeadquartersDef> Headquarters { get; init; } = [];
     public required List<FormationDef> Formations { get; init; }
+    /// <summary>Where the data comes from, for the reader. Never read by the simulation.</summary>
+    public List<string> Sources { get; init; } = [];
 }
 
 /// <summary>Scenario styling. Carried by the simulation but never read by it.</summary>
@@ -110,6 +113,8 @@ public sealed record AllianceDef
 {
     public required string Name { get; init; }
     public required List<string> Members { get; init; }
+    /// <summary>When a war is declared on or by one member, all of them join it.</summary>
+    public bool MutualDefense { get; init; }
 }
 
 public sealed record WarDef
@@ -132,6 +137,8 @@ public sealed record RegionDef
     public int Industry { get; init; }
     /// <summary>Supply tonnage per day a depot here can issue. Zero means no depot.</summary>
     public int DepotCapacity { get; init; }
+    /// <summary>Allied countries whose own stocks may also be issued here, such as those of forces stationed abroad.</summary>
+    public List<string> DepotSharedWith { get; init; } = [];
     public bool Capital { get; init; }
     public required int[] Center { get; init; }
     /// <summary>Boundary as x, y pairs. Neighbours must share identical vertices.</summary>
@@ -174,6 +181,24 @@ public sealed record SupplyUseDef
     public int Combat { get; init; }
 }
 
+/// <summary>A command between the nation and its formations.</summary>
+public sealed record HeadquartersDef
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public required string ShortName { get; init; }
+    public required string Country { get; init; }
+    /// <summary>The headquarters above it, which may belong to an ally.</summary>
+    public string? Superior { get; init; }
+    /// <summary>Regions it covers wherever its formations are.</summary>
+    public List<string> Sector { get; init; } = [];
+    /// <summary>Where it attacks if it can. Without any, it follows the national objective.</summary>
+    public List<ObjectiveDef> Objectives { get; init; } = [];
+    /// <summary>The commander's boldness. Defaults to the country's.</summary>
+    public int? Aggression { get; init; }
+    public int? AttackThreshold { get; init; }
+}
+
 public sealed record FormationDef
 {
     public required string Id { get; init; }
@@ -181,7 +206,11 @@ public sealed record FormationDef
     public required string ShortName { get; init; }
     public required string Country { get; init; }
     public required string Template { get; init; }
+    /// <summary>The headquarters it answers to. Without one, national command directs it.</summary>
+    public string? Headquarters { get; init; }
     public required string Region { get; init; }
+    /// <summary>For the reader, such as which figures are estimates.</summary>
+    public string Note { get; init; } = "";
     public int Strength { get; init; } = 10_000;
     public int Readiness { get; init; } = 8500;
     public int Organization { get; init; } = 9000;

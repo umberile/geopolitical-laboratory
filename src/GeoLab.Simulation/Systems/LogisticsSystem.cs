@@ -36,15 +36,17 @@ internal static class LogisticsSystem
         // Rotate who draws on shared roads first, so no country is always favoured.
         int n = w.Countries.Length;
         int first = (int)(w.Tick / DeliveryInterval % n);
+        var depotLeft = new long[w.Regions.Length];
+        foreach (var r in w.Depots) depotLeft[r.Index] = Fx.Mul(r.Def.DepotCapacity * 1000L / DeliveriesPerDay, r.Infrastructure);
         var armies = w.Formations.Where(f => !f.Destroyed).ToLookup(f => f.Country);
-        for (int i = 0; i < n; i++) DeliverFor(w, w.Countries[(first + i) % n], armies[(first + i) % n], roads);
+        for (int i = 0; i < n; i++) DeliverFor(w, w.Countries[(first + i) % n], armies[(first + i) % n], roads, depotLeft);
     }
 
     /// <summary>Recomputes how far the country's depots reach. Returns the route tree.</summary>
     public static int[] UpdateReach(World w, Country country)
     {
         var depots = w.Depots
-            .Where(r => r.Owner == country.Index && r.Controller == country.Index)
+            .Where(r => r.Controller == r.Owner && r.DepotUsers.Contains(country.Index) && w.Friendly(country.Index, r.Owner))
             .Select(r => r.Index);
         var (distance, previous) = PathFinder.Explore(w, depots, (from, link) =>
         {
@@ -60,15 +62,9 @@ internal static class LogisticsSystem
         return previous;
     }
 
-    private static void DeliverFor(World w, Country country, IEnumerable<Formation> army, long[] roads)
+    private static void DeliverFor(World w, Country country, IEnumerable<Formation> army, long[] roads, long[] depotLeft)
     {
         int[] previous = UpdateReach(w, country);
-        var depotLeft = new long[w.Regions.Length];
-        foreach (var r in w.Depots)
-        {
-            depotLeft[r.Index] = Fx.Mul(r.Def.DepotCapacity * 1000L / DeliveriesPerDay, r.Infrastructure);
-        }
-
         // The emptiest formations are served first.
         var queue = army
             .OrderBy(f => f.ScarcestDays).ThenBy(f => f.Index);

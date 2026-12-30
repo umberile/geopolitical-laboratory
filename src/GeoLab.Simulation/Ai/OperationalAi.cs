@@ -6,7 +6,9 @@ using GeoLab.Simulation.Systems;
 namespace GeoLab.Simulation.Ai;
 
 /// <summary>
-/// The theater command of one country, every six hours. It rests tired formations, covers threatened
+/// Operational command, every six hours. Each headquarters plans for its own formations and the ground
+/// around them, one after another, so later ones see what earlier ones have ordered. A country without
+/// headquarters is one command. A command rests tired formations, covers threatened
 /// sectors, launches attacks it believes will succeed, and concentrates on the national objective.
 /// It sees its own side exactly. Terrain, roads and fortifications are on the map for everyone, but
 /// enemy forces are known only through intelligence estimates.
@@ -15,42 +17,91 @@ internal sealed class OperationalAi
 {
     private readonly World _w;
     private readonly Country _c;
-    private readonly List<Formation> _own = [];
+    /// <summary>The headquarters that is planning, or null for national command.</summary>
+    private readonly Command? _command;
+    private readonly int _aggression, _attackThreshold, _objective;
+    /// <summary>Regions this command is concerned with, or null for all of them.</summary>
+    private readonly bool[]? _area;
+    private readonly List<Formation> _own;
     /// <summary>Defensive power present in or heading to each region.</summary>
     private readonly long[] _held;
     private readonly long[] _need;
     private readonly int[] _stack;
+    /// <summary>True if this command faces an enemy itself. One that does not is a reserve, and marches to the main effort.</summary>
+    private readonly bool _hasFront;
 
     public static void Plan(World w, Country c)
     {
-        if (w.IsAtWar(c.Index)) new OperationalAi(w, c).Run();
+        if (!w.IsAtWar(c.Index)) return;
+        var army = w.Formations.Where(f => !f.Destroyed && f.Country == c.Index).ToList();
+        if (army.TrueForAll(f => f.Command < 0))
+        {
+            new OperationalAi(w, c, null, army, null).Run();
+            return;
+        }
+        var covered = new bool[w.Regions.Length];
+        foreach (var group in army.GroupBy(f => f.Command).OrderBy(g => g.Key))
+        {
+            var command = group.Key < 0 ? null : w.Commands[group.Key];
+            var own = group.ToList();
+            var area = Area(w, c, command, own);
+            for (int r = 0; r < covered.Length; r++) covered[r] |= area[r];
+            new OperationalAi(w, c, command, own, area).Run();
+        }
+        // Gaps that no headquarters looks after are the nation's concern, whoever is nearest.
+        new OperationalAi(w, c, null, army, null).CoverThreatenedSectors(r => !covered[r]);
     }
 
-    private OperationalAi(World w, Country c)
+    /// <summary>Its assigned sector, and everything within reach of where its formations are.</summary>
+    private static bool[] Area(World w, Country c, Command? command, List<Formation> own)
+    {
+        var area = new bool[w.Regions.Length];
+        var edge = own.Select(f => f.Location).Distinct().ToList();
+        foreach (int r in edge) area[r] = true;
+        for (int step = 0; step < w.Rules.CommandReach; step++)
+        {
+            var next = new List<int>();
+            foreach (var link in edge.SelectMany(r => w.Regions[r].Links))
+            {
+                if (area[link.Region] || !w.CanEnterFreely(c.Index, link.Region)) continue;
+                area[link.Region] = true;
+                next.Add(link.Region);
+            }
+            edge = next;
+        }
+        foreach (int r in command?.Sector ?? []) area[r] = true;
+        return area;
+    }
+
+    private OperationalAi(World w, Country c, Command? command, List<Formation> own, bool[]? area)
     {
         _w = w;
         _c = c;
+        _command = command;
+        _own = own;
+        _area = area;
+        _aggression = command?.Aggression ?? c.Aggression;
+        _attackThreshold = command?.AttackThreshold ?? c.AttackThreshold;
+        _objective = command?.Objectives.FirstOrDefault(r => w.Hostile(c.Index, w.Regions[r].Controller), -1) is >= 0 and var goal ? goal : c.Objective;
         _held = new long[w.Regions.Length];
         _need = new long[w.Regions.Length];
         _stack = new int[w.Regions.Length];
-    }
-
-    private void Run()
-    {
         foreach (var f in _w.Formations)
         {
             if (f.Destroyed || !_w.Friendly(_c.Index, f.Country)) continue;
             int region = f.Order.Kind is OrderKind.Move or OrderKind.Retreat ? f.Order.Target : f.Location;
             _held[region] += CombatModel.PlanningPower(_w, f, attacking: false);
-            if (f.Country != _c.Index) continue;
-            _own.Add(f);
-            _stack[region]++;
+            if (f.Country == _c.Index) _stack[region]++;
         }
-        for (int r = 0; r < _need.Length; r++) _need[r] = Need(r);
+        for (int r = 0; r < _need.Length; r++) if (area is null || area[r]) _need[r] = Need(r);
+        _hasFront = area is null || Enumerable.Range(0, area.Length).Any(r => area[r] && w.CanEnterFreely(c.Index, r) && w.IsFrontFor(r, c.Index));
+    }
 
+    private void Run()
+    {
         RestTired();
         LaunchAttacks();
-        CoverThreatenedSectors();
+        CoverThreatenedSectors(_ => true);
         RelieveOversizedGuards();
         Concentrate();
     }
@@ -166,7 +217,7 @@ internal sealed class OperationalAi
     {
         int underway = _own.Where(f => f.Order.Kind == OrderKind.Attack).Select(f => f.Order.Target).Distinct().Count();
         int axis = NextStepTowardObjective();
-        for (; underway < _w.Rules.MaxAttacksPerCountry; underway++)
+        for (; underway < _w.Rules.MaxAttacksPerCommand; underway++)
         {
             AttackPlan? best = null;
             for (int r = 0; r < _w.Regions.Length; r++)
@@ -187,9 +238,9 @@ internal sealed class OperationalAi
         bool homeland = region.Owner == _c.Index;
         int threshold = _c.Stance switch
         {
-            Stance.Offensive => _c.AttackThreshold,
-            Stance.Limited => _c.AttackThreshold * 12 / 10,
-            _ when homeland => _c.AttackThreshold * 13 / 10,
+            Stance.Offensive => _attackThreshold,
+            Stance.Limited => _attackThreshold * 12 / 10,
+            _ when homeland => _attackThreshold * 13 / 10,
             _ => 0,
         };
         if (threshold == 0) return null;
@@ -221,7 +272,7 @@ internal sealed class OperationalAi
             if (force.Count >= width || power >= enough) break;
             // An attacking formation still half-covers its own sector. Bold commands accept thinner cover.
             long given = thinned.GetValueOrDefault(f.Location) + DefensePlan(f) / 2;
-            long required = Fx.Mul(_need[f.Location] - Math.Min(_need[f.Location], ThreatShare(target)), Fx.One - _c.Aggression / 2);
+            long required = Fx.Mul(_need[f.Location] - Math.Min(_need[f.Location], ThreatShare(target)), Fx.One - _aggression / 2);
             if (_held[f.Location] - given < required) continue;
             thinned[f.Location] = given;
             force.Add(f);
@@ -235,7 +286,7 @@ internal sealed class OperationalAi
         bool relief = force.Exists(f => _c.SupplyReach[f.Location] == 0) &&
             (homeland && region.Def.DepotCapacity > 0 || region.Links.Any(l => _c.SupplyReach[l.Region] > 0));
         long value = 3000 + (relief ? 12_000 : 0) + (homeland ? 5000 : 0) + (region.Def.Capital ? 4000 : 0) + (region.Def.DepotCapacity > 0 ? 1500 : 0)
-            + (target == axis ? 8000 : 0) + (target == _c.Objective ? 4000 : 0);
+            + (target == axis ? 8000 : 0) + (target == _objective ? 4000 : 0);
         int reach = force.Max(f => _c.SupplyReach[f.Location]);
         return new AttackPlan(target, force, ratio, threshold, relief, value * Math.Min(ratio, 30_000) / Fx.One * (3000 + reach) / Fx.One);
     }
@@ -273,16 +324,15 @@ internal sealed class OperationalAi
 
     private long AlliedAttackPower(int target)
     {
-        long power = 0;
+        long power = 0, allied = 0;
         foreach (var f in _w.Formations)
         {
-            if (!f.Destroyed && f.Country != _c.Index && _w.Allied[_c.Index, f.Country] &&
-                f.Order.Kind == OrderKind.Attack && f.Order.Target == target)
-            {
-                power += CombatModel.PlanningPower(_w, f, attacking: true);
-            }
+            if (f.Destroyed || f.Order.Kind != OrderKind.Attack || f.Order.Target != target) continue;
+            // Other commands of the same army can be relied on. Allies count as far as they are trusted.
+            if (f.Country == _c.Index) power += f.Command == (_command?.Index ?? -1) ? 0 : CombatModel.PlanningPower(_w, f, attacking: true);
+            else if (_w.Allied[_c.Index, f.Country]) allied += CombatModel.PlanningPower(_w, f, attacking: true);
         }
-        return Fx.Mul(power, _c.AllianceCommitment);
+        return power + Fx.Mul(allied, _c.AllianceCommitment);
     }
 
     private void Launch(AttackPlan plan, int axis)
@@ -292,10 +342,10 @@ internal sealed class OperationalAi
         {
             new("Favourable odds", $"The command estimates {Fx.Times(Math.Min(plan.Ratio, 99_000))} to 1 and wants {Fx.Times(plan.Wanted)} to 1.", Fx.One),
         };
-        bool towardObjective = _c.Objective >= 0 && (plan.Target == axis || plan.Target == _c.Objective);
+        bool towardObjective = _objective >= 0 && (plan.Target == axis || plan.Target == _objective);
         if (towardObjective)
         {
-            causes.Add(new("On the way to the objective", $"{name} {(plan.Target == _c.Objective ? "is the national objective" : $"opens the road to {Name(_c.Objective)}")}.", 9000));
+            causes.Add(new("On the way to the objective", $"{name} {(plan.Target == _objective ? "is the objective" : $"opens the road to {Name(_objective)}")}.", 9000));
         }
         if (_w.Regions[plan.Target].Owner == _c.Index) causes.Add(new("Occupied homeland", $"{name} belongs to {_c.Name}.", 8000));
         if (plan.Relief) causes.Add(new("Supply line cut", $"Taking {name} would reconnect encircled formations to a depot.", 9500));
@@ -306,13 +356,13 @@ internal sealed class OperationalAi
         int id = _w.Events.Add(new SimEvent
         {
             Id = _w.Events.NextId, Tick = _w.Tick, Kind = EventKind.AttackOrdered, Importance = 1,
-            Headline = $"{_c.Name} orders an attack on {name}",
+            Headline = $"{_command?.Name ?? _c.Name} orders an attack on {name}",
             Countries = [_c.Index, _w.Regions[plan.Target].Controller],
             Regions = [plan.Target, .. plan.Force.Select(f => f.Location).Distinct()],
             Formations = plan.Force.Select(f => f.Index).ToArray(),
             Causes = causes,
             Changes = plan.Force.Select(f => new StateChange(f.Def.ShortName, "Orders", f.Order.Kind.ToString(), $"Attack {name}")).ToArray(),
-            CausedBy = new[] { _c.Stance >= Stance.Limited ? _c.StanceEvent : -1, towardObjective ? _c.ObjectiveEvent : -1 }.Where(e => e >= 0).ToArray(),
+            CausedBy = new[] { _c.Stance >= Stance.Limited ? _c.StanceEvent : -1, towardObjective && _objective == _c.Objective ? _c.ObjectiveEvent : -1 }.Where(e => e >= 0).ToArray(),
         });
         foreach (var f in plan.Force)
         {
@@ -323,12 +373,13 @@ internal sealed class OperationalAi
     /// <summary>The first enemy region on the best road to the national objective, or -1.</summary>
     private int NextStepTowardObjective()
     {
-        if (_c.Objective < 0 || _c.Stance < Stance.Limited) return -1;
-        var (distance, next) = PathFinder.Explore(_w, [_c.Objective], (from, link) => StrategicAi.AdvanceCost(_w, _c, from, link));
+        if (_objective < 0 || _c.Stance < Stance.Limited) return -1;
+        var (distance, next) = PathFinder.Explore(_w, [_objective], (from, link) => StrategicAi.AdvanceCost(_w, _c, from, link));
         int start = -1;
         for (int r = 0; r < distance.Length; r++)
         {
             if (distance[r] == PathFinder.Unreachable || !_w.CanEnterFreely(_c.Index, r) || !_w.IsFrontFor(r, _c.Index)) continue;
+            if (_area is not null && !_area[r] && _hasFront) continue;
             if (start < 0 || distance[r] < distance[start]) start = r;
         }
         while (start >= 0 && !_w.Hostile(_c.Index, _w.Regions[start].Controller)) start = next[start];
@@ -337,10 +388,10 @@ internal sealed class OperationalAi
 
     // ---- Movement ---------------------------------------------------------------------------
 
-    private void CoverThreatenedSectors()
+    private void CoverThreatenedSectors(Func<int, bool> concerns)
     {
         var sectors = Enumerable.Range(0, _need.Length)
-            .Where(r => _held[r] < _need[r] * 8 / 10) // Small gaps are not worth a march. Real ones are filled completely.
+            .Where(r => concerns(r) && _held[r] < _need[r] * 8 / 10) // Small gaps are not worth a march. Real ones are filled completely.
             .OrderByDescending(r => _need[r] - _held[r]).ThenBy(r => r)
             .ToList();
         foreach (int sector in sectors)
@@ -383,12 +434,13 @@ internal sealed class OperationalAi
         int target = NextStepTowardObjective();
         if (target < 0) return;
         var region = _w.Regions[target];
-        long wanted = Fx.Mul(ImaginedDefense(target), _c.AttackThreshold * 12L / 10);
+        long wanted = Fx.Mul(ImaginedDefense(target), _attackThreshold * 12L / 10);
 
         var staging = region.Links.Select(l => l.Region).Where(r => _w.CanEnterFreely(_c.Index, r)).ToList();
         long gathered = 0;
-        foreach (var f in _own)
+        foreach (var f in _w.Formations)
         {
+            if (f.Destroyed || f.Country != _c.Index) continue;
             int at = f.Order.Kind == OrderKind.Move ? f.Order.Target : f.Location;
             if (staging.Contains(at) && f.Organization >= 5000) gathered += CombatModel.PlanningPower(_w, f, attacking: true);
         }

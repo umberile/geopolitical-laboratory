@@ -13,6 +13,8 @@ public sealed class Region(int index, RegionDef def)
     public RegionDef Def { get; } = def;
     public string Name => Def.Name;
     public int Owner { get; init; }
+    /// <summary>Countries whose stocks can be issued from a depot here, the owner included.</summary>
+    internal ImmutableArray<int> DepotUsers { get; init; } = [];
     public ImmutableArray<Link> Links { get; internal set; } = [];
 
     public int Controller { get; internal set; }
@@ -103,6 +105,8 @@ public sealed class Formation(int index, FormationDef def, UnitType type, int co
     public UnitType Type { get; } = type;
     public TemplateDef Template => Type.Def;
     public int Country { get; } = country;
+    /// <summary>The headquarters it answers to, or -1 for national command.</summary>
+    public int Command { get; init; } = -1;
     public string Name => Def.Name;
 
     public int Location { get; internal set; } = region;
@@ -203,6 +207,7 @@ public sealed class World
     public required ImmutableArray<Region> Regions { get; init; }
     public required ImmutableArray<Connection> Connections { get; init; }
     public required ImmutableArray<Formation> Formations { get; init; }
+    public ImmutableArray<Command> Commands { get; init; } = [];
     /// <summary>Regions that can hold a depot, which never changes.</summary>
     internal ImmutableArray<Region> Depots { get; init; } = [];
     internal bool[,] AtWar { get; init; } = new bool[0, 0];
@@ -224,6 +229,27 @@ public sealed class World
 
     public bool Friendly(int a, int b) => a == b || Allied[a, b];
     public bool Hostile(int a, int b) => AtWar[a, b];
+
+    /// <summary>The country, and everyone bound to go to war and make peace together with it.</summary>
+    public IReadOnlyList<int> Bloc(int country)
+    {
+        string id = Countries[country].Def.Id;
+        var bound = Scenario.Alliances.Where(a => a.MutualDefense && a.Members.Contains(id)).SelectMany(a => a.Members).ToHashSet(StringComparer.Ordinal);
+        return [country, .. Countries.Where(c => c.Index != country && bound.Contains(c.Def.Id)).Select(c => c.Index)];
+    }
+
+    /// <summary>Starts or ends a war between two countries and everyone bound to them.</summary>
+    internal void SetWar(int a, int b, bool war)
+    {
+        foreach (int x in Bloc(a))
+        {
+            foreach (int y in Bloc(b))
+            {
+                // Allies of each other stay at peace, whatever their other friends do.
+                if (x != y && !Allied[x, y]) AtWar[x, y] = AtWar[y, x] = war;
+            }
+        }
+    }
 
     public bool IsAtWar(int country)
     {

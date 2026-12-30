@@ -66,5 +66,10 @@ public sealed record RulesDef
     public int SetbackCaution { get; init; } = 4000;
     /// <summary>Formations of one country a command will gather in one region.</summary>
     public int StackLimit { get; init; } = 4;
-    public int MaxAttacksPerCountry { get; init; } = 2;
+    /// <summary>Attacks one command can run at once.</summary>
+    public int MaxAttacksPerCommand { get; init; } = 2;
+    /// <summary>How far around its formations a headquarters looks, in regions.</summary>
+    public int CommandReach { get; init; } = 2;
+    /// <summary>Power lost for each further command that shares a battle without a common superior.</summary>
+    public int DividedCommandPenalty { get; init; } = 400;
 }

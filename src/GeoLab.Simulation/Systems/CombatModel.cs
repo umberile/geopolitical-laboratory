@@ -11,7 +11,7 @@ namespace GeoLab.Simulation.Systems;
 public enum CombatFactor
 {
     Organization, Morale, Fatigue, Readiness, Skill,
-    Terrain, Fortification, Entrenchment, River, Distraction, Flanking,
+    Terrain, Fortification, Entrenchment, River, Distraction, Flanking, Coordination,
 }
 
 /// <summary>
@@ -20,7 +20,7 @@ public enum CombatFactor
 /// </summary>
 public static class CombatModel
 {
-    private const int Fixed = (int)CombatFactor.Flanking + 1, FirstOutside = (int)CombatFactor.Terrain;
+    private const int Fixed = (int)CombatFactor.Coordination + 1, FirstOutside = (int)CombatFactor.Terrain;
 
     public static int FactorCount(World w) => Fixed + w.Scenario.Supplies.Count;
     public static string FactorName(World w, int factor) => factor < Fixed ? ((CombatFactor)factor).ToString() : w.Scenario.Supplies[factor - Fixed].Name;
@@ -87,6 +87,16 @@ public static class CombatModel
         return Apply(BasePower(w, f, attacking: false), factors);
     }
 
+    /// <summary>
+    /// How well a side works together. Commands under the same superior are used to each other. Others,
+    /// such as the armies of different allies, have to improvise.
+    /// </summary>
+    public static int Coordination(World w, IEnumerable<Formation> side)
+    {
+        int separate = side.Select(f => f.Command < 0 ? -1 - f.Country : w.Commands[f.Command].Superior is >= 0 and var above ? above : f.Command).Distinct().Count();
+        return Fx.One - Math.Clamp(separate - 1, 0, 3) * w.Rules.DividedCommandPenalty;
+    }
+
     /// <summary>Explains why one formation gave way, from the conditions in that hour.</summary>
     public static List<EventCause> ExplainHour(World w, Battle b) =>
         Explain(w, b.AttackPower, b.DefensePower, b.DefenseFactors, b.AttackFactors, attackerLost: false, "In that hour");
@@ -133,6 +143,7 @@ public static class CombatModel
         CombatFactor.Skill => "Limited training",
         CombatFactor.River => "River crossing",
         CombatFactor.Distraction => "Fighting on two fronts",
+        CombatFactor.Coordination => "Divided command",
         var f => f.ToString(),
     };
 

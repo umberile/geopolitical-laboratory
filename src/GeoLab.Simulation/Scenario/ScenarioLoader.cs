@@ -67,8 +67,9 @@ public static class ScenarioLoader
 
         IEnumerable<object?>[] lists =
         [
-            s.Countries, s.Alliances, s.Wars, s.Regions, s.Connections, s.Equipment, s.Supplies, s.Templates, s.Formations,
+            s.Countries, s.Alliances, s.Wars, s.Regions, s.Connections, s.Equipment, s.Supplies, s.Templates, s.Headquarters, s.Formations,
             s.Countries.SelectMany(c => c?.Objectives ?? []), s.Alliances.SelectMany(a => a?.Members ?? []),
+            s.Regions.SelectMany(r => r?.DepotSharedWith ?? []), s.Headquarters.SelectMany(h => h?.Sector ?? []), s.Headquarters.SelectMany(h => h?.Objectives ?? []), s.Sources,
         ];
         if (lists.Any(l => l.Contains(null))) return ["A list in the scenario contains an empty (null) entry."];
 
@@ -77,6 +78,7 @@ public static class ScenarioLoader
         var equipment = Ids(s.Equipment.Select(e => e.Id), "equipment", problems);
         var supplies = Ids(s.Supplies.Select(x => x.Id), "supply", problems);
         var templates = Ids(s.Templates.Select(t => t.Id), "template", problems);
+        var headquarters = Ids(s.Headquarters.Select(h => h.Id), "headquarters", problems);
         Ids(s.Formations.Select(f => f.Id), "formation", problems);
         Check(s.Countries.Count > 0, "The scenario has no countries.");
         Check(s.Regions.Count > 0, "The scenario has no regions.");
@@ -143,6 +145,11 @@ public static class ScenarioLoader
             Check(r.Polygon.Length >= 6 && r.Polygon.Length % 2 == 0, $"region '{r.Id}' polygon needs at least three x, y pairs.");
             Check(r.Center.Length == 2, $"region '{r.Id}' center must be x, y.");
             Check(Enum.IsDefined(r.Terrain), $"region '{r.Id}' has unknown terrain.");
+            foreach (string guest in r.DepotSharedWith)
+            {
+                Check(countries.Contains(guest), $"region '{r.Id}' shares its depot with unknown country '{guest}'.");
+                Check(guest == r.Owner || Allied(guest, r.Owner), $"region '{r.Id}' shares its depot with '{guest}', which is not an ally of '{r.Owner}'.");
+            }
             CheckFraction(r.Infrastructure, $"region '{r.Id}' infrastructure");
             CheckFraction(r.Fortification, $"region '{r.Id}' fortification");
             CheckRange(r.DepotCapacity, 0, 1_000_000, $"region '{r.Id}' depotCapacity");
@@ -183,11 +190,38 @@ public static class ScenarioLoader
             }
         }
 
+        var superiors = s.Headquarters.DistinctBy(h => h.Id).ToDictionary(h => h.Id, h => h.Superior, StringComparer.Ordinal);
+        foreach (var h in s.Headquarters)
+        {
+            Check(countries.Contains(h.Country), $"headquarters '{h.Id}' has unknown country '{h.Country}'.");
+            Check(h.Superior is null || headquarters.Contains(h.Superior), $"headquarters '{h.Id}' has unknown superior '{h.Superior}'.");
+            string? above = h.Superior;
+            for (int level = 0; above is not null && level <= superiors.Count; level++)
+            {
+                if (level == superiors.Count || above == h.Id)
+                {
+                    problems.Add($"headquarters '{h.Id}' is under its own command.");
+                    break;
+                }
+                above = superiors.GetValueOrDefault(above);
+            }
+            foreach (string r in h.Sector) Check(regions.Contains(r), $"headquarters '{h.Id}' covers unknown region '{r}'.");
+            foreach (var o in h.Objectives)
+            {
+                Check(regions.Contains(o.Region), $"headquarters '{h.Id}' has an objective in unknown region '{o.Region}'.");
+                CheckFraction(o.Priority, $"headquarters '{h.Id}' objective '{o.Region}' priority");
+            }
+            if (h.Aggression is { } bold) CheckFraction(bold, $"headquarters '{h.Id}' aggression");
+            if (h.AttackThreshold is { } odds) CheckRange(odds, 1000, 100_000, $"headquarters '{h.Id}' attackThreshold");
+        }
+        var commands = s.Headquarters.DistinctBy(h => h.Id).ToDictionary(h => h.Id, h => h.Country, StringComparer.Ordinal);
         var places = s.Regions.DistinctBy(r => r.Id).ToDictionary(r => r.Id, StringComparer.Ordinal);
         foreach (var f in s.Formations)
         {
             Check(countries.Contains(f.Country), $"formation '{f.Id}' has unknown country '{f.Country}'.");
             Check(regions.Contains(f.Region), $"formation '{f.Id}' starts in unknown region '{f.Region}'.");
+            Check(f.Headquarters is null || commands.GetValueOrDefault(f.Headquarters) == f.Country,
+                $"formation '{f.Id}' is under '{f.Headquarters}', which is not a headquarters of its country.");
             Check(templates.Contains(f.Template), $"formation '{f.Id}' has unknown template '{f.Template}'.");
             CheckRange(f.Strength, 1000, Fx.One, $"formation '{f.Id}' strength");
             CheckFraction(f.Readiness, $"formation '{f.Id}' readiness");
@@ -207,6 +241,7 @@ public static class ScenarioLoader
         ValidateRules(s.Rules, CheckRange);
         return problems;
 
+        bool Allied(string a, string b) => s.Alliances.Any(x => x.Members.Contains(a) && x.Members.Contains(b));
         void CheckFraction(int value, string what) => CheckRange(value, 0, Fx.One, what);
         void CheckAmounts(Dictionary<string, int> amounts, HashSet<string> known, long most, string what)
         {
@@ -225,7 +260,7 @@ public static class ScenarioLoader
         foreach (var p in typeof(RulesDef).GetProperties().OrderBy(p => p.Name, StringComparer.Ordinal))
         {
             // Factors multiply each other, so the limits keep the largest possible product in range.
-            int most = p.Name is "PersonnelAttack" or "PersonnelDefense" ? 10_000 : 100_000;
+            int most = p.Name is "PersonnelAttack" or "PersonnelDefense" ? 10_000 : p.Name is "DividedCommandPenalty" ? 3000 : 100_000;
             if (p.GetValue(rules) is int value) range(value, 0, most, $"rules.{Camel(p.Name)}");
             if (p.GetValue(rules) is int[] list)
             {

@@ -21,6 +21,7 @@ public static class WorldBuilder
         {
             Owner = countryIndex[r.Owner],
             Controller = countryIndex[r.Controller ?? r.Owner],
+            DepotUsers = [.. r.DepotSharedWith.Prepend(r.Owner).Distinct().Select(c => countryIndex[c])],
         }).ToArray();
         var connections = s.Connections
             .Select((c, i) => new Connection(i, c, regionIndex[c.A], regionIndex[c.B])).ToArray();
@@ -31,8 +32,18 @@ public static class WorldBuilder
             countries[region.Owner].InitialIndustry += region.Def.Industry;
         }
 
+        var commandIndex = Index(s.Headquarters.Select(h => h.Id));
+        var commands = s.Headquarters.Select((h, i) => new Command(i, h, countries[countryIndex[h.Country]])
+        {
+            Superior = h.Superior is null ? -1 : commandIndex[h.Superior],
+            Sector = h.Sector.Select(r => regionIndex[r]).ToArray(),
+            Objectives = h.Objectives.OrderByDescending(o => o.Priority).Select(o => regionIndex[o.Region]).ToArray(),
+        }).ToArray();
         var formations = s.Formations
-            .Select((f, i) => new Formation(i, f, templates[f.Template], countryIndex[f.Country], regionIndex[f.Region]))
+            .Select((f, i) => new Formation(i, f, templates[f.Template], countryIndex[f.Country], regionIndex[f.Region])
+            {
+                Command = f.Headquarters is null ? -1 : commandIndex[f.Headquarters],
+            })
             .ToArray();
         foreach (var f in formations)
         {
@@ -43,7 +54,6 @@ public static class WorldBuilder
         }
 
         int n = countries.Length;
-        var atWar = new bool[n, n];
         var allied = new bool[n, n];
         foreach (var alliance in s.Alliances)
         {
@@ -55,13 +65,8 @@ public static class WorldBuilder
                 }
             }
         }
-        foreach (var war in s.Wars)
-        {
-            int a = countryIndex[war.Attacker], b = countryIndex[war.Defender];
-            atWar[a, b] = atWar[b, a] = true;
-        }
 
-        return new World
+        var world = new World
         {
             Scenario = s,
             Seed = seed,
@@ -70,11 +75,14 @@ public static class WorldBuilder
             Depots = [.. regions.Where(r => r.Def.DepotCapacity > 0)],
             Connections = [.. connections],
             Formations = [.. formations],
-            AtWar = atWar,
+            Commands = [.. commands],
+            AtWar = new bool[n, n],
             Allied = allied,
             LastControlEvent = Enumerable.Repeat(-1, regions.Length).ToArray(),
             LastControlTick = Enumerable.Repeat(-1L, regions.Length).ToArray(),
         };
+        foreach (var war in s.Wars) world.SetWar(countryIndex[war.Attacker], countryIndex[war.Defender], true);
+        return world;
     }
 
     private static Dictionary<string, int> Index(IEnumerable<string> ids) =>
