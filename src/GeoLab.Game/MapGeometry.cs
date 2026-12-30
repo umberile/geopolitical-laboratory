@@ -8,7 +8,10 @@ namespace GeoLab.Game;
 /// <param name="Normals">Unit vectors at each point, toward region A.</param>
 internal sealed record Border(int A, int B, bool River, Vector2[] Points, Vector2[] Normals);
 
-internal sealed record RegionShape(Vector2[] Ring, int[] Triangles, Vector2 Center, (Vector2 At, float Turn)[] TerrainMarks);
+internal sealed record RegionShape(Vector2[] Ring, int[] Triangles, Vector2 Center, (Vector2 At, float Turn)[] TerrainMarks, Patch[] Islands);
+
+/// <summary>A piece of land without a part in the simulation: an island, or a neighbouring country.</summary>
+internal sealed record Patch(Vector2[] Ring, int[] Triangles);
 
 /// <summary>Drawing data derived once from the scenario's region outlines.</summary>
 internal sealed class MapGeometry
@@ -17,11 +20,15 @@ internal sealed class MapGeometry
     public List<Border> Borders { get; } = [];
     /// <summary>Closed, softened shorelines, one per landmass.</summary>
     public List<Vector2[]> Coasts { get; } = [];
+    public Patch[] Backdrop { get; }
+    public Vector2[][] Rivers { get; }
     public Rect Bounds { get; }
 
     public MapGeometry(World w)
     {
         Regions = w.Regions.Select(r => Shape(r)).ToArray();
+        Backdrop = [.. w.Scenario.Presentation.Backdrop.Land.Where(p => p.Length >= 6).Select(Cut)];
+        Rivers = [.. w.Scenario.Presentation.Backdrop.Rivers.Where(p => p.Length >= 4).Select(Points)];
 
         var owners = new Dictionary<(Vector2, Vector2), int>();
         foreach (var r in w.Regions)
@@ -55,25 +62,37 @@ internal sealed class MapGeometry
             }
         }
         LinkCoasts(coast);
+        foreach (var island in Regions.SelectMany(r => r.Islands)) Coasts.Add(Smooth(island.Ring));
 
-        var all = Regions.SelectMany(s => s.Ring).ToList();
+        var all = Regions.SelectMany(s => s.Ring.Concat(s.Islands.SelectMany(i => i.Ring))).ToList();
         float x0 = all.Min(p => p.X), y0 = all.Min(p => p.Y), x1 = all.Max(p => p.X), y1 = all.Max(p => p.Y);
         Bounds = new Rect(x0, y0, x1 - x0, y1 - y0);
     }
 
     public int RegionAt(Vector2 world)
     {
-        for (int i = 0; i < Regions.Length; i++) if (Polygon.Contains(Regions[i].Ring, world)) return i;
+        for (int i = 0; i < Regions.Length; i++) if (Polygon.Contains(Regions[i].Ring, world) || Array.Exists(Regions[i].Islands, p => Polygon.Contains(p.Ring, world))) return i;
         return -1;
     }
 
     private static RegionShape Shape(Region r)
     {
-        int[] p = r.Def.Polygon;
-        var ring = new Vector2[p.Length / 2];
-        for (int i = 0; i < ring.Length; i++) ring[i] = new(p[i * 2], p[i * 2 + 1]);
+        var (ring, triangles) = Cut(r.Def.Polygon);
+        return new RegionShape(ring, triangles, new(r.Def.Center[0], r.Def.Center[1]), Marks(r, ring), [.. r.Def.Islands.Select(Cut)]);
+    }
+
+    private static Patch Cut(int[] outline)
+    {
+        var ring = Points(outline);
         if (Polygon.SignedArea(ring) < 0) Array.Reverse(ring);
-        return new RegionShape(ring, Polygon.Triangulate(ring), new(r.Def.Center[0], r.Def.Center[1]), Marks(r, ring));
+        return new Patch(ring, Polygon.Triangulate(ring));
+    }
+
+    private static Vector2[] Points(int[] pairs)
+    {
+        var points = new Vector2[pairs.Length / 2];
+        for (int i = 0; i < points.Length; i++) points[i] = new(pairs[i * 2], pairs[i * 2 + 1]);
+        return points;
     }
 
     /// <summary>Scatters terrain symbols inside the region, always in the same places.</summary>

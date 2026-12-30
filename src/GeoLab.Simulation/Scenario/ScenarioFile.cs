@@ -43,6 +43,16 @@ public sealed record PresentationDef
     public string Land { get; init; } = "#2B343A";
     public string Ink { get; init; } = "#E4E0D2";
     public string Accent { get; init; } = "#E0A83C";
+    public BackdropDef Backdrop { get; init; } = new();
+}
+
+/// <summary>What surrounds the theater on the map. Nothing can happen there.</summary>
+public sealed record BackdropDef
+{
+    /// <summary>Outlines of land outside the theater, as x, y pairs.</summary>
+    public List<int[]> Land { get; init; } = [];
+    /// <summary>River courses, as x, y pairs.</summary>
+    public List<int[]> Rivers { get; init; } = [];
 }
 
 public sealed record CountryDef
@@ -143,6 +153,8 @@ public sealed record RegionDef
     public required int[] Center { get; init; }
     /// <summary>Boundary as x, y pairs. Neighbours must share identical vertices.</summary>
     public required int[] Polygon { get; init; }
+    /// <summary>Outlines of islands that belong to the region. They are drawn, but nobody can stand on them.</summary>
+    public List<int[]> Islands { get; init; } = [];
 }
 
 public sealed record ConnectionDef

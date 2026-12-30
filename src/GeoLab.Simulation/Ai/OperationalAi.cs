@@ -39,37 +39,44 @@ internal sealed class OperationalAi
             new OperationalAi(w, c, null, army, null).Run();
             return;
         }
-        var covered = new bool[w.Regions.Length];
         foreach (var group in army.GroupBy(f => f.Command).OrderBy(g => g.Key))
         {
             var command = group.Key < 0 ? null : w.Commands[group.Key];
             var own = group.ToList();
-            var area = Area(w, c, command, own);
-            for (int r = 0; r < covered.Length; r++) covered[r] |= area[r];
-            new OperationalAi(w, c, command, own, area).Run();
+            new OperationalAi(w, c, command, own, Area(w, c.Index, command, own)).Run();
         }
-        // Gaps that no headquarters looks after are the nation's concern, whoever is nearest.
+        // Gaps that no headquarters looks after, an ally's included, are the nation's concern.
+        var covered = new bool[w.Regions.Length];
+        foreach (var group in w.Formations.Where(f => !f.Destroyed && w.Friendly(c.Index, f.Country)).GroupBy(f => (f.Country, f.Command)))
+        {
+            var area = Area(w, group.Key.Country, group.Key.Command < 0 ? null : w.Commands[group.Key.Command], group.ToList());
+            for (int r = 0; r < covered.Length; r++) covered[r] |= area[r];
+        }
         new OperationalAi(w, c, null, army, null).CoverThreatenedSectors(r => !covered[r]);
     }
 
-    /// <summary>Its assigned sector, and everything within reach of where its formations are.</summary>
-    private static bool[] Area(World w, Country c, Command? command, List<Formation> own)
+    /// <summary>
+    /// The regions a command looks after: its sector and everything within reach of that. One without
+    /// a sector goes by where its formations are.
+    /// </summary>
+    private static bool[] Area(World w, int country, Command? command, List<Formation> own)
     {
         var area = new bool[w.Regions.Length];
-        var edge = own.Select(f => f.Location).Distinct().ToList();
+        var places = own.Select(f => f.Location).Distinct().ToList();
+        var edge = command is { Sector.Count: > 0 } ? command.Sector.ToList() : places;
         foreach (int r in edge) area[r] = true;
         for (int step = 0; step < w.Rules.CommandReach; step++)
         {
             var next = new List<int>();
             foreach (var link in edge.SelectMany(r => w.Regions[r].Links))
             {
-                if (area[link.Region] || !w.CanEnterFreely(c.Index, link.Region)) continue;
+                if (area[link.Region] || !w.CanEnterFreely(country, link.Region)) continue;
                 area[link.Region] = true;
                 next.Add(link.Region);
             }
             edge = next;
         }
-        foreach (int r in command?.Sector ?? []) area[r] = true;
+        foreach (int r in places) area[r] = true;
         return area;
     }
 
@@ -235,12 +242,12 @@ internal sealed class OperationalAi
     private AttackPlan? Consider(int target, int axis)
     {
         var region = _w.Regions[target];
-        bool homeland = region.Owner == _c.Index;
+        bool homeland = region.Owner == _c.Index, allied = !homeland && _w.Friendly(_c.Index, region.Owner);
         int threshold = _c.Stance switch
         {
             Stance.Offensive => _attackThreshold,
             Stance.Limited => _attackThreshold * 12 / 10,
-            _ when homeland => _attackThreshold * 13 / 10,
+            _ when homeland || allied => _attackThreshold * 13 / 10,
             _ => 0,
         };
         if (threshold == 0) return null;
@@ -285,7 +292,7 @@ internal sealed class OperationalAi
         // Reopening the road to a depot outweighs almost anything else.
         bool relief = force.Exists(f => _c.SupplyReach[f.Location] == 0) &&
             (homeland && region.Def.DepotCapacity > 0 || region.Links.Any(l => _c.SupplyReach[l.Region] > 0));
-        long value = 3000 + (relief ? 12_000 : 0) + (homeland ? 5000 : 0) + (region.Def.Capital ? 4000 : 0) + (region.Def.DepotCapacity > 0 ? 1500 : 0)
+        long value = 3000 + (relief ? 12_000 : 0) + (homeland ? 5000 : allied ? Fx.Mul(5000, _c.AllianceCommitment) : 0) + (region.Def.Capital ? 4000 : 0) + (region.Def.DepotCapacity > 0 ? 1500 : 0)
             + (target == axis ? 8000 : 0) + (target == _objective ? 4000 : 0);
         int reach = force.Max(f => _c.SupplyReach[f.Location]);
         return new AttackPlan(target, force, ratio, threshold, relief, value * Math.Min(ratio, 30_000) / Fx.One * (3000 + reach) / Fx.One);
@@ -348,6 +355,7 @@ internal sealed class OperationalAi
             causes.Add(new("On the way to the objective", $"{name} {(plan.Target == _objective ? "is the objective" : $"opens the road to {Name(_objective)}")}.", 9000));
         }
         if (_w.Regions[plan.Target].Owner == _c.Index) causes.Add(new("Occupied homeland", $"{name} belongs to {_c.Name}.", 8000));
+        else if (_w.Friendly(_c.Index, _w.Regions[plan.Target].Owner)) causes.Add(new("An ally's land", $"{name} belongs to {_w.Countries[_w.Regions[plan.Target].Owner].Name}.", 7000));
         if (plan.Relief) causes.Add(new("Supply line cut", $"Taking {name} would reconnect encircled formations to a depot.", 9500));
         if (Caution(plan.Target) > 0) causes.Add(new("Earlier attack failed", "The command wanted better odds than usual before trying again.", 5000));
         long age = (_w.Tick - _c.EstimateTick[plan.Target]) / 24;

@@ -118,14 +118,16 @@ internal static class StrategicAi
             if (!w.Hostile(c.Index, region.Controller) || distance[r] == PathFinder.Unreachable) continue;
             int claim = c.Def.Objectives.FirstOrDefault(o => o.Region == region.Def.Id)?.Priority ?? 0;
             int home = region.Owner == c.Index ? 7000 + (region.Def.Capital ? 3000 : 0) : 0;
-            int value = Math.Max(claim, home);
+            // An ally's land matters as much as the alliance does.
+            int allied = home == 0 && w.Friendly(c.Index, region.Owner) ? Fx.Lerp(0, 7000 + (region.Def.Capital ? 3000 : 0), c.AllianceCommitment) : 0;
+            int value = Math.Max(claim, Math.Max(home, allied));
             if (value == 0) continue;
             long score = value * 1_000_000L / (20_000 + distance[r]);
             if (r == c.Objective) score = score * 13 / 10; // Do not abandon a goal over a small difference.
             if (score <= bestScore) continue;
             bestScore = score;
             best = r;
-            why = home >= claim ? "It is national territory under occupation." : $"The scenario gives it {Fx.Percent(claim)} priority for {c.Name}.";
+            why = value == home ? "It is national territory under occupation." : value == allied ? $"It belongs to an ally, {w.Countries[region.Owner].Name}." : $"The scenario gives it {Fx.Percent(claim)} priority for {c.Name}.";
         }
 
         if (best == c.Objective) return;
@@ -139,6 +141,11 @@ internal static class StrategicAi
         {
             prompt = w.LastControlEvent[best];
             change = new EventCause("Homeland lost", $"{w.Regions[best].Name} had fallen into enemy hands.", 8000);
+        }
+        else if (w.Friendly(c.Index, w.Regions[best].Owner) && w.LastControlEvent[best] >= 0)
+        {
+            prompt = w.LastControlEvent[best];
+            change = new EventCause("Ally's land lost", $"{w.Regions[best].Name} had fallen into enemy hands.", 8000);
         }
         else if (before >= 0 && !w.Hostile(c.Index, w.Regions[before].Controller))
         {

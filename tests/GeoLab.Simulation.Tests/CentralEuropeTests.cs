@@ -1,0 +1,108 @@
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
+using GeoLab.Simulation.Events;
+using GeoLab.Simulation.Model;
+using GeoLab.Simulation.Scenario;
+
+namespace GeoLab.Simulation.Tests;
+
+/// <summary>The 1985 scenarios as they are shipped.</summary>
+public class CentralEuropeTests
+{
+    private static ScenarioFile Load(string name) => ScenarioLoader.LoadFile(Path.Combine(AppContext.BaseDirectory, "scenarios", name + ".json"));
+
+    [Theory]
+    [InlineData("1985-peace")]
+    [InlineData("1985-war")]
+    public void TheTheaterHasTheSizeItPromises(string name)
+    {
+        var s = Load(name);
+        Assert.InRange(s.Regions.Count, 60, 80);
+        Assert.True(s.Formations.Count >= 100);
+        Assert.Equal(13, s.Countries.Count);
+        Assert.NotEmpty(s.Sources);
+        // Every formation says which of its numbers are estimates.
+        Assert.All(s.Formations, f => Assert.Contains("estimate", f.Note));
+        // Every region can be reached from every other.
+        var reached = new HashSet<string> { s.Regions[0].Id };
+        while (s.Connections.Count(c => reached.Contains(c.A) != reached.Contains(c.B) && reached.Add(reached.Contains(c.A) ? c.B : c.A)) > 0) { }
+        Assert.Equal(s.Regions.Count, reached.Count);
+    }
+
+    /// <summary>The names on the map are drawn at the centers, and roads are measured between them.</summary>
+    [Fact]
+    public void EveryRegionContainsItsOwnCenter() =>
+        Assert.All(Load("1985-peace").Regions, r => Assert.True(Inside(r.Center[0], r.Center[1], r.Polygon), r.Id));
+
+    [Fact]
+    public void BothEntriesDescribeTheSameWorld()
+    {
+        ScenarioFile peace = Load("1985-peace"), war = Load("1985-war");
+        Assert.Empty(peace.Wars);
+        Assert.Single(war.Wars);
+        Assert.Equal(peace.Formations.Select(f => (f.Id, f.Region, f.Template)), war.Formations.Select(f => (f.Id, f.Region, f.Template)));
+        Assert.Equal(peace.Regions.Select(r => (r.Id, r.Owner)), war.Regions.Select(r => (r.Id, r.Owner)));
+    }
+
+    [Fact]
+    public void PeaceLastsUntilSomeoneChangesSomething()
+    {
+        var sim = new Simulator(Load("1985-peace"), 1);
+        sim.Run(120 * 24);
+        Assert.Empty(sim.World.Events.All);
+        Assert.All(sim.World.Regions, r => Assert.Equal(r.Owner, r.Controller));
+        Assert.All(sim.World.Formations, f => Assert.False(f.Destroyed));
+    }
+
+    [Fact]
+    public void AnAttackOnOneAllyIsAWarWithAll()
+    {
+        var w = new Simulator(Load("1985-war"), 1).World;
+        int Id(string id) => w.Countries.Single(c => c.Def.Id == id).Index;
+        foreach (string west in new[] { "frg", "usa", "gbr", "can", "fra", "bel", "nld", "lux", "dnk" })
+            foreach (string east in new[] { "ussr", "gdr", "pol", "csk" })
+                Assert.True(w.Hostile(Id(west), Id(east)), $"{west} and {east}");
+    }
+
+    /// <summary>Nothing decides the war in advance, so different seeds must end with different maps.</summary>
+    [Fact]
+    public void TheWarHasNoFixedEnding()
+    {
+        var war = Load("1985-war");
+        var maps = Enumerable.Range(1, 4).AsParallel().Select(seed =>
+        {
+            var sim = new Simulator(war, (ulong)seed);
+            sim.Run(60 * 24);
+            Assert.Contains(sim.World.Events.All, e => e.Kind == EventKind.BattleBegan);
+            return string.Join(',', sim.World.Regions.Select(r => r.Controller));
+        }).ToList();
+        Assert.Equal(4, maps.Distinct().Count());
+    }
+
+    /// <summary>Nothing named in these files may be known to the program.</summary>
+    [Theory]
+    [InlineData("GeoLab.Simulation")]
+    [InlineData("GeoLab.Engine")]
+    [InlineData("GeoLab.Game")]
+    public void TheProgramKnowsNoNameFromThisScenario(string project)
+    {
+        var s = Load("1985-war");
+        var names = s.Countries.SelectMany(c => new[] { c.Name, c.Code }).Concat(s.Alliances.Select(a => a.Name)).Concat(s.Regions.Select(r => r.Name))
+            .Concat(s.Headquarters.SelectMany(h => new[] { h.Name, h.ShortName })).Concat(s.Formations.Select(f => f.Name)).Where(n => n.Length > 2).Distinct();
+        var known = new Regex(@"\b(" + string.Join('|', names.Select(Regex.Escape)) + @")\b");
+        string source = Path.Combine(Path.GetDirectoryName(Here())!, "..", "..", "src", project), hidden = Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar;
+        var files = Directory.GetFiles(source, "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains(hidden)).ToList();
+        Assert.NotEmpty(files);
+        Assert.Empty(files.SelectMany(f => File.ReadLines(f).Where(line => known.IsMatch(line)).Select(line => $"{Path.GetFileName(f)}: {line.Trim()}")));
+    }
+
+    private static string Here([CallerFilePath] string path = "") => path;
+
+    private static bool Inside(int x, int y, int[] ring)
+    {
+        bool odd = false;
+        for (int i = 0, j = ring.Length - 2; i < ring.Length; j = i, i += 2)
+            if (ring[i + 1] > y != ring[j + 1] > y && x < ring[j] + (double)(y - ring[j + 1]) * (ring[i] - ring[j]) / (ring[i + 1] - ring[j + 1])) odd = !odd;
+        return odd;
+    }
+}

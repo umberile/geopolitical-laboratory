@@ -69,7 +69,7 @@ public static class ScenarioLoader
         [
             s.Countries, s.Alliances, s.Wars, s.Regions, s.Connections, s.Equipment, s.Supplies, s.Templates, s.Headquarters, s.Formations,
             s.Countries.SelectMany(c => c?.Objectives ?? []), s.Alliances.SelectMany(a => a?.Members ?? []),
-            s.Regions.SelectMany(r => r?.DepotSharedWith ?? []), s.Headquarters.SelectMany(h => h?.Sector ?? []), s.Headquarters.SelectMany(h => h?.Objectives ?? []), s.Sources,
+            s.Regions.SelectMany(r => r?.DepotSharedWith ?? []), s.Headquarters.SelectMany(h => h?.Sector ?? []), s.Headquarters.SelectMany(h => h?.Objectives ?? []), s.Sources, s.Regions.SelectMany(r => r?.Islands ?? []), s.Presentation.Backdrop.Land, s.Presentation.Backdrop.Rivers,
         ];
         if (lists.Any(l => l.Contains(null))) return ["A list in the scenario contains an empty (null) entry."];
 
@@ -143,6 +143,7 @@ public static class ScenarioLoader
             Check(countries.Contains(r.Owner), $"region '{r.Id}' has unknown owner '{r.Owner}'.");
             Check(r.Controller is null || countries.Contains(r.Controller), $"region '{r.Id}' has unknown controller '{r.Controller}'.");
             Check(r.Polygon.Length >= 6 && r.Polygon.Length % 2 == 0, $"region '{r.Id}' polygon needs at least three x, y pairs.");
+            foreach (int[] island in r.Islands) Check(island is { Length: >= 6 } && island.Length % 2 == 0, $"region '{r.Id}' has an island without at least three x, y pairs.");
             Check(r.Center.Length == 2, $"region '{r.Id}' center must be x, y.");
             Check(Enum.IsDefined(r.Terrain), $"region '{r.Id}' has unknown terrain.");
             foreach (string guest in r.DepotSharedWith)

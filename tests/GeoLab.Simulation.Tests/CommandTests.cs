@@ -143,6 +143,25 @@ public class CommandTests
         Assert.False(declared.World.IsAtWar(0) || declared.World.IsAtWar(1) || declared.World.IsAtWar(2) || declared.World.IsAtWar(3));
     }
 
+    /// <summary>Green has no claims of its own, so only its ally's lost region can be its goal.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ACountryFightsForAnAlliesLostLand(bool committed)
+    {
+        var s = Blocs(true, new WarDef { Attacker = "red", Defender = "blue" });
+        s = s with
+        {
+            Countries = [.. s.Countries.Select(c => c.Id == "green" ? c with { Objectives = [], AllianceCommitment = committed ? 9000 : 0 } : c)],
+            Regions = [.. s.Regions.Select(r => r.Id == "blue-front" ? r with { Controller = "red" } : r)],
+            Formations = [.. s.Formations.Where(f => f.Country == "red"), .. s.Formations.Where(f => f.Country == "blue").Select(f => f with { Country = "green", Region = "blue-home" })],
+        };
+        var w = new Simulator(s, 1);
+        w.Run(48);
+        Assert.Equal(committed ? 2 : -1, w.World.Countries[2].Objective);
+        if (committed) Assert.Contains("belongs to an ally, blue", w.World.Events.All.SelectMany(e => e.Causes).Select(c => c.Detail).Aggregate("", (a, b) => a + b));
+    }
+
     [Fact]
     public void AForceAbroadLivesOnASharedDepotAndItsOwnStocks()
     {

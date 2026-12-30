@@ -87,7 +87,9 @@ internal sealed class MapView
         c.Clear(_water);
         DrawGraticule(c);
         DrawWaterLines(c);
+        DrawBackdrop(c);
         DrawLand(c);
+        DrawRivers(c);
         DrawTerrainMarks(c);
         if (Layer == MapLayer.Supply) DrawSupplyRoutes(c);
         DrawBorders(c);
@@ -147,8 +149,34 @@ internal sealed class MapView
         for (int i = 0; i < _geometry.Regions.Length; i++)
         {
             var shape = _geometry.Regions[i];
-            c.FillTriangles(Project(shape.Ring), shape.Triangles, LandColor(_w.Regions[i]));
+            var color = LandColor(_w.Regions[i]);
+            c.FillTriangles(Project(shape.Ring), shape.Triangles, color);
+            foreach (var island in shape.Islands)
+            {
+                var ring = Project(island.Ring);
+                c.FillTriangles(ring, island.Triangles, color);
+                c.Polyline(ring, _ink.WithAlpha(0.45f), 1.2f, closed: true);
+            }
         }
+    }
+
+    /// <summary>Land beyond the theater, dim enough to read as outside it.</summary>
+    private void DrawBackdrop(Canvas c)
+    {
+        var color = _water.Mix(_land, 0.55f);
+        foreach (var patch in _geometry.Backdrop)
+        {
+            var ring = Project(patch.Ring);
+            c.FillTriangles(ring, patch.Triangles, color);
+            c.Polyline(ring, _ink.WithAlpha(0.12f), 1, closed: true);
+        }
+    }
+
+    private void DrawRivers(Canvas c)
+    {
+        var tint = Color.Parse("#4E7F95").WithAlpha(0.42f);
+        float width = Math.Clamp(Camera.Zoom * 12, 1, 3);
+        foreach (var river in _geometry.Rivers) c.Polyline(Project(river), tint, width);
     }
 
     private Color LandColor(Region r)
