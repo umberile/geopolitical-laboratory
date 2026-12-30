@@ -3,11 +3,17 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>GeopoliticalLaboratory</AssemblyName>
   </PropertyGroup>
+  <!-- Used when publishing with -p:PublishSingleFile=true: one program that needs nothing else. -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../GeoLab.Simulation/GeoLab.Simulation.csproj" />
     <ProjectReference Include="../GeoLab.Engine/GeoLab.Engine.csproj" />
-    <Content Include="../../assets/**" LinkBase="assets" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../../scenarios/**" LinkBase="scenarios" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="../../assets/fonts/*" LogicalName="fonts/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../scenarios/*.json" LogicalName="scenarios/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="GeoLab.Game.Tests" />

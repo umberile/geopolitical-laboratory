@@ -13,7 +13,7 @@ try
     // The development scripts point saves at the project folder, so that a clean build cannot remove them.
     string saves = Environment.GetEnvironmentVariable("GEOLAB_SAVES") is { Length: > 0 } folder ? folder : Path.Combine(home, "saves");
     using var window = new GameWindow("Geopolitical Laboratory", options.Width, options.Height);
-    game = new GameApp(window, options, new Library(Path.Combine(home, "scenarios"), saves), Path.Combine(home, "assets"));
+    game = new GameApp(window, options, new Library(Path.Combine(home, "scenarios"), saves));
     window.Run(game);
     return 0;
 }

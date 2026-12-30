@@ -25,6 +25,16 @@ On Linux:
 ./dev.sh dotnet run --project src/GeoLab.Game -c Release
 ```
 
+To make one Windows program that runs on a PC without .NET:
+
+```powershell
+.\dev.cmd dotnet publish src/GeoLab.Game -c Release -r win-x64 -p:PublishSingleFile=true -o artifacts/single
+```
+
+The fonts and scenarios are inside the file. It writes its saves, logs and screenshots in the folder it
+is in, and unpacks SDL3 into your temporary folder when it starts. Scenarios in a `scenarios` folder
+beside it are added to the menu.
+
 The `dev` scripts keep downloaded packages, caches and temporary files inside this folder and turn
 off .NET telemetry. Plain `dotnet` commands work too.
 

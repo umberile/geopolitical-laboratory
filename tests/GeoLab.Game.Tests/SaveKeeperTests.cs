@@ -6,7 +6,7 @@ namespace GeoLab.Game.Tests;
 /// <summary>Every way the player's work could be lost while saving, opening and leaving.</summary>
 public sealed class SaveKeeperTests : IDisposable
 {
-    private static readonly ScenarioFile Scenario = ScenarioLoader.LoadFile(Path.Combine(AppContext.BaseDirectory, "scenarios", "test-theater.json"));
+    private static readonly ScenarioFile Scenario = ScenarioLoader.Parse(BuiltIn.Scenario("test-theater.json"));
     private readonly string _root = Path.Combine(AppContext.BaseDirectory, "keeper-" + Guid.NewGuid().ToString("N"));
     private readonly Library _library;
 

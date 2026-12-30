@@ -95,7 +95,7 @@ public class EngineTests
     [Fact]
     public void TextIsWrappedAndShortenedToFit()
     {
-        var font = new Font(Path.Combine(AppContext.BaseDirectory, "assets", "fonts", "IBMPlexSansCondensed-Regular.ttf"));
+        var font = new Font(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "assets", "fonts", "IBMPlexSansCondensed-Regular.ttf")));
         const string text = "Attacking power stayed below 75% of the defence for 24 hours.";
         var lines = font.Wrap(text, 15, 120);
         Assert.True(lines.Count > 1);

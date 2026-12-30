@@ -11,7 +11,7 @@ namespace GeoLab.Game.Tests;
 public class GameTests
 {
     private static readonly ScenarioFile Scenario =
-        ScenarioLoader.LoadFile(Path.Combine(AppContext.BaseDirectory, "scenarios", "test-theater.json"));
+        ScenarioLoader.Parse(BuiltIn.Scenario("test-theater.json"));
 
     private static long HoursAfter(SimulationDriver driver, int updates)
     {
@@ -73,16 +73,19 @@ public class GameTests
         string root = Path.Combine(AppContext.BaseDirectory, "library-test"), scenarios = Path.Combine(root, "scenarios"), saves = Path.Combine(root, "saves");
         if (Directory.Exists(root)) Directory.Delete(root, true);
         var library = new Library(scenarios, saves);
-        Assert.Empty(library.Scenarios());
+        // With no folder beside it, the program still offers the scenarios it carries.
+        Assert.Equal(BuiltIn.Scenarios, library.Scenarios().Select(e => e.Name).Order(StringComparer.Ordinal));
+        Assert.All(library.Scenarios(), e => Assert.NotNull(e.Scenario));
         Assert.Empty(library.Saves());
 
         Directory.CreateDirectory(scenarios);
-        File.WriteAllText(Path.Combine(scenarios, "a.json"), ScenarioLoader.Serialize(Scenario));
+        // A file of the same name replaces a built-in scenario.
+        foreach (string name in BuiltIn.Scenarios) File.WriteAllText(Path.Combine(scenarios, name), ScenarioLoader.Serialize(Scenario));
         File.WriteAllText(Path.Combine(scenarios, "b.json"), ScenarioLoader.Serialize(Scenario with { Name = "Old", Start = SimDate.Parse("-0479-08-01") }));
         File.WriteAllText(Path.Combine(scenarios, "c.json"), "{");
         var found = library.Scenarios();
-        Assert.Equal(["Old", "The Sarn Theater", null], found.Select(e => e.Scenario?.Name));
-        Assert.NotEmpty(found[2].Problem);
+        Assert.Equal(["Old", .. BuiltIn.Scenarios.Select(_ => "The Sarn Theater"), null], found.Select(e => e.Scenario?.Name));
+        Assert.NotEmpty(found[^1].Problem);
 
         SaveFile.Write(library.PathFor("First"), new Experiment(Scenario, 1));
         File.WriteAllText(library.PathFor("Broken"), "nonsense");

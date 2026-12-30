@@ -13,9 +13,9 @@ public sealed class Font
 
     internal int Id { get; } = _nextId++;
 
-    public Font(string path)
+    public Font(byte[] data)
     {
-        _info = StbTrueType.CreateFont(File.ReadAllBytes(path), 0) ?? throw new InvalidDataException($"{path} is not a usable font.");
+        _info = StbTrueType.CreateFont(data, 0) ?? throw new InvalidDataException("This is not a usable font.");
         unsafe
         {
             int ascent, descent, gap;

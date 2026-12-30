@@ -6,7 +6,7 @@ using GeoLab.Simulation.Timelines;
 namespace GeoLab.Game;
 
 /// <summary>A scenario that can be started, or the reason it cannot.</summary>
-internal sealed record ScenarioEntry(string Path, ScenarioFile? Scenario, string Problem);
+internal sealed record ScenarioEntry(string Name, ScenarioFile? Scenario, string Problem);
 
 /// <summary>A saved simulation that can be opened, or the reason it cannot.</summary>
 internal sealed record SaveEntry(string Path, string Name, bool Automatic, DateTime Saved, SaveSummary? Summary, string Problem);
@@ -26,18 +26,26 @@ internal sealed class Library(string scenarios, string saves)
     /// <summary>Why the saves could not be listed the last time they were asked for, or null.</summary>
     public string? SavesProblem { get; private set; }
 
-    /// <summary>Oldest starting date first, so eras read in order.</summary>
-    public List<ScenarioEntry> Scenarios() => Files(scenarios, "*.json").Select(path =>
+    /// <summary>
+    /// The scenarios inside the program and those in the scenarios folder, oldest starting date first,
+    /// so eras read in order. A file in the folder replaces a built-in scenario of the same file name.
+    /// </summary>
+    public List<ScenarioEntry> Scenarios()
     {
-        try
+        var sources = BuiltIn.Scenarios.ToDictionary(n => n, n => (Func<string>)(() => BuiltIn.Scenario(n)), StringComparer.OrdinalIgnoreCase);
+        foreach (string path in Files(scenarios, "*.json")) sources[Path.GetFileName(path)] = () => File.ReadAllText(path);
+        return sources.Select(s =>
         {
-            return new ScenarioEntry(path, ScenarioLoader.LoadFile(path), "");
-        }
-        catch (Exception e) when (e is ScenarioException or IOException or UnauthorizedAccessException)
-        {
-            return new ScenarioEntry(path, null, e.Message);
-        }
-    }).OrderBy(e => e.Scenario is null).ThenBy(e => e.Scenario?.Start).ThenBy(e => e.Path, StringComparer.Ordinal).ToList();
+            try
+            {
+                return new ScenarioEntry(s.Key, ScenarioLoader.Parse(s.Value()), "");
+            }
+            catch (Exception e) when (e is ScenarioException or IOException or UnauthorizedAccessException)
+            {
+                return new ScenarioEntry(s.Key, null, e.Message);
+            }
+        }).OrderBy(e => e.Scenario is null).ThenBy(e => e.Scenario?.Start).ThenBy(e => e.Name, StringComparer.Ordinal).ToList();
+    }
 
     /// <summary>Newest first. A folder that cannot be read counts as empty and sets <see cref="SavesProblem"/>.</summary>
     public List<SaveEntry> Saves()

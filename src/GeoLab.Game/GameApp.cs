@@ -19,16 +19,15 @@ internal sealed class GameApp : IGame
     private string _notice = "";
     private float _noticeSeconds;
 
-    public GameApp(GameWindow window, StartOptions options, Library library, string assets)
+    public GameApp(GameWindow window, StartOptions options, Library library)
     {
         _window = window;
         _options = options;
         _library = library;
-        string fonts = Path.Combine(assets, "fonts");
         _ui = new Ui(new Theme
         {
-            Text = new Font(Path.Combine(fonts, "IBMPlexSansCondensed-Regular.ttf")),
-            Strong = new Font(Path.Combine(fonts, "IBMPlexSansCondensed-SemiBold.ttf")),
+            Text = new Font(BuiltIn.Font("IBMPlexSansCondensed-Regular.ttf")),
+            Strong = new Font(BuiltIn.Font("IBMPlexSansCondensed-SemiBold.ttf")),
         });
         if (options.SavePath is { } save) Begin(SaveFile.Read(save), library.Describe(save));
         else if (options.ScenarioPath is { } scenario) Begin(new Experiment(ScenarioLoader.LoadFile(scenario), options.Seed), null);

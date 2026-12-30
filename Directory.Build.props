@@ -7,5 +7,6 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Deterministic>true</Deterministic>
+    <DebugType Condition="'$(PublishSingleFile)' == 'true'">embedded</DebugType>
   </PropertyGroup>
 </Project>
