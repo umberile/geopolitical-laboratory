@@ -141,4 +141,10 @@ public sealed class Ui(Theme theme)
     }
 
     public void ResetScroll(string id) => _scroll.Remove(id);
+
+    /// <summary>Keeps scrolled content still when something is inserted above it.</summary>
+    public void ShiftScroll(string id, float by)
+    {
+        if (_scroll.TryGetValue(id, out float offset) && offset > 0) _scroll[id] = offset + by;
+    }
 }

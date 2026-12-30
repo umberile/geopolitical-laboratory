@@ -69,6 +69,7 @@ public sealed class Simulator
         WithdrawalSystem.Step(w);
         CombatSystem.Step(w);
         MovementSystem.Step(w);
+        WithdrawalSystem.Step(w); // Regions may have changed hands under someone.
         LogisticsSystem.Consume(w);
         if (w.Tick % LogisticsSystem.DeliveryInterval == 3) LogisticsSystem.Deliver(w);
         RecoverySystem.Hourly(w);
@@ -84,8 +85,9 @@ public sealed class Simulator
         h.Add(Version);
         h.Add((long)w.Seed);
         h.Add(w.Tick);
-        h.Add(w.NextBattleId);
+        h.Add((long)w.NextBattleId);
         h.Add(w.LastControlEvent);
+        h.Add(w.LastControlTick);
         foreach (var r in w.Regions)
         {
             h.Add(r.Controller);
@@ -101,6 +103,7 @@ public sealed class Simulator
             h.Add(c.EquipmentRemainder);
             h.Add(c.EnemyEstimate);
             h.Add(c.EstimateTick);
+            h.Add(c.SetbackTick);
             h.Add(c.SupplyReach);
             for (int other = 0; other < w.Countries.Length; other++)
             {
@@ -131,8 +134,10 @@ public sealed class Simulator
             h.Add(b.Breakthrough);
             h.Add(b.AttackPower);
             h.Add(b.DefensePower);
-            h.Add(b.OutcomeEvents.ToArray());
-            h.Add(b.AttackerQuits.Count);
+            h.Add(b.OutcomeEvents);
+            h.Add([.. b.AttackerQuits.Select(q => q.Weight)]);
+            h.Add([.. b.AllAttackers, -1, .. b.AllDefenders]);
+            h.Add([b.StartTick, b.AttackPowerSum, b.DefensePowerSum, .. b.AttackFactorSum, .. b.DefenseFactorSum]);
         }
         h.Add((long)w.Events.Hash);
         return h.Value;
@@ -140,8 +145,8 @@ public sealed class Simulator
 
     private void AnnounceWar(WarDef war)
     {
-        int a = Array.FindIndex(World.Countries, c => c.Def.Id == war.Attacker);
-        int b = Array.FindIndex(World.Countries, c => c.Def.Id == war.Defender);
+        int a = World.Countries.First(c => c.Def.Id == war.Attacker).Index;
+        int b = World.Countries.First(c => c.Def.Id == war.Defender).Index;
         World.Events.Add(new SimEvent
         {
             Id = World.Events.NextId, Tick = 0, Kind = EventKind.WarBegan, Importance = 3,

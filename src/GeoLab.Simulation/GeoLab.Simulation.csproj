@@ -1,3 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Must stay free of package and engine references: the simulation runs headless. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="GeoLab.Simulation.Tests" />
+  </ItemGroup>
 </Project>

@@ -23,15 +23,15 @@ public struct StateHasher()
         foreach (char c in text) _hash = (_hash ^ c) * 1099511628211UL;
     }
 
-    public void Add(int[] values)
+    public void Add(params IReadOnlyList<int> values)
     {
-        Add(values.Length);
-        foreach (int v in values) Add(v);
+        Add((long)values.Count);
+        for (int i = 0; i < values.Count; i++) Add((long)values[i]);
     }
 
-    public void Add(long[] values)
+    public void Add(IReadOnlyList<long> values)
     {
-        Add(values.Length);
-        foreach (long v in values) Add(v);
+        Add((long)values.Count);
+        for (int i = 0; i < values.Count; i++) Add(values[i]);
     }
 }

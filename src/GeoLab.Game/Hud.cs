@@ -16,7 +16,8 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
 
     private readonly Theme _t = ui.Theme;
     private readonly Color[] _countries = w.Countries.Select(c => Color.Parse(c.Def.Color).Mix(Color.White, 0.15f)).ToArray();
-    private int _minimumImportance = 2;
+    private readonly List<List<string>> _headlines = [];
+    private int _minimumImportance = 2, _seen;
     private Canvas _c = null!;
 
     public Selection Selected { get; private set; } = Selection.None;
@@ -29,7 +30,7 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
     {
         if (s != Selected) ui.ResetScroll("inspector");
         Selected = s;
-        if (center && s.Kind is SelectionKind.Region or SelectionKind.Formation) map.Camera.LookAt(map.WorldPosition(s));
+        if (center && s.Kind is not (SelectionKind.None or SelectionKind.Country)) map.Camera.LookAt(map.WorldPosition(s));
     }
 
     public void Draw(Canvas canvas)
@@ -82,9 +83,9 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
 
     private void DrawPerspective(Rect top)
     {
-        const float chip = 58;
-        float width = w.Countries.Length * (chip + 4) + 90;
         var area = MapArea(_c.Size);
+        float chip = Math.Clamp((area.Width - 90) / w.Countries.Length - 4, 20, 58);
+        float width = w.Countries.Length * (chip + 4) + 90;
         var r = new Rect(area.Center.X - width / 2, top.Bottom + Gap, width, 38);
         ui.Panel(r);
         _c.Text(_t.Text, "As seen by", new(r.X + 12, r.Y + 10), Small, _t.Muted);
@@ -121,21 +122,25 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
         }
 
         var view = new Rect(r.X + 1, r.Y + 46, r.Width - 4, r.Height - 48);
-        float top = ui.BeginScroll("dispatches", view), y = top;
+        const float line = 18;
         var events = w.Events.All;
+        // Text is wrapped once per event. Doing it every frame would grow slower as history does.
+        for (int i = _headlines.Count; i < events.Count; i++) _headlines.Add(_t.Text.Wrap(events[i].Headline, Body, view.Width - 40));
+        float Height(int i) => _headlines[i].Count * line + 26;
+        for (; _seen < events.Count; _seen++) if (events[_seen].Importance >= _minimumImportance) ui.ShiftScroll("dispatches", Height(_seen));
+        float top = ui.BeginScroll("dispatches", view), y = top;
         for (int i = events.Count - 1; i >= 0; i--)
         {
             var e = events[i];
             if (e.Importance < _minimumImportance) continue;
-            const float line = 18;
-            var lines = _t.Text.Wrap(e.Headline, Body, view.Width - 40);
-            var row = new Rect(view.X, y, view.Width - 6, lines.Count * line + 26);
+            var lines = _headlines[i];
+            var row = new Rect(view.X, y, view.Width - 6, Height(i));
             y += row.Height;
             if (row.Bottom < view.Y || row.Y > view.Bottom) continue;
 
             bool chosen = Selected.Is(SelectionKind.Event, e.Id);
             if (chosen || ui.Hovers(row)) _c.FillRect(row, chosen ? _t.Raised.Mix(_t.Accent, 0.16f) : _t.Raised);
-            if (e.Countries.Length > 0) _c.FillRect(new Rect(row.X + 10, row.Y + 7, 3, row.Height - 13), _countries[e.Countries[0]]);
+            if (e.Countries.Count > 0) _c.FillRect(new Rect(row.X + 10, row.Y + 7, 3, row.Height - 13), _countries[e.Countries[0]]);
             _c.Text(_t.Text, Stamp(e.Tick), new(row.X + 22, row.Y + 3), 12, _t.Muted);
             var font = e.Importance == 3 ? _t.Strong : _t.Text;
             for (int k = 0; k < lines.Count; k++) _c.Text(font, lines[k], new(row.X + 22, row.Y + 18 + k * line), Body, _t.Ink);
@@ -229,7 +234,7 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
         Factors("Defence", b.DefenseFactors);
     }
 
-    private void Factors(string side, int[] factors)
+    private void Factors(string side, IReadOnlyList<int> factors)
     {
         var notable = factors.Select((v, i) => (Value: v, Name: ((Simulation.Systems.CombatFactor)i).ToString()))
             .Where(x => Math.Abs(x.Value - Fx.One) >= 400).OrderByDescending(x => Math.Abs(x.Value - Fx.One)).Take(4).ToList();
@@ -270,6 +275,7 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
         MeterRow("Morale", f.Morale, CounterArt.Condition(f.Morale));
         MeterRow("Fatigue", f.Fatigue, CounterArt.Condition(Fx.One - f.Fatigue), "Grows with fighting and marching. Lower is better.");
         MeterRow("Readiness", f.Readiness, CounterArt.Condition(f.Readiness));
+        MeterRow("Maintenance", f.Maintenance, CounterArt.Condition(f.Maintenance), "Decides how fast damaged equipment is repaired. Fighting and marching wear it down.");
         MeterRow("Training", f.Training, _t.Muted);
         MeterRow("Experience", f.Experience, _t.Muted);
         if (f.Entrenchment > 0) Row("Entrenchment", "+" + Fx.Percent(f.Entrenchment) + " defence");
@@ -307,8 +313,8 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
         Row("Casualties", c.Casualties.ToString("N0"));
         for (int i = 0; i < w.Countries.Length; i++)
         {
-            if (w.AtWar[c.Index, i]) CountryRow("At war with", i);
-            else if (w.Allied[c.Index, i]) CountryRow("Allied with", i);
+            if (w.Hostile(c.Index, i)) CountryRow("At war with", i);
+            else if (i != c.Index && w.Friendly(c.Index, i)) CountryRow("Allied with", i);
         }
 
         Heading("National stocks");
@@ -324,7 +330,7 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
 
     private void ShowEvent(SimEvent e)
     {
-        Title(e.Headline, e.Countries.Length > 0 ? _countries[e.Countries[0]] : null, Stamp(e.Tick));
+        Title(e.Headline, e.Countries.Count > 0 ? _countries[e.Countries[0]] : null, Stamp(e.Tick));
         if (e.Causes.Count > 0) Heading("Why it happened");
         foreach (var cause in e.Causes)
         {
@@ -341,13 +347,13 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
             Paragraph($"{change.From} → {change.To}", _t.Ink);
         }
 
-        if (e.CausedBy.Length > 0) Heading("Followed from");
+        if (e.CausedBy.Count > 0) Heading("Followed from");
         foreach (int id in e.CausedBy) EventLink(null, id);
         var later = w.Events.All.Skip(e.Id + 1).Where(o => o.CausedBy.Contains(e.Id)).Take(12).ToList();
         if (later.Count > 0) Heading("Led to");
         foreach (var o in later) EventLink(null, o.Id);
 
-        if (e.Regions.Length + e.Formations.Length > 0) Heading("Involved");
+        if (e.Regions.Count + e.Formations.Count > 0) Heading("Involved");
         foreach (int r in e.Regions) RegionRow(null, r);
         foreach (int f in e.Formations) FormationRow(w.Formations[f]);
     }
@@ -449,7 +455,9 @@ internal sealed class Hud(Ui ui, SimulationDriver driver, MapView map, World w)
 
     private void History(Func<SimEvent, bool> about)
     {
-        var recent = w.Events.All.Reverse().Where(about).Take(8).ToList();
+        var events = w.Events.All;
+        var recent = new List<SimEvent>();
+        for (int i = events.Count - 1; i >= 0 && recent.Count < 8; i--) if (about(events[i])) recent.Add(events[i]);
         if (recent.Count == 0) return;
         Heading("Recent events");
         foreach (var e in recent) EventLink(null, e.Id);

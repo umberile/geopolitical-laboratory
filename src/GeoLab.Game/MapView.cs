@@ -53,11 +53,7 @@ internal sealed class MapView
     /// <summary>Whose supply network or intelligence picture the layer shows.</summary>
     public int Perspective { get; set; }
 
-    public void Update(float seconds)
-    {
-        _time += seconds;
-        Camera.Update(seconds);
-    }
+    public Rect Bounds => _geometry.Bounds;
 
     /// <summary>What lies under the pointer, counters first.</summary>
     public Selection Pick(Vector2 screen)
@@ -74,11 +70,13 @@ internal sealed class MapView
     {
         SelectionKind.Region => _geometry.Regions[s.Index].Center,
         SelectionKind.Formation => _geometry.Regions[_w.Formations[s.Index].Location].Center,
+        SelectionKind.Event when _w.Events.All[s.Index].Regions is { Count: > 0 } places => _geometry.Regions[places[0]].Center,
         _ => Camera.Center,
     };
 
-    public void Draw(Canvas c, Selection selection)
+    public void Draw(Canvas c, Selection selection, float seconds)
     {
+        _time += seconds;
         c.Clear(_water);
         DrawGraticule(c);
         DrawWaterLines(c);
@@ -90,7 +88,7 @@ internal sealed class MapView
         DrawAttacks(c);
         DrawNames(c);
         if (Layer == MapLayer.Intelligence) DrawEstimates(c);
-        DrawCounters(c, selection);
+        DrawCounters(c, selection, 1 - MathF.Exp(-12 * seconds));
         DrawBattles(c);
     }
 
@@ -125,12 +123,14 @@ internal sealed class MapView
     private void DrawWaterLines(Canvas c)
     {
         var tint = _water.Mix(_ink, 0.5f);
+        // Wide strokes would fold over themselves on a small, detailed coast.
+        float width = Math.Min(1, Camera.Zoom / 0.136f);
         foreach (var coast in _geometry.Coasts)
         {
             var line = Project(coast);
-            c.Polyline(line, tint.WithAlpha(0.05f), 40, closed: true);
-            c.Polyline(line, tint.WithAlpha(0.07f), 24, closed: true);
-            c.Polyline(line, tint.WithAlpha(0.10f), 11, closed: true);
+            c.Polyline(line, tint.WithAlpha(0.05f), 40 * width, closed: true);
+            c.Polyline(line, tint.WithAlpha(0.07f), 24 * width, closed: true);
+            c.Polyline(line, tint.WithAlpha(0.10f), 11 * width, closed: true);
         }
     }
 
@@ -165,7 +165,7 @@ internal sealed class MapView
                 return reach == 0 ? Color.Parse("#5A2B28") : Color.Parse("#3B3326").Mix(Color.Parse("#7FA36B"), reach / 10_000f);
             case MapLayer.Intelligence:
                 bool enemy = _w.Hostile(Perspective, r.Controller);
-                float age = Math.Min(1, (_w.Tick - _w.Countries[Perspective].EstimateTick[r.Index]) / 240f);
+                float age = Math.Min(1, Age(r.Index) / 240f);
                 return enemy ? _land.Mix(control, 0.50f - 0.40f * age) : _land.Mix(control, 0.22f);
             default:
                 // Occupied land leans toward the occupier but keeps a trace of its owner.
@@ -258,8 +258,13 @@ internal sealed class MapView
 
     private void DrawSelection(Canvas c, Selection s)
     {
-        int region = s.Kind == SelectionKind.Region ? s.Index : -1;
-        if (region >= 0) c.Polyline(Project(_geometry.Regions[region].Ring), _accent, 2.5f, closed: true);
+        IReadOnlyList<int> regions = s.Kind switch
+        {
+            SelectionKind.Region => [s.Index],
+            SelectionKind.Event => _w.Events.All[s.Index].Regions,
+            _ => [],
+        };
+        foreach (int region in regions) c.Polyline(Project(_geometry.Regions[region].Ring), _accent, 2.5f, closed: true);
     }
 
     private void DrawNames(Canvas c)
@@ -297,7 +302,7 @@ internal sealed class MapView
     private bool Visible(Formation f) =>
         Layer != MapLayer.Intelligence || !_w.Hostile(Perspective, f.Country);
 
-    private void DrawCounters(Canvas c, Selection selection)
+    private void DrawCounters(Canvas c, Selection selection, float ease)
     {
         _counters.Clear();
         float scale = Math.Clamp(Camera.Zoom * 6.2f, 0.62f, 1.7f);
@@ -323,7 +328,7 @@ internal sealed class MapView
                 }
                 // Ease in map space, so counters glide between hours but never lag a moving camera.
                 var world = Camera.ToWorld(slot);
-                _shown[f.Index] = float.IsNaN(_shown[f.Index].X) ? world : Vector2.Lerp(_shown[f.Index], world, 0.18f);
+                _shown[f.Index] = float.IsNaN(_shown[f.Index].X) ? world : Vector2.Lerp(_shown[f.Index], world, ease);
                 var at = Camera.ToScreen(_shown[f.Index]);
                 var area = new Rect(at.X - size.X / 2, at.Y - size.Y / 2, size.X, size.Y);
                 bool chosen = selection.Is(SelectionKind.Formation, f.Index);
@@ -416,6 +421,9 @@ internal sealed class MapView
         c.FillTriangles(star, triangles, color);
     }
 
+    /// <summary>Hours since the chosen country last had news of a hostile region.</summary>
+    private long Age(int region) => _w.Countries[Perspective].EstimateTick[region] is var seen and >= 0 ? _w.Tick - seen : 0;
+
     /// <summary>What the chosen country believes, in divisions, fading as reports age.</summary>
     private void DrawEstimates(Canvas c)
     {
@@ -424,7 +432,7 @@ internal sealed class MapView
         for (int r = 0; r < _w.Regions.Length; r++)
         {
             if (!_w.Hostile(Perspective, _w.Regions[r].Controller)) continue;
-            long days = (_w.Tick - country.EstimateTick[r]) / 24;
+            long days = Age(r) / 24;
             float divisions = (float)country.EnemyEstimate[r] / _averagePower;
             var at = Camera.ToScreen(_geometry.Regions[r].Center);
             float fade = 1 - Math.Min(0.6f, days / 15f);

@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Numerics;
 using GeoLab.Engine.Core;
 using GeoLab.Engine.Graphics;
+using GeoLab.Engine.Platform;
 
 namespace GeoLab.Engine.Tests;
 
@@ -105,5 +106,42 @@ public class EngineTests
         Assert.EndsWith("…", shortened);
         Assert.True(font.Measure(shortened, 15) <= 100);
         Assert.Equal("Hold", font.Truncate("Hold", 15, 100));
+    }
+
+    [Fact]
+    public void DraggingKeepsTheMapUnderThePointer()
+    {
+        var camera = new Camera2D { Viewport = new Rect(0, 0, 800, 600), Bounds = new Rect(0, 0, 4000, 3000) };
+        camera.Fit();
+        var grabbed = camera.ToWorld(new(400, 300));
+        // Far outside the window and back: nothing may be lost on the way.
+        foreach (var pointer in new Vector2[] { new(-5000, 300), new(-20, 9000), new(430, 280) }) camera.Hold(grabbed, pointer);
+        Assert.True(Vector2.Distance(new(430, 280), camera.ToScreen(grabbed)) < 0.1f);
+    }
+
+    [Fact]
+    public void ShrinkingTheWindowStillAllowsTheWholeMap()
+    {
+        var camera = new Camera2D { Viewport = new Rect(0, 0, 2000, 1400), Bounds = new Rect(0, 0, 4000, 3000) };
+        camera.Fit();
+        camera.Viewport = new Rect(0, 0, 320, 560);
+        camera.Resize();
+        for (int i = 0; i < 40; i++) camera.ZoomAt(new(160, 280), 0.8f);
+        for (int i = 0; i < 300; i++) camera.Update(1 / 60f);
+        Assert.True(camera.Zoom * 4000 <= 320);
+    }
+
+    [Fact]
+    public void PressesLastOneFrameAndHeldKeysPersist()
+    {
+        var input = new Input();
+        input.KeyDown(Key.Space);
+        input.Button(MouseButton.Left, true);
+        Assert.True(input.Pressed(Key.Space) && input.Clicked(MouseButton.Left));
+        input.BeginFrame();
+        Assert.True(!input.Pressed(Key.Space) && input.Held(Key.Space));
+        Assert.True(!input.Clicked(MouseButton.Left) && input.Down(MouseButton.Left));
+        input.Reset(); // The window lost focus.
+        Assert.False(input.Held(Key.Space) || input.Down(MouseButton.Left));
     }
 }

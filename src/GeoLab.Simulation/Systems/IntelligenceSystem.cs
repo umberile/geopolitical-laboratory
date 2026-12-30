@@ -20,11 +20,12 @@ internal static class IntelligenceSystem
                 if (!w.Hostile(c.Index, w.Regions[r].Controller))
                 {
                     c.EnemyEstimate[r] = 0;
-                    c.EstimateTick[r] = w.Tick;
+                    c.EstimateTick[r] = -1;
                     continue;
                 }
                 bool contact = InContact(w, c.Index, r);
-                bool glimpsed = w.Tick == 0 || (w.Tick % 24 == 0 &&
+                // A region that has only now become hostile was visible until a moment ago.
+                bool glimpsed = c.EstimateTick[r] < 0 || (w.Tick % 24 == 0 &&
                     w.Random.Range(RandomStream.DeepReconnaissance, day, c.Index, r, 0, Fx.One - 1) < c.IntelligenceReliability / 2);
                 if (!contact && !glimpsed) continue;
 

@@ -20,7 +20,10 @@ internal sealed class GameApp : IGame
     private Vector2 _size;
     private bool _debug;
     private bool _pressedOnMap;
-    private Vector2 _pressedAt;
+    private Vector2 _pressedAt, _grabbed;
+    private bool _dragging;
+    private string _notice = "";
+    private float _noticeSeconds;
 
     public GameApp(GameWindow window, ScenarioFile scenario, StartOptions options, string assets)
     {
@@ -41,6 +44,8 @@ internal sealed class GameApp : IGame
         if (options.Speed > 0) _driver.SetSpeed(options.Speed);
     }
 
+    private const float MapMargin = 0.97f;
+
     private World World => _driver.Simulator.World;
 
     /// <summary>The views belong to one world, so a restart replaces them.</summary>
@@ -56,18 +61,18 @@ internal sealed class GameApp : IGame
         _size = default;
     }
 
-    public void Update(float seconds, Input input)
+    public void Update(float seconds) => _driver.Update(seconds);
+
+    private void MoveCamera(Input input, float seconds)
     {
-        _driver.Update(seconds);
-        float pan = 700 * seconds;
         var direction = new Vector2(
             (input.Held(Key.Left) || input.Held(Key.A) ? 1 : 0) - (input.Held(Key.Right) || input.Held(Key.D) ? 1 : 0),
             (input.Held(Key.Up) || input.Held(Key.W) ? 1 : 0) - (input.Held(Key.Down) || input.Held(Key.S) ? 1 : 0));
-        if (direction != default) _map.Camera.Pan(direction * pan);
-        _map.Update(seconds);
+        if (direction != default) _map.Camera.Pan(direction * 700 * seconds);
+        _map.Camera.Update(seconds);
     }
 
-    public void Draw(Canvas canvas, Input input)
+    public void Draw(Canvas canvas, Input input, float seconds)
     {
         if (canvas.Size != _size)
         {
@@ -75,24 +80,26 @@ internal sealed class GameApp : IGame
             _size = canvas.Size;
             _map.Camera.Viewport = Hud.MapArea(_size);
             if (first) FitMap();
+            else _map.Camera.Resize(MapMargin);
         }
         HandleKeys(input);
         // Panels report where they were last frame, which is what the player clicked on.
         if (!_ui.PointerTaken || _pressedOnMap) HandleMap(input);
+        MoveCamera(input, seconds);
 
-        _map.Draw(canvas, _hud.Selected);
+        _map.Draw(canvas, _hud.Selected, seconds);
         _ui.Begin(canvas, input);
         _hud.Draw(canvas);
         _ui.End();
         if (_debug) DrawDebug(canvas);
+        DrawNotice(canvas, seconds);
         RunUnattended();
     }
 
     private void FitMap()
     {
-        var bounds = new MapGeometry(World).Bounds;
-        _map.Camera.Bounds = bounds;
-        _map.Camera.Fit(0.97f);
+        _map.Camera.Bounds = _map.Bounds;
+        _map.Camera.Fit(MapMargin);
     }
 
     private void HandleKeys(Input input)
@@ -103,7 +110,7 @@ internal sealed class GameApp : IGame
         if (input.Pressed(Key.Home)) FitMap();
         if (input.Pressed(Key.F3)) _debug = !_debug;
         if (input.Pressed(Key.F11)) _window.ToggleFullscreen();
-        if (input.Pressed(Key.F12)) _window.SaveScreenshot(Path.Combine(AppContext.BaseDirectory, "screenshots", $"{DateTime.Now:yyyyMMdd-HHmmss}.png"));
+        if (input.Pressed(Key.F12)) _window.SaveScreenshot(Path.Combine(AppContext.BaseDirectory, "screenshots", $"{DateTime.Now:yyyyMMdd-HHmmss}.png"), Notify);
         if (input.Pressed(Key.R))
         {
             _driver.Restart(_driver.Seed + 1);
@@ -120,16 +127,33 @@ internal sealed class GameApp : IGame
         if (input.Clicked(MouseButton.Left))
         {
             _pressedOnMap = true;
+            _dragging = false;
             _pressedAt = input.Mouse;
+            _grabbed = _map.Camera.ToWorld(input.Mouse);
         }
-        if (_pressedOnMap && input.Down(MouseButton.Left)) _map.Camera.Drag(input.MouseDelta);
-        if (_pressedOnMap && input.Released(MouseButton.Left))
-        {
-            _pressedOnMap = false;
-            // A press that barely moved is a click, not a drag.
-            if (Vector2.Distance(_pressedAt, input.Mouse) < 5) _hud.Select(_map.Pick(input.Mouse));
-        }
+        // A press that barely moves is a click, not a drag.
+        if (_pressedOnMap && Vector2.Distance(_pressedAt, input.Mouse) >= 5) _dragging = true;
+        if (_pressedOnMap && _dragging) _map.Camera.Hold(_grabbed, input.Mouse);
+        if (_pressedOnMap && input.Released(MouseButton.Left) && !_dragging) _hud.Select(_map.Pick(input.Mouse));
         if (!input.Down(MouseButton.Left)) _pressedOnMap = false;
+    }
+
+    private void Notify(string message)
+    {
+        _notice = message;
+        _noticeSeconds = 4;
+    }
+
+    private void DrawNotice(Canvas canvas, float seconds)
+    {
+        if (_noticeSeconds <= 0) return;
+        _noticeSeconds -= seconds;
+        var area = Hud.MapArea(canvas.Size);
+        string text = _ui.Theme.Text.Truncate(_notice, 13, area.Width - 24);
+        float width = _ui.Theme.Text.Measure(text, 13) + 24;
+        var box = new Rect(area.Center.X - width / 2, area.Bottom - 64, width, 28);
+        canvas.FillRect(box, _ui.Theme.Panel);
+        canvas.Text(_ui.Theme.Text, text, new(box.X + 12, box.Y + 5), 13, _ui.Theme.Ink);
     }
 
     private void DrawDebug(Canvas canvas)
@@ -154,9 +178,9 @@ internal sealed class GameApp : IGame
         string id = parts.Length == 2 ? parts[1] : "";
         var found = parts[0] switch
         {
-            "region" => new Selection(SelectionKind.Region, Array.FindIndex(World.Regions, r => r.Def.Id == id)),
-            "formation" => new Selection(SelectionKind.Formation, Array.FindIndex(World.Formations, f => f.Def.Id == id)),
-            "country" => new Selection(SelectionKind.Country, Array.FindIndex(World.Countries, c => c.Def.Id == id)),
+            "region" => new Selection(SelectionKind.Region, World.Regions.FirstOrDefault(r => r.Def.Id == id)?.Index ?? -1),
+            "formation" => new Selection(SelectionKind.Formation, World.Formations.FirstOrDefault(f => f.Def.Id == id)?.Index ?? -1),
+            "country" => new Selection(SelectionKind.Country, World.Countries.FirstOrDefault(c => c.Def.Id == id)?.Index ?? -1),
             "event" => new Selection(SelectionKind.Event, int.TryParse(id, out int n) && n < World.Events.All.Count ? n : -1),
             _ => Selection.None,
         };

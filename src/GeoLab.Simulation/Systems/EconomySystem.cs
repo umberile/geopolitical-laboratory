@@ -9,6 +9,9 @@ namespace GeoLab.Simulation.Systems;
 /// </summary>
 internal static class EconomySystem
 {
+    /// <summary>Stocks stop growing here. Far beyond any real figure, and safely inside the number range.</summary>
+    private const long StockLimit = 1_000_000_000;
+
     public static int IndustryShare(World w, Country c)
     {
         if (c.InitialIndustry == 0) return Fx.One;
@@ -22,14 +25,14 @@ internal static class EconomySystem
         foreach (var c in w.Countries)
         {
             int share = IndustryShare(w, c);
-            c.Fuel += Fx.Mul(c.Def.FuelPerDay * 1000, share);
-            c.Ammo += Fx.Mul(c.Def.AmmoPerDay * 1000, share);
-            c.Manpower += (int)Fx.Mul(c.Def.ManpowerPerDay, share);
+            c.Fuel = Math.Min(StockLimit * 1000, c.Fuel + Fx.Mul(c.Def.FuelPerDay * 1000, share));
+            c.Ammo = Math.Min(StockLimit * 1000, c.Ammo + Fx.Mul(c.Def.AmmoPerDay * 1000, share));
+            c.Manpower = (int)Math.Min(StockLimit, c.Manpower + Fx.Mul(c.Def.ManpowerPerDay, share));
             int[] output = c.Def.EquipmentPer100Days.ToArray();
             for (int i = 0; i < 3; i++)
             {
                 c.EquipmentRemainder[i] += (int)Fx.Mul(output[i], share);
-                c.EquipmentStock[i] += c.EquipmentRemainder[i] / 100;
+                c.EquipmentStock[i] = (int)Math.Min(StockLimit, (long)c.EquipmentStock[i] + c.EquipmentRemainder[i] / 100);
                 c.EquipmentRemainder[i] %= 100;
             }
 

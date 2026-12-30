@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using GeoLab.Simulation.Core;
 using GeoLab.Simulation.Scenario;
 
@@ -29,10 +30,8 @@ public static class WorldBuilder
                 .Where(c => c.A == region.Index || c.B == region.Index)
                 .Select(c => new Link(c.A == region.Index ? c.B : c.A, c.Index))
                 .OrderBy(l => l.Region)
-                .ToArray();
-            var holder = countries[region.Controller];
-            holder.InitialRegions++;
-            holder.InitialIndustry += region.Def.Industry;
+                .ToImmutableArray();
+            countries[region.Owner].InitialIndustry += region.Def.Industry;
         }
 
         var formations = s.Formations
@@ -72,13 +71,14 @@ public static class WorldBuilder
             Scenario = s,
             Seed = seed,
             Random = new DeterministicRandom(seed),
-            Countries = countries,
-            Regions = regions,
-            Connections = connections,
-            Formations = formations,
+            Countries = [.. countries],
+            Regions = [.. regions],
+            Connections = [.. connections],
+            Formations = [.. formations],
             AtWar = atWar,
             Allied = allied,
             LastControlEvent = Enumerable.Repeat(-1, regions.Length).ToArray(),
+            LastControlTick = Enumerable.Repeat(-1L, regions.Length).ToArray(),
         };
     }
 

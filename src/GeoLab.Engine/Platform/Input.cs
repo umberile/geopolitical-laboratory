@@ -20,7 +20,6 @@ public sealed class Input
     private readonly bool[] _released = new bool[3];
 
     public Vector2 Mouse { get; private set; } = new(-1, -1);
-    public Vector2 MouseDelta { get; private set; }
     public float Wheel { get; private set; }
 
     public bool Held(Key key) => _held.Contains(key);
@@ -35,7 +34,6 @@ public sealed class Input
         _pressed.Clear();
         Array.Clear(_clicked);
         Array.Clear(_released);
-        MouseDelta = default;
         Wheel = 0;
     }
 
@@ -46,11 +44,7 @@ public sealed class Input
 
     internal void KeyUp(Key key) => _held.Remove(key);
 
-    internal void MoveTo(Vector2 position)
-    {
-        if (Mouse.X >= 0) MouseDelta += position - Mouse;
-        Mouse = position;
-    }
+    internal void MoveTo(Vector2 position) => Mouse = position;
 
     internal void Button(MouseButton button, bool down)
     {

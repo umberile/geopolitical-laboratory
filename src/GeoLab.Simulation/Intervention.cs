@@ -114,15 +114,15 @@ public static class Interventions
 
     private static Formation FindFormation(World w, string id)
     {
-        var f = Array.Find(w.Formations, f => f.Def.Id == id) ?? throw new ArgumentException($"There is no formation '{id}'.");
+        var f = w.Formations.FirstOrDefault(f => f.Def.Id == id) ?? throw new ArgumentException($"There is no formation '{id}'.");
         return !f.Destroyed ? f : throw new ArgumentException($"{f.Name} has been destroyed.");
     }
 
     private static Country FindCountry(World w, string id) =>
-        Array.Find(w.Countries, c => c.Def.Id == id) ?? throw new ArgumentException($"There is no country '{id}'.");
+        w.Countries.FirstOrDefault(c => c.Def.Id == id) ?? throw new ArgumentException($"There is no country '{id}'.");
 
     private static Region FindRegion(World w, string id) =>
-        Array.Find(w.Regions, r => r.Def.Id == id) ?? throw new ArgumentException($"There is no region '{id}'.");
+        w.Regions.FirstOrDefault(r => r.Def.Id == id) ?? throw new ArgumentException($"There is no region '{id}'.");
 
     private static (int A, int B) Pair(World w, string target)
     {

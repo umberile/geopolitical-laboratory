@@ -35,6 +35,25 @@ public class ScenarioTests
     [InlineData("""{ "formatVersion": 1, "id": "x", "unknownThing": 3 }""")]
     public void UnusableFilesAreRejectedClearly(string json) => Assert.Throws<ScenarioException>(() => ScenarioLoader.Parse(json));
 
+    [Theory]
+    [InlineData("\"alliances\": null")]
+    [InlineData("\"rules\": null")]
+    [InlineData("\"countries\": [null]")]
+    [InlineData("\"wars\": [null]")]
+    public void NullsAreReportedInsteadOfCrashing(string change)
+    {
+        var node = System.Text.Json.Nodes.JsonNode.Parse(ScenarioLoader.Serialize(TestWorlds.Duel()))!.AsObject();
+        foreach (var (key, value) in System.Text.Json.Nodes.JsonNode.Parse("{" + change + "}")!.AsObject().ToList()) node[key] = value?.DeepClone();
+        Assert.Throws<ScenarioException>(() => ScenarioLoader.Parse(node.ToJsonString()));
+    }
+
+    [Fact]
+    public void FilesFromANewerVersionSaySoEvenWithUnknownFields()
+    {
+        var error = Assert.Throws<ScenarioException>(() => ScenarioLoader.Parse("""{ "formatVersion": 2, "weather": [] }"""));
+        Assert.Equal(["formatVersion is 2; this build reads 1."], error.Problems);
+    }
+
     [Fact]
     public void NewerFormatsAreRefused()
     {

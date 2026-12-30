@@ -27,8 +27,8 @@ public class ReproducibilityTests
     public void KnownRunMatchesItsRecordedFingerprint()
     {
         var sim = new Simulator(TestWorlds.Theater, 1);
-        sim.Run(30 * 24);
-        Assert.Equal("GOLDEN", sim.StateHash().ToString("X16"));
+        sim.Run(90 * 24);
+        Assert.Equal("39AF3AC6A0A01F13", sim.StateHash().ToString("X16"));
     }
 
     [Fact]
@@ -78,26 +78,60 @@ public class ReproducibilityTests
         Assert.All(rolls.GroupBy(r => r), g => Assert.InRange(g.Count(), 2500, 3200));
     }
 
-    /// <summary>Floating point can differ between processors and compilers, so none is allowed.</summary>
+    /// <summary>
+    /// Floating point can differ between processors and compilers, so none is allowed. This reads
+    /// the compiled instructions, because a value can exist without any variable declaring it.
+    /// </summary>
     [Fact]
     public void SimulationUsesNoFloatingPoint()
     {
-        var assembly = typeof(Simulator).Assembly;
-        Type[] banned = [typeof(float), typeof(double), typeof(Half)];
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly;
         var found = new List<string>();
-        foreach (var type in assembly.GetTypes())
+        int checkedMethods = 0;
+        foreach (var type in typeof(Simulator).Assembly.GetTypes())
         {
-            found.AddRange(type.GetFields(all).Where(f => banned.Contains(f.FieldType)).Select(f => $"{type.Name}.{f.Name}"));
+            found.AddRange(type.GetFields(all).Where(f => IsFloating(f.FieldType)).Select(f => $"{type.Name}.{f.Name}"));
             foreach (var method in type.GetMethods(all).Cast<MethodBase>().Concat(type.GetConstructors(all)))
             {
-                var used = method.GetParameters().Select(p => p.ParameterType);
-                if (method is MethodInfo info) used = used.Append(info.ReturnType);
-                if (method.GetMethodBody() is { } body) used = used.Concat(body.LocalVariables.Select(l => l.LocalType));
-                if (used.Any(banned.Contains)) found.Add($"{type.Name}.{method.Name}");
+                checkedMethods++;
+                if (Instructions.UseFloatingPoint(method)) found.Add($"{type.Name}.{method.Name}");
             }
         }
         Assert.Empty(found);
+        Assert.True(checkedMethods > 500);
+    }
+
+    [Fact]
+    public void TheFloatingPointCheckNoticesHiddenArithmetic()
+    {
+        static long Hidden(long value, long bps) => (long)(value * (bps / 10_000.0));
+        static long Whole(long value, long bps) => value * bps / 10_000;
+        Assert.True(Instructions.UseFloatingPoint(((Func<long, long, long>)Hidden).Method));
+        Assert.False(Instructions.UseFloatingPoint(((Func<long, long, long>)Whole).Method));
+    }
+
+    internal static bool IsFloating(Type type) =>
+        type == typeof(float) || type == typeof(double) || type == typeof(Half) || type == typeof(decimal) ||
+        type.HasElementType && IsFloating(type.GetElementType()!) || type.IsGenericType && type.GetGenericArguments().Any(IsFloating);
+
+    /// <summary>Outside code may look at the world but must not be able to change it unrecorded.</summary>
+    [Fact]
+    public void TheWorldCannotBeChangedFromOutside()
+    {
+        Type[] state = [typeof(World), typeof(Country), typeof(Region), typeof(Connection), typeof(Formation), typeof(Order), typeof(Battle), typeof(Events.SimEvent), typeof(Events.EventLog)];
+        var open = new List<string>();
+        foreach (var type in state)
+        {
+            foreach (var p in type.GetProperties())
+            {
+                bool mutable = p.PropertyType.IsArray || p.PropertyType.IsGenericType && p.PropertyType.GetGenericTypeDefinition() == typeof(List<>);
+                bool settable = p.SetMethod is { IsPublic: true } set &&
+                    !set.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(System.Runtime.CompilerServices.IsExternalInit));
+                if (mutable || settable) open.Add($"{type.Name}.{p.Name}");
+            }
+            open.AddRange(type.GetFields().Where(f => !f.IsLiteral && !f.IsInitOnly).Select(f => $"{type.Name}.{f.Name}"));
+        }
+        Assert.Empty(open);
     }
 
     [Fact]

@@ -20,7 +20,7 @@ public class WarfareTests
         for (var e = capture; ; e = events[e.CausedBy[0]])
         {
             chain.Add(e.Kind);
-            if (e.CausedBy.Length == 0) break;
+            if (e.CausedBy.Count == 0) break;
         }
         Assert.Equal([EventKind.RegionCaptured, EventKind.BattleWon, EventKind.BattleBegan, EventKind.AttackOrdered, EventKind.StanceChanged], chain);
     }

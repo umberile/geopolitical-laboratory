@@ -143,10 +143,12 @@ internal static class LogisticsSystem
     private static void UpdateStatus(World w, Formation f)
     {
         int days = Math.Min(f.FuelDays, f.AmmoDays);
+        // Leaving a crisis takes a clear margin, so the status does not flicker around the line.
+        int critical = f.Supply == SupplyStatus.Critical ? 10_000 : 7500;
         var status = !f.Connected ? SupplyStatus.CutOff
             : days >= 25_000 ? SupplyStatus.Full
             : days >= 15_000 ? SupplyStatus.Adequate
-            : days >= 7500 ? SupplyStatus.Strained
+            : days >= critical ? SupplyStatus.Strained
             : SupplyStatus.Critical;
         var before = f.Supply;
         if (status == before) return;
@@ -170,7 +172,7 @@ internal static class LogisticsSystem
                     new EventCause("Stocks on hand", $"Combat supply for {Days(f.FuelDays)} days of fuel and {Days(f.AmmoDays)} of ammunition.", 6000),
                 ],
                 Changes = [new(f.Def.ShortName, "Supply", Label(before), Label(status))],
-                CausedBy = status == SupplyStatus.CutOff && w.LastControlEvent.Max() is var cut and >= 0 ? [cut] : [],
+                CausedBy = status == SupplyStatus.CutOff && LastLossAroundPocket(w, f) is var cut and >= 0 ? [cut] : [],
             });
         }
         else if (wasBad && !isBad)
@@ -180,10 +182,31 @@ internal static class LogisticsSystem
                 Id = w.Events.NextId, Tick = w.Tick, Kind = EventKind.SupplyRecovered, Importance = 1,
                 Headline = $"{f.Name} is resupplied",
                 Countries = [f.Country], Regions = [f.Location], Formations = [f.Index],
-                Causes = [new EventCause("Deliveries resumed", $"{Fx.Percent(f.LastDelivery)} of the requested tonnage arrived.", Fx.One)],
+                Causes =
+                [
+                    before == SupplyStatus.CutOff
+                        ? new EventCause("Deliveries resumed", $"A route back to a depot was open again. {Fx.Percent(f.LastDelivery)} of the requested tonnage arrived.", Fx.One)
+                        : new EventCause("Stocks rebuilt", $"Combat supply rose to {Days(f.FuelDays)} days of fuel and {Days(f.AmmoDays)} of ammunition.", Fx.One),
+                ],
                 Changes = [new(f.Def.ShortName, "Supply", Label(before), Label(status))],
             });
         }
+    }
+
+    /// <summary>The latest change of control on the edge of the isolated area, or -1.</summary>
+    private static int LastLossAroundPocket(World w, Formation f)
+    {
+        var (inside, _) = PathFinder.Explore(w, [f.Location], (_, link) => w.CanEnterFreely(f.Country, link.Region) ? 1 : -1);
+        int latest = -1;
+        foreach (var r in w.Regions)
+        {
+            if (inside[r.Index] == PathFinder.Unreachable) continue;
+            foreach (var link in r.Links)
+            {
+                if (!w.CanEnterFreely(f.Country, link.Region)) latest = Math.Max(latest, w.LastControlEvent[link.Region]);
+            }
+        }
+        return latest;
     }
 
     private static string Label(SupplyStatus s) => s == SupplyStatus.CutOff ? "Cut off" : s.ToString();

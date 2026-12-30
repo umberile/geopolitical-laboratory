@@ -41,12 +41,14 @@ internal static class WithdrawalSystem
             Causes = causes,
             Changes =
             [
-                new(f.Def.ShortName, "Orders", "Defend " + w.Regions[f.Location].Name, "Withdraw to " + w.Regions[refuge].Name),
+                new(f.Def.ShortName, "Orders", f.Order.Kind.ToString(), "Withdraw to " + w.Regions[refuge].Name),
                 new(f.Def.ShortName, "Morale", Fx.Percent(moraleBefore), Fx.Percent(f.Morale)),
             ],
             CausedBy = causedBy.Where(e => e >= 0).ToArray(),
         });
         Orders.Issue(w, f, OrderKind.Retreat, refuge, $"Withdrawing to {w.Regions[refuge].Name}. {causes[0].Factor}: {causes[0].Detail}", id);
+        // The refuge is always next door. Path finding would fail once this region is in enemy hands.
+        f.NextRegion = refuge;
         return id;
     }
 
@@ -65,8 +67,8 @@ internal static class WithdrawalSystem
         });
         w.Countries[f.Country].Casualties += f.Personnel;
         f.Personnel = 0;
-        Array.Clear(f.Equipment);
-        Array.Clear(f.Damaged);
+        f.Equipment.Fill(0);
+        f.Damaged.Fill(0);
         f.Fuel = f.Ammo = 0;
         f.Organization = 0;
         f.InBattle = false;
@@ -75,12 +77,21 @@ internal static class WithdrawalSystem
         return id;
     }
 
-    /// <summary>Re-routes retreating formations whose refuge has been taken.</summary>
+    /// <summary>
+    /// Re-routes retreats whose refuge has been taken, and moves out formations left on land that
+    /// has passed to a country they may not stand beside, even if the two are not at war.
+    /// </summary>
     public static void Step(World w)
     {
         foreach (var f in w.Formations)
         {
-            if (f.Destroyed || !f.Retreating || w.CanEnterFreely(f.Country, f.Order.Target)) continue;
+            if (f.Destroyed) continue;
+            if (!f.Retreating)
+            {
+                if (!w.CanEnterFreely(f.Country, f.Location)) Expel(w, f);
+                continue;
+            }
+            if (w.CanEnterFreely(f.Country, f.Order.Target)) continue;
             string lost = w.Regions[f.Order.Target].Name;
             int refuge = FindRefuge(w, f);
             var cause = new EventCause("Route cut", $"{lost} was no longer in friendly hands.", 15_000);
@@ -88,5 +99,16 @@ internal static class WithdrawalSystem
             else if (!w.CanEnterFreely(f.Country, f.Location)) Destroy(w, f, "is cut off and surrenders", [cause], [f.Order.EventId]);
             else Orders.Issue(w, f, OrderKind.Hold, -1, $"Encircled in {w.Regions[f.Location].Name}. {cause.Detail}", f.Order.EventId);
         }
+    }
+
+    private static void Expel(World w, Formation f)
+    {
+        var region = w.Regions[f.Location];
+        string holder = w.Countries[region.Controller].Name;
+        var cause = new EventCause("Region changed hands", $"{region.Name} passed to {holder}, which gives this formation no right to stay.", 15_000);
+        int refuge = FindRefuge(w, f);
+        int[] causedBy = [w.LastControlEvent[f.Location]];
+        if (refuge >= 0) Retreat(w, f, refuge, [cause], causedBy);
+        else Destroy(w, f, w.Hostile(f.Country, region.Controller) ? "is cut off and surrenders" : "is interned", [cause], causedBy);
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using GeoLab.Simulation.Core;
 using GeoLab.Simulation.Events;
 using GeoLab.Simulation.Scenario;
@@ -12,7 +13,7 @@ public sealed class Region(int index, RegionDef def)
     public RegionDef Def { get; } = def;
     public string Name => Def.Name;
     public int Owner { get; init; }
-    public Link[] Links { get; internal set; } = [];
+    public ImmutableArray<Link> Links { get; internal set; } = [];
 
     public int Controller { get; internal set; }
     public int Infrastructure { get; internal set; } = def.Infrastructure;
@@ -45,11 +46,10 @@ public sealed class Country(int index, CountryDef def, int regionCount)
     public long Fuel { get; internal set; } = def.FuelStock * 1000;
     public long Ammo { get; internal set; } = def.AmmoStock * 1000;
     public int Manpower { get; internal set; } = def.ManpowerStock;
-    public int[] EquipmentStock { get; } = def.EquipmentStock.ToArray();
+    public Ledger<int> EquipmentStock { get; } = new(def.EquipmentStock.ToArray());
     /// <summary>Hundredths of an item carried over between days.</summary>
     internal int[] EquipmentRemainder { get; } = new int[3];
     internal int InitialIndustry { get; set; }
-    internal int InitialRegions { get; set; }
     internal long InitialPersonnel { get; set; }
 
     // Decisions.
@@ -61,15 +61,25 @@ public sealed class Country(int index, CountryDef def, int regionCount)
     public int PerceivedRatio { get; internal set; } = Fx.One;
 
     // What this country believes, which may be wrong.
-    public long[] EnemyEstimate { get; } = new long[regionCount];
-    public long[] EstimateTick { get; } = new long[regionCount];
+    public Ledger<long> EnemyEstimate { get; } = new(regionCount);
+    /// <summary>When each estimate was made, or -1 for regions that are not hostile.</summary>
+    public Ledger<long> EstimateTick { get; } = Never(regionCount);
+    /// <summary>When an attack on each region last failed, or -1. Commands grow wary of repeating it.</summary>
+    public Ledger<long> SetbackTick { get; } = Never(regionCount);
     /// <summary>How well its own supply network reaches each region.</summary>
-    public int[] SupplyReach { get; } = new int[regionCount];
+    public Ledger<int> SupplyReach { get; } = new(regionCount);
 
     // Totals.
     public long Casualties { get; internal set; }
     public long CasualtiesYesterday { get; internal set; }
     internal long CasualtiesAtLastReview { get; set; }
+
+    private static Ledger<long> Never(int count)
+    {
+        var ledger = new Ledger<long>(count);
+        ledger.Fill(-1);
+        return ledger;
+    }
 }
 
 public sealed class Order
@@ -99,8 +109,8 @@ public sealed class Formation(int index, FormationDef def, TemplateDef template,
     public bool InBattle { get; internal set; }
 
     public int Personnel { get; internal set; }
-    public int[] Equipment { get; } = new int[3];
-    public int[] Damaged { get; } = new int[3];
+    public Ledger<int> Equipment { get; } = new(3);
+    public Ledger<int> Damaged { get; } = new(3);
     /// <summary>Fractional losses carried between hours, in 1/10,000 of an item or person.</summary>
     internal long[] LossRemainder { get; } = new long[4];
 
@@ -148,10 +158,19 @@ public sealed class Battle
     public int AttackerLosses { get; internal set; }
     public int DefenderLosses { get; internal set; }
     /// <summary>Average combat modifiers in the last hour, indexed by <see cref="Systems.CombatFactor"/>.</summary>
-    public int[] AttackFactors { get; internal set; } = [];
-    public int[] DefenseFactors { get; internal set; } = [];
-    public List<int> Attackers { get; } = [];
-    public List<int> Defenders { get; } = [];
+    public IReadOnlyList<int> AttackFactors { get; internal set; } = [];
+    public IReadOnlyList<int> DefenseFactors { get; internal set; } = [];
+    /// <summary>Formations fighting now.</summary>
+    public IReadOnlyList<int> Attackers { get; internal set; } = [];
+    public IReadOnlyList<int> Defenders { get; internal set; } = [];
+    /// <summary>Everyone who has taken part, in order of arrival.</summary>
+    internal List<int> AllAttackers { get; } = [];
+    internal List<int> AllDefenders { get; } = [];
+    // Totals over every hour, so the result can be explained by the whole battle and not its last hour.
+    internal long AttackPowerSum { get; set; }
+    internal long DefensePowerSum { get; set; }
+    internal long[] AttackFactorSum { get; } = new long[Systems.CombatModel.FactorCount];
+    internal long[] DefenseFactorSum { get; } = new long[Systems.CombatModel.FactorCount];
     /// <summary>Retreats and losses that decided the battle.</summary>
     internal List<int> OutcomeEvents { get; } = [];
     /// <summary>Why attackers gave up, one entry per formation that did.</summary>
@@ -165,23 +184,26 @@ public sealed class World
     public required ScenarioFile Scenario { get; init; }
     public required ulong Seed { get; init; }
     public required DeterministicRandom Random { get; init; }
-    public required Country[] Countries { get; init; }
-    public required Region[] Regions { get; init; }
-    public required Connection[] Connections { get; init; }
-    public required Formation[] Formations { get; init; }
-    public required bool[,] AtWar { get; init; }
-    public required bool[,] Allied { get; init; }
+    public required ImmutableArray<Country> Countries { get; init; }
+    public required ImmutableArray<Region> Regions { get; init; }
+    public required ImmutableArray<Connection> Connections { get; init; }
+    public required ImmutableArray<Formation> Formations { get; init; }
+    internal bool[,] AtWar { get; init; } = new bool[0, 0];
+    internal bool[,] Allied { get; init; } = new bool[0, 0];
 
     /// <summary>Hours since the scenario started.</summary>
     public long Tick { get; internal set; }
-    public List<Battle> Battles { get; } = [];
+    public IReadOnlyList<Battle> Battles => Ongoing;
+    internal List<Battle> Ongoing { get; } = [];
     public EventLog Events { get; } = new();
     internal int NextBattleId { get; set; }
     /// <summary>The event that last changed control of each region, or -1.</summary>
     internal int[] LastControlEvent { get; init; } = [];
+    /// <summary>When each region last changed hands, or -1.</summary>
+    internal long[] LastControlTick { get; init; } = [];
 
     public RulesDef Rules => Scenario.Rules;
-    public DateTime Now => Scenario.Start.AddHours(Tick);
+    public DateTime Now => Scenario.Start.AddTicks(Tick * TimeSpan.TicksPerHour);
 
     public bool Friendly(int a, int b) => a == b || Allied[a, b];
     public bool Hostile(int a, int b) => AtWar[a, b];
@@ -227,7 +249,7 @@ public sealed class World
 
     public Battle? BattleIn(int region)
     {
-        foreach (var b in Battles) if (b.Region == region) return b;
+        foreach (var b in Ongoing) if (b.Region == region) return b;
         return null;
     }
 }

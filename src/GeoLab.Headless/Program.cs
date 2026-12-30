@@ -54,7 +54,7 @@ static int Run(ScenarioFile scenario, Options o)
         if (!o.Why) continue;
         foreach (var c in e.Causes) Console.WriteLine($"                      because  {c.Factor}: {c.Detail}");
         foreach (var c in e.Changes) Console.WriteLine($"                      result   {c.Entity}, {c.Property}: {c.From} -> {c.To}");
-        if (e.CausedBy.Length > 0) Console.WriteLine($"                      follows  {string.Join(", ", e.CausedBy.Select(i => "#" + i))}");
+        if (e.CausedBy.Count > 0) Console.WriteLine($"                      follows  {string.Join(", ", e.CausedBy.Select(i => "#" + i))}");
     }
     Console.WriteLine();
     Console.WriteLine($"{scenario.Name} after {o.Days} days, seed {o.Seed}");
@@ -88,6 +88,7 @@ static int Verify(ScenarioFile scenario, Options o)
             Console.WriteLine($"DIFFERENT at hour {hour}.");
             return 1;
         }
+        if (hour == o.Days * 24) break;
         first.Step();
         second.Step();
     }

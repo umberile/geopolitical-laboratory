@@ -31,6 +31,7 @@ public class IntegrityTests
                 Assert.InRange(f.Ammo, 0, f.AmmoCapacity);
                 Assert.True(w.CanEnterFreely(f.Country, f.Location) || f.Retreating,
                     $"{f.Name} is in enemy-held {w.Regions[f.Location].Name} with order {f.Order.Kind} at hour {hour}.");
+                Assert.True(!f.Retreating || f.NextRegion >= 0, $"{f.Name} is ordered to retreat but has nowhere to go at hour {hour}.");
                 int[] authorized = f.Template.Equipment.ToArray();
                 for (int i = 0; i < 3; i++)
                 {
@@ -73,7 +74,7 @@ public class IntegrityTests
             Assert.NotEmpty(e.Causes);
             Assert.All(e.Causes, c => Assert.True(c.Factor.Length > 0 && c.Detail.Length > 0));
             Assert.All(e.CausedBy, cause => Assert.InRange(cause, 0, e.Id - 1));
-            Assert.True(e.Countries.Length > 0);
+            Assert.True(e.Countries.Count > 0);
             if (e.Kind is EventKind.FormationRetreated or EventKind.FormationDestroyed or EventKind.RegionCaptured or EventKind.RegionLiberated)
             {
                 Assert.NotEmpty(e.Formations);

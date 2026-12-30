@@ -40,7 +40,9 @@ internal static class StrategicAi
             }
         }
         long enemy = Fx.Mul(c.EnemyEstimate.Sum(), w.Rules.AssumedEnemyCondition);
-        c.PerceivedRatio = Fx.Ratio(own + Fx.Mul(allied, c.AllianceCommitment), enemy);
+        // Leaders weigh new reports against what they already believed, so one bad estimate changes little.
+        int reported = Math.Min(100_000, Fx.Ratio(own + Fx.Mul(allied, c.AllianceCommitment), enemy));
+        c.PerceivedRatio = c.Stance == Stance.AtPeace ? reported : (c.PerceivedRatio * 3 + reported) / 4;
         int averageOrganization = active == 0 ? 0 : (int)(organization / active);
         int fuelDays = Fx.Ratio(c.Fuel, dailyFuel), ammoDays = Fx.Ratio(c.Ammo, dailyAmmo);
         int stockDays = Math.Min(fuelDays, ammoDays);
@@ -48,11 +50,12 @@ internal static class StrategicAi
         // Bold leaders attack at worse odds. A country already attacking accepts slightly more risk.
         int wanted = 16_000 - Fx.Lerp(0, 10_000, c.Aggression) - (c.Stance == Stance.Offensive ? 1000 : 0);
         bool offensive = c.PerceivedRatio >= wanted;
-        bool limited = c.PerceivedRatio >= wanted * 3 / 4;
+        int wantedLocally = wanted * 3 / 4 - (c.Stance == Stance.Limited ? 1000 : 0);
+        bool limited = c.PerceivedRatio >= wantedLocally;
 
         var causes = new List<EventCause>
         {
-            new("Balance of forces", $"Believed to be {Fx.Times(c.PerceivedRatio)} to 1. This leadership wants {Fx.Times(wanted)} to 1 to attack.", 8000),
+            new("Balance of forces", $"Believed to be {Fx.Times(c.PerceivedRatio)} to 1. This leadership wants {Fx.Times(wanted)} for an offensive and {Fx.Times(wantedLocally)} for local attacks.", 8000),
         };
         Stance stance = offensive ? Stance.Offensive : limited ? Stance.Limited : Stance.Defensive;
         void Restrain(bool when, Stance most, string factor, string detail)
@@ -63,11 +66,12 @@ internal static class StrategicAi
         }
         // Resuming takes a clear margin, so policy does not flicker around a threshold.
         int margin = c.Stance >= Stance.Limited ? 0 : 700;
+        int offensiveMargin = c.Stance == Stance.Offensive ? 0 : 700;
         Restrain(active == 0, Stance.Defensive, "No forces left", "Every formation has been lost.");
         Restrain(stockDays < 20_000 + margin * 10, Stance.Defensive, "National stocks low", $"Reserves would last {Fx.Times(stockDays)} days of full combat.");
         Restrain(c.WarSupport < 3000 + margin, Stance.Defensive, "Public support failing", $"War support is {Fx.Percent(c.WarSupport)}.");
-        Restrain(c.WarSupport < 4500 + margin, Stance.Limited, "Public support weak", $"War support is {Fx.Percent(c.WarSupport)}.");
-        Restrain(averageOrganization < 5000 + margin, Stance.Limited, "Army worn down", $"Average organization is {Fx.Percent(averageOrganization)}.");
+        Restrain(c.WarSupport < 4500 + offensiveMargin, Stance.Limited, "Public support weak", $"War support is {Fx.Percent(c.WarSupport)}.");
+        Restrain(averageOrganization < 5000 + offensiveMargin, Stance.Limited, "Army worn down", $"Average organization is {Fx.Percent(averageOrganization)}.");
 
         SetStance(w, c, stance, CombatModel.Strongest(causes, 4));
         ChooseObjective(w, c);
@@ -124,6 +128,23 @@ internal static class StrategicAi
         int before = c.Objective;
         c.Objective = best;
         if (best < 0) return;
+        // Name the change that prompted this, but only where there clearly was one.
+        int prompt = -1;
+        EventCause? change = null;
+        if (w.Regions[best].Owner == c.Index && w.LastControlEvent[best] >= 0)
+        {
+            prompt = w.LastControlEvent[best];
+            change = new EventCause("Homeland lost", $"{w.Regions[best].Name} had fallen into enemy hands.", 8000);
+        }
+        else if (before >= 0 && !w.Hostile(c.Index, w.Regions[before].Controller))
+        {
+            prompt = w.LastControlEvent[before];
+            change = new EventCause("Previous goal settled", $"{w.Regions[before].Name} was no longer in enemy hands.", 8000);
+        }
+        else if (before >= 0)
+        {
+            change = new EventCause("Better prospects", $"The way there looked easier than the way to {w.Regions[before].Name}.", 8000);
+        }
         c.ObjectiveEvent = w.Events.Add(new SimEvent
         {
             Id = w.Events.NextId, Tick = w.Tick, Kind = EventKind.ObjectiveChosen, Importance = 1,
@@ -133,9 +154,10 @@ internal static class StrategicAi
             [
                 new EventCause("Strategic value", why, Fx.One),
                 new EventCause("Within reach", $"The road there is about {distance[best] / 100} km after allowing for terrain and defenders.", 6000),
+                .. change is null ? Array.Empty<EventCause>() : [change],
             ],
             Changes = [new(c.Name, "Objective", before < 0 ? "None" : w.Regions[before].Name, w.Regions[best].Name)],
-            CausedBy = before >= 0 && w.LastControlEvent[before] >= 0 ? [w.LastControlEvent[before]] : [],
+            CausedBy = prompt >= 0 ? [prompt] : [],
         });
     }
 

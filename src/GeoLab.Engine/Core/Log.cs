@@ -5,12 +5,16 @@ public static class Log
 {
     private static StreamWriter? _file;
 
+    /// <summary>Where the log is, or null if no file could be opened.</summary>
+    public static string? FilePath { get; private set; }
+
     public static void Open(string path)
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             _file = new StreamWriter(path, append: false) { AutoFlush = true };
+            FilePath = path;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

@@ -44,6 +44,15 @@ public sealed record RulesDef
     public int FatigueRest { get; init; } = 45;
     public int FatigueHold { get; init; } = 18;
 
+    // Wear per hour, and what repair crews win back.
+    public int ReadinessCombat { get; init; } = 20;
+    public int ReadinessMove { get; init; } = 6;
+    public int ReadinessRecovery { get; init; } = 6;
+    public int MaintenanceCombat { get; init; } = 10;
+    public int MaintenanceMove { get; init; } = 6;
+    public int MaintenanceRest { get; init; } = 12;
+    public int MaintenanceHold { get; init; } = 4;
+
     // Logistics.
     /// <summary>Reach lost per 10 km of supply line at full infrastructure.</summary>
     public int ReachLossPer10Km { get; init; } = 200;
@@ -55,6 +64,8 @@ public sealed record RulesDef
     // Command.
     /// <summary>Combat condition a command assumes for enemies, whose real state it cannot see.</summary>
     public int AssumedEnemyCondition { get; init; } = 7000;
+    /// <summary>Extra odds a command wants right after a failed attack on the same region. Fades over ten days.</summary>
+    public int SetbackCaution { get; init; } = 4000;
     /// <summary>Formations of one country a command will gather in one region.</summary>
     public int StackLimit { get; init; } = 4;
     public int MaxAttacksPerCountry { get; init; } = 2;

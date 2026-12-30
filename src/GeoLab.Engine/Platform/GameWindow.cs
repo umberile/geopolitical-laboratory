@@ -11,31 +11,38 @@ namespace GeoLab.Engine.Platform;
 public interface IGame
 {
     /// <summary>
-    /// Runs a fixed number of times per second, whatever the frame rate. Use it for anything that
-    /// moves with time, reading only held keys: a frame may contain several updates or none.
+    /// Runs a fixed number of times per second, whatever the frame rate. A frame may contain several
+    /// updates or none, so this never sees input.
     /// </summary>
-    void Update(float seconds, Input input);
-    /// <summary>Runs once per frame. Clicks, key presses and wheel movement are handled here.</summary>
-    void Draw(Canvas canvas, Input input);
+    void Update(float seconds);
+    /// <summary>
+    /// Runs once per frame. Input is handled here, along with purely visual motion, which uses the
+    /// real time since the last frame.
+    /// </summary>
+    void Draw(Canvas canvas, Input input, float seconds);
 }
 
 /// <summary>Owns the window and the main loop.</summary>
 public sealed unsafe class GameWindow : IDisposable
 {
     public const int UpdatesPerSecond = 60;
+    /// <summary>Layouts can rely on at least this much space, in logical units.</summary>
+    public static readonly Vector2 MinimumSize = new(1024, 640);
 
     private readonly SDL_Window* _window;
     private readonly SDL_Renderer* _renderer;
     private readonly FixedStepClock _clock = new(1.0 / UpdatesPerSecond);
     private string? _screenshotPath;
+    private Action<string>? _screenshotDone;
     private bool _open = true;
 
     public GameWindow(string title, int width, int height)
     {
         if (!SDL_Init(SDL_InitFlags.SDL_INIT_VIDEO)) throw Failure("SDL could not start");
-        _window = SDL_CreateWindow(title, width, height, SDL_WindowFlags.SDL_WINDOW_RESIZABLE | SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY);
+        var (wide, high) = FitToDisplay(width, height);
+        _window = SDL_CreateWindow(title, wide, high, SDL_WindowFlags.SDL_WINDOW_RESIZABLE | SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY);
         if (_window == null) throw Failure("The window could not be opened");
-        SDL_SetWindowMinimumSize(_window, 1024, 640);
+        SDL_SetWindowMinimumSize(_window, (int)MinimumSize.X, (int)MinimumSize.Y);
         _renderer = SDL_CreateRenderer(_window, (byte*)null);
         if (_renderer == null) throw Failure("No renderer is available");
         SDL_SetRenderVSync(_renderer, 1);
@@ -53,7 +60,11 @@ public sealed unsafe class GameWindow : IDisposable
     public void Close() => _open = false;
 
     /// <summary>Saves the next completed frame as a PNG file.</summary>
-    public void SaveScreenshot(string path) => _screenshotPath = path;
+    public void SaveScreenshot(string path, Action<string>? done = null)
+    {
+        _screenshotPath = path;
+        _screenshotDone = done;
+    }
 
     public void ToggleFullscreen()
     {
@@ -74,10 +85,10 @@ public sealed unsafe class GameWindow : IDisposable
             PumpEvents();
             MeasureWindow();
             int steps = _clock.Advance(elapsed);
-            for (int i = 0; i < steps; i++) game.Update((float)_clock.StepSeconds, Input);
+            for (int i = 0; i < steps; i++) game.Update((float)_clock.StepSeconds);
 
             Canvas.Begin();
-            game.Draw(Canvas, Input);
+            game.Draw(Canvas, Input, (float)Math.Min(elapsed, 0.25));
             Canvas.Flush();
             FrameTimes.Add(Stopwatch.GetElapsedTime(now).TotalMilliseconds);
             if (_screenshotPath is not null) Capture();
@@ -90,9 +101,24 @@ public sealed unsafe class GameWindow : IDisposable
     {
         int width, height;
         SDL_GetRenderOutputSize(_renderer, &width, &height);
+        if (width <= 0 || height <= 0) return; // Minimized. Keep the last size.
         float scale = SDL_GetWindowDisplayScale(_window);
-        Canvas.Scale = scale > 0 ? scale : 1;
+        // On a small window, shrink the interface a little so that the layout always fits.
+        Canvas.Scale = Math.Min(scale > 0 ? scale : 1, Math.Min(width / MinimumSize.X, height / MinimumSize.Y));
         Canvas.Size = new Vector2(width, height) / Canvas.Scale;
+    }
+
+    /// <summary>
+    /// Windows measures windows in physical pixels, so on a magnified display the requested size
+    /// grows to match, up to what the screen can show.
+    /// </summary>
+    private static (int Width, int Height) FitToDisplay(int width, int height)
+    {
+        var display = SDL_GetPrimaryDisplay();
+        float scale = Math.Max(1, SDL_GetDisplayContentScale(display));
+        SDL_Rect usable;
+        if (scale <= 1 || !SDL_GetDisplayUsableBounds(display, &usable)) return (width, height);
+        return (Math.Max(width, Math.Min((int)(width * scale), usable.w)), Math.Max(height, Math.Min((int)(height * scale), usable.h)));
     }
 
     private Vector2 ToLogical(float x, float y) => new Vector2(x, y) * SDL_GetWindowPixelDensity(_window) / Canvas.Scale;
@@ -110,6 +136,11 @@ public sealed unsafe class GameWindow : IDisposable
                 case SDL_EventType.SDL_EVENT_WINDOW_FOCUS_LOST:
                     Input.Reset();
                     break;
+                case SDL_EventType.SDL_EVENT_RENDER_DEVICE_RESET:
+                    Canvas.RestoreAtlas();
+                    break;
+                case SDL_EventType.SDL_EVENT_RENDER_DEVICE_LOST:
+                    throw new InvalidOperationException("The graphics device was lost and could not be recovered.");
                 case SDL_EventType.SDL_EVENT_KEY_DOWN:
                     if (!e.key.repeat) Input.KeyDown(Translate(e.key.scancode));
                     break;
@@ -123,7 +154,8 @@ public sealed unsafe class GameWindow : IDisposable
                 case SDL_EventType.SDL_EVENT_MOUSE_BUTTON_UP:
                     Input.MoveTo(ToLogical(e.button.x, e.button.y));
                     if (e.button.button is >= 1 and <= 3) Input.Button((MouseButton)(e.button.button - 1), e.button.down);
-                    break;
+                    // One button change per frame, so the game sees each at its true position. The rest waits.
+                    return;
                 case SDL_EventType.SDL_EVENT_MOUSE_WHEEL:
                     Input.Scroll(e.wheel.y);
                     break;
@@ -169,14 +201,14 @@ public sealed unsafe class GameWindow : IDisposable
         var surface = SDL_RenderReadPixels(_renderer, null);
         if (surface == null)
         {
-            Log.Warn($"Screenshot failed: {SDL_GetError()}");
+            Report($"Screenshot failed: {SDL_GetError()}", failed: true);
             return;
         }
         var converted = SDL_ConvertSurface(surface, SDL_PixelFormat.SDL_PIXELFORMAT_RGB24);
         SDL_DestroySurface(surface);
         if (converted == null)
         {
-            Log.Warn($"Screenshot failed: {SDL_GetError()}");
+            Report($"Screenshot failed: {SDL_GetError()}", failed: true);
             return;
         }
         int width = converted->w, height = converted->h;
@@ -190,12 +222,19 @@ public sealed unsafe class GameWindow : IDisposable
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
             PngWriter.Write(path, width, height, rgb);
-            Log.Info($"Screenshot saved to {path}");
+            Report($"Screenshot saved to {path}", failed: false);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Log.Warn($"Screenshot failed: {e.Message}");
+            Report($"Screenshot failed: {e.Message}", failed: true);
         }
+    }
+
+    private void Report(string message, bool failed)
+    {
+        if (failed) Log.Warn(message);
+        else Log.Info(message);
+        _screenshotDone?.Invoke(message);
     }
 
     private static InvalidOperationException Failure(string what) => new($"{what}: {SDL_GetError()}");

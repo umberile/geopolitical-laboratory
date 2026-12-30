@@ -11,9 +11,17 @@ internal static class RecoverySystem
         var rules = w.Rules;
         foreach (var f in w.Formations)
         {
-            if (f.Destroyed || f.InBattle) continue;
+            if (f.Destroyed) continue;
+            if (f.InBattle)
+            {
+                f.Readiness = Fx.Clamp(f.Readiness - rules.ReadinessCombat);
+                f.Maintenance = Fx.Clamp(f.Maintenance - rules.MaintenanceCombat);
+                continue;
+            }
             if (f.NextRegion >= 0)
             {
+                f.Readiness = Fx.Clamp(f.Readiness - rules.ReadinessMove);
+                f.Maintenance = Fx.Clamp(f.Maintenance - rules.MaintenanceMove);
                 f.Fatigue = Fx.Clamp(f.Fatigue + rules.FatigueMove);
                 continue;
             }
@@ -39,7 +47,12 @@ internal static class RecoverySystem
 
             int baseline = (f.Training + w.Countries[f.Country].WarSupport) / 2 - (supply < 6000 ? 2500 : 0);
             f.Morale = Fx.Clamp(f.Morale + Math.Sign(baseline - f.Morale) * Math.Min(8, Math.Abs(baseline - f.Morale)));
-            if (supply >= 6000) f.Readiness = Math.Min(Fx.One, f.Readiness + 6);
+            // Without supplies, vehicles and weapons fall out of service faster than crews can restore them.
+            f.Readiness = Fx.Clamp(f.Readiness + (supply >= 6000 ? rules.ReadinessRecovery : -rules.ReadinessRecovery));
+            if (supply >= 6000 && f.Maintenance < f.Def.Maintenance)
+            {
+                f.Maintenance = Math.Min(f.Def.Maintenance, f.Maintenance + (resting ? rules.MaintenanceRest : rules.MaintenanceHold));
+            }
         }
 
         foreach (var r in w.Regions)

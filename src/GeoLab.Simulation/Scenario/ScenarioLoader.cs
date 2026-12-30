@@ -19,6 +19,7 @@ public static class ScenarioLoader
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
         WriteIndented = true,
+        RespectNullableAnnotations = true,
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
     };
 
@@ -29,6 +30,17 @@ public static class ScenarioLoader
         ScenarioFile? scenario;
         try
         {
+            // Check the version first. A newer file would otherwise fail on its first unfamiliar field.
+            using (var document = JsonDocument.Parse(json, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }))
+            {
+                var root = document.RootElement;
+                if (root.ValueKind != JsonValueKind.Object) throw new ScenarioException(["The file is not a scenario."]);
+                if (root.TryGetProperty("formatVersion", out var version) && version.ValueKind == JsonValueKind.Number &&
+                    version.TryGetInt32(out int number) && number != ScenarioFile.CurrentFormat)
+                {
+                    throw new ScenarioException([WrongFormat(number)]);
+                }
+            }
             scenario = JsonSerializer.Deserialize<ScenarioFile>(json, Options);
         }
         catch (JsonException e)
@@ -50,8 +62,15 @@ public static class ScenarioLoader
 
         if (s.FormatVersion != ScenarioFile.CurrentFormat)
         {
-            return [$"formatVersion is {s.FormatVersion}; this build reads {ScenarioFile.CurrentFormat}."];
+            return [WrongFormat(s.FormatVersion)];
         }
+
+        IEnumerable<object?>[] lists =
+        [
+            s.Countries, s.Alliances, s.Wars, s.Regions, s.Connections, s.Templates, s.Formations,
+            s.Countries.SelectMany(c => c?.Objectives ?? []), s.Alliances.SelectMany(a => a?.Members ?? []),
+        ];
+        if (lists.Any(l => l.Contains(null))) return ["A list in the scenario contains an empty (null) entry."];
 
         var countries = Ids(s.Countries.Select(c => c.Id), "country", problems);
         var regions = Ids(s.Regions.Select(r => r.Id), "region", problems);
@@ -126,7 +145,7 @@ public static class ScenarioLoader
             CheckRange(t.Personnel, 1, 200_000, $"template '{t.Id}' personnel");
             CheckRange(t.SpeedKmPerDay, 1, 1000, $"template '{t.Id}' speedKmPerDay");
             CheckRange(t.Quality, 1, 100_000, $"template '{t.Id}' quality");
-            CheckRange(t.CarriedDays, 1, 60, $"template '{t.Id}' carriedDays");
+            CheckRange(t.CarriedDays, 2, 60, $"template '{t.Id}' carriedDays");
             CheckRange(t.FuelIdle, 0, 20_000, $"template '{t.Id}' fuelIdle");
             CheckRange(t.FuelMoving, 0, 20_000, $"template '{t.Id}' fuelMoving");
             CheckRange(t.FuelCombat, 1, 20_000, $"template '{t.Id}' fuelCombat");
@@ -139,7 +158,7 @@ public static class ScenarioLoader
             Check(countries.Contains(f.Country), $"formation '{f.Id}' has unknown country '{f.Country}'.");
             Check(regions.Contains(f.Region), $"formation '{f.Id}' starts in unknown region '{f.Region}'.");
             Check(templates.Contains(f.Template), $"formation '{f.Id}' has unknown template '{f.Template}'.");
-            CheckFraction(f.Strength, $"formation '{f.Id}' strength");
+            CheckRange(f.Strength, 1000, Fx.One, $"formation '{f.Id}' strength");
             CheckFraction(f.Readiness, $"formation '{f.Id}' readiness");
             CheckFraction(f.Organization, $"formation '{f.Id}' organization");
             CheckFraction(f.Morale, $"formation '{f.Id}' morale");
@@ -166,15 +185,19 @@ public static class ScenarioLoader
     {
         foreach (var p in typeof(RulesDef).GetProperties().OrderBy(p => p.Name, StringComparer.Ordinal))
         {
-            if (p.GetValue(rules) is int value) range(value, 0, 1_000_000, $"rules.{Camel(p.Name)}");
+            // Factors multiply each other, so the limits keep the largest possible product in range.
+            int most = p.Name is "EquipmentAttack" or "EquipmentDefense" or "PersonnelAttack" or "PersonnelDefense" ? 10_000 : 100_000;
+            if (p.GetValue(rules) is int value) range(value, 0, most, $"rules.{Camel(p.Name)}");
             if (p.GetValue(rules) is int[] list)
             {
                 int expected = p.Name.StartsWith("Terrain", StringComparison.Ordinal) ? 6 : 3;
                 range(list.Length, expected, expected, $"rules.{Camel(p.Name)} length");
-                foreach (int v in list) range(v, 1, 1_000_000, $"rules.{Camel(p.Name)} entries");
+                foreach (int v in list) range(v, 1, most, $"rules.{Camel(p.Name)} entries");
             }
         }
     }
+
+    private static string WrongFormat(int version) => $"formatVersion is {version}; this build reads {ScenarioFile.CurrentFormat}.";
 
     private static string Camel(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 

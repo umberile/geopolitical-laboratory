@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace GeoLab.Engine.Graphics;
 
-/// <summary>A panning, zooming view of a flat world. It eases toward its target each update.</summary>
+/// <summary>A panning, zooming view of a flat world. It eases toward its target.</summary>
 public sealed class Camera2D
 {
     private Vector2 _targetCenter;
@@ -23,11 +23,23 @@ public sealed class Camera2D
     /// <summary>Frames the bounds immediately.</summary>
     public void Fit(float margin = 1.0f)
     {
+        Zoom = _targetZoom = SetLimits(margin);
+        Center = _targetCenter = Bounds.Center;
+    }
+
+    /// <summary>Keeps the current view but adapts the zoom range to a new viewport.</summary>
+    public void Resize(float margin = 1.0f)
+    {
+        SetLimits(margin);
+        _targetZoom = Math.Clamp(_targetZoom, MinZoom, MaxZoom);
+    }
+
+    private float SetLimits(float margin)
+    {
         float fit = Math.Min(Viewport.Width / Bounds.Width, Viewport.Height / Bounds.Height) * margin;
         MinZoom = fit * 0.7f;
         MaxZoom = fit * 8;
-        Zoom = _targetZoom = fit;
-        Center = _targetCenter = Bounds.Center;
+        return fit;
     }
 
     public void Pan(Vector2 screenDelta)
@@ -36,10 +48,12 @@ public sealed class Camera2D
         Clamp();
     }
 
-    /// <summary>Dragging moves the map with the pointer, without easing.</summary>
-    public void Drag(Vector2 screenDelta)
+    /// <summary>Dragging: keeps a point of the world under the pointer, without easing.</summary>
+    public void Hold(Vector2 world, Vector2 screen)
     {
-        Pan(screenDelta);
+        _targetZoom = Zoom;
+        _targetCenter = world - (screen - Viewport.Center) / Zoom;
+        Clamp();
         Center = _targetCenter;
     }
 

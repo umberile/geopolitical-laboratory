@@ -76,22 +76,36 @@ public static class CombatModel
         return Apply(BasePower(w, f, attacking: false), factors);
     }
 
-    /// <summary>Explains an outcome from the losing side's point of view, strongest cause first.</summary>
-    public static List<EventCause> ExplainLoss(Battle b, bool attackerLost)
+    /// <summary>Explains why one formation gave way, from the conditions in that hour.</summary>
+    public static List<EventCause> ExplainHour(Battle b) =>
+        Explain(b.AttackPower, b.DefensePower, b.DefenseFactors, b.AttackFactors, attackerLost: false, "In that hour");
+
+    /// <summary>
+    /// Explains how a battle ended, from its average over every hour. The last hour alone would
+    /// mostly describe the collapse, not what led to it.
+    /// </summary>
+    public static List<EventCause> ExplainBattle(Battle b, bool attackerLost)
     {
+        int[] attack = [.. b.AttackFactorSum.Select(s => (int)(s / b.Hours))];
+        int[] defense = [.. b.DefenseFactorSum.Select(s => (int)(s / b.Hours))];
+        return attackerLost
+            ? Explain(b.DefensePowerSum, b.AttackPowerSum, attack, defense, attackerLost, "Over the battle")
+            : Explain(b.AttackPowerSum, b.DefensePowerSum, defense, attack, attackerLost, "Over the battle");
+    }
+
+    private static List<EventCause> Explain(long enemyPower, long ownPower, IReadOnlyList<int> own, IReadOnlyList<int> enemy, bool attackerLost, string when)
+    {
+        var (loser, winner) = attackerLost ? ("attackers", "defenders") : ("defenders", "attackers");
         var causes = new List<EventCause>();
-        int against = attackerLost ? Fx.Ratio(b.DefensePower, b.AttackPower) : b.Ratio;
+        int against = Fx.Ratio(enemyPower, ownPower);
         if (against > 11_000)
         {
-            causes.Add(new EventCause("Overmatched",
-                $"The enemy brought {Fx.Times(against)} times the effective power.", Math.Min(against - Fx.One, 20_000)));
+            causes.Add(new EventCause("Overmatched", $"{when} the {winner} had {Fx.Times(against)} times the effective power of the {loser}.", Math.Min(against - Fx.One, 20_000)));
         }
-        int[] own = attackerLost ? b.AttackFactors : b.DefenseFactors;
-        int[] enemy = attackerLost ? b.DefenseFactors : b.AttackFactors;
-        for (int i = 0; i < own.Length; i++)
+        for (int i = 0; i < own.Count; i++)
         {
-            if (own[i] < 9200) causes.Add(new EventCause(Weakness((CombatFactor)i), $"Cut fighting power to {Fx.Percent(own[i])}.", Fx.One - own[i]));
-            if (enemy[i] > 10_800) causes.Add(new EventCause(Advantage((CombatFactor)i), $"Raised enemy power to {Fx.Percent(enemy[i])}.", enemy[i] - Fx.One));
+            if (own[i] < 9200) causes.Add(new EventCause(Weakness((CombatFactor)i), $"Cut the {loser}' power to {Fx.Percent(own[i])}.", Fx.One - own[i]));
+            if (enemy[i] > 10_800) causes.Add(new EventCause(Advantage((CombatFactor)i), $"Raised the {winner}' power to {Fx.Percent(enemy[i])}.", enemy[i] - Fx.One));
         }
         return Strongest(causes, 4);
     }

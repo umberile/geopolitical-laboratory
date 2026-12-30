@@ -147,6 +147,7 @@ internal static class MovementSystem
             CausedBy = new[] { f.Order.EventId, w.LastControlEvent[regionIndex] }.Where(e => e >= 0).Distinct().ToArray(),
         });
         w.LastControlEvent[regionIndex] = id;
+        w.LastControlTick[regionIndex] = w.Tick;
         Overrun(w, regionIndex, f, id);
     }
 
@@ -156,6 +157,7 @@ internal static class MovementSystem
         foreach (var f in w.Formations)
         {
             if (f.Destroyed || f.Location != region || !w.Hostile(f.Country, by.Country)) continue;
+            int before = f.Personnel, organization = f.Organization, items = f.Equipment.Sum() + f.Damaged.Sum();
             int lost = f.Personnel * 15 / 100;
             f.Personnel -= lost;
             w.Countries[f.Country].Casualties += lost;
@@ -165,7 +167,20 @@ internal static class MovementSystem
                 f.Damaged[i] = 0; // Vehicles awaiting repair are abandoned.
             }
             f.Organization = Fx.Clamp(f.Organization - 1500);
-            f.Order.EventId = captureEvent;
+            f.Order.EventId = w.Events.Add(new SimEvent
+            {
+                Id = w.Events.NextId, Tick = w.Tick, Kind = EventKind.FormationOverrun, Importance = 2,
+                Headline = $"{f.Name} is overrun leaving {w.Regions[region].Name}",
+                Countries = [f.Country, by.Country], Regions = [region], Formations = [f.Index, by.Index],
+                Causes = [new EventCause("Caught withdrawing", $"{by.Name} arrived before this formation had left.", Fx.One)],
+                Changes =
+                [
+                    new(f.Def.ShortName, "Personnel", Fx.Number(before), Fx.Number(f.Personnel)),
+                    new(f.Def.ShortName, "Equipment, including in repair", Fx.Number(items), Fx.Number(f.Equipment.Sum())),
+                    new(f.Def.ShortName, "Organization", Fx.Percent(organization), Fx.Percent(f.Organization)),
+                ],
+                CausedBy = [captureEvent],
+            });
             f.Order.Reason = $"Overrun by {by.Def.ShortName} while withdrawing. Lost {Fx.Number(lost)} personnel and a quarter of its equipment.";
         }
     }

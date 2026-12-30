@@ -8,7 +8,8 @@ namespace GeoLab.Simulation.Ai;
 /// <summary>
 /// The theater command of one country, every six hours. It rests tired formations, covers threatened
 /// sectors, launches attacks it believes will succeed, and concentrates on the national objective.
-/// It sees its own side exactly and the enemy only through intelligence estimates.
+/// It sees its own side exactly. Terrain, roads and fortifications are on the map for everyone, but
+/// enemy forces are known only through intelligence estimates.
 /// </summary>
 internal sealed class OperationalAi
 {
@@ -50,10 +51,22 @@ internal sealed class OperationalAi
         RestTired();
         LaunchAttacks();
         CoverThreatenedSectors();
+        RelieveOversizedGuards();
         Concentrate();
     }
 
-    private bool IsFree(Formation f) => !f.InBattle && f.Order.Kind == OrderKind.Hold;
+    /// <summary>Resting formations are left alone unless they are starving, when waiting only makes things worse.</summary>
+    private static bool IsFree(Formation f) =>
+        !f.InBattle && (f.Order.Kind == OrderKind.Hold || f.Order.Kind == OrderKind.Rest && Starving(f));
+
+    private static bool Starving(Formation f) => f.Supply >= SupplyStatus.Critical;
+
+    /// <summary>A starving formation marches only toward better supply.</summary>
+    private bool CanMarch(Formation f, int destination) =>
+        IsFree(f) && f.Location != destination && f.Organization >= 5000 &&
+        (!Starving(f) || _c.SupplyReach[destination] > _c.SupplyReach[f.Location]);
+
+    private const long RearGuard = 4000;
 
     private long DefensePlan(Formation f) => CombatModel.PlanningPower(_w, f, attacking: false);
 
@@ -66,7 +79,7 @@ internal sealed class OperationalAi
         {
             // Losing a depot can starve a whole army, so one just behind the front keeps a guard.
             bool vital = region.Controller == _c.Index && region.Owner == _c.Index && (region.Def.DepotCapacity > 0 || region.Def.Capital);
-            return vital && Array.Exists(region.Links, l => _w.IsFrontFor(l.Region, _c.Index)) ? 4000 : 0;
+            return vital && region.Links.Any(l => _w.IsFrontFor(l.Region, _c.Index)) ? RearGuard : 0;
         }
         long threat = 0;
         foreach (var link in region.Links) threat += ThreatShare(link.Region);
@@ -94,9 +107,14 @@ internal sealed class OperationalAi
             if (f.InBattle) continue;
             if (f.Order.Kind == OrderKind.Rest)
             {
-                if (f.Organization >= 7500 && f.Fatigue <= 3000 || f.Order.IssuedTick + 24 * 12 < _w.Tick)
+                if (Starving(f)) continue;
+                if (f.Organization >= 7500 && f.Fatigue <= 3000)
                 {
                     Orders.Issue(_w, f, OrderKind.Hold, -1, $"Rested and ready again in {Name(f.Location)}.");
+                }
+                else if (f.Order.IssuedTick + 24 * 12 < _w.Tick)
+                {
+                    Orders.Issue(_w, f, OrderKind.Hold, -1, $"Back on duty after twelve days, though organization is only {Fx.Percent(f.Organization)}.");
                 }
                 continue;
             }
@@ -104,7 +122,7 @@ internal sealed class OperationalAi
 
             bool front = _w.IsFrontFor(f.Location, _c.Index);
             bool tired = f.Organization < (front ? 4500 : 6500) || f.Fatigue > 7000;
-            bool starved = f.Supply >= SupplyStatus.Critical;
+            bool starved = Starving(f);
             if (!tired && !starved) continue;
             string why = tired
                 ? $"organization is {Fx.Percent(f.Organization)} and fatigue {Fx.Percent(f.Fatigue)}"
@@ -125,19 +143,24 @@ internal sealed class OperationalAi
 
     private int RearArea(Formation f)
     {
-        int best = -1;
+        int best = -1, bestScore = 0;
         foreach (var link in _w.Regions[f.Location].Links)
         {
             int r = link.Region;
             if (!_w.CanEnterFreely(_c.Index, r) || _w.IsFrontFor(r, _c.Index) || _stack[r] >= _w.Rules.StackLimit) continue;
-            if (_c.SupplyReach[r] > (best < 0 ? 0 : _c.SupplyReach[best])) best = r;
+            if (_c.SupplyReach[r] == 0) continue;
+            // A formation can recover and guard a depot at the same time.
+            int score = _c.SupplyReach[r] + (_need[r] > 0 ? 3000 : 0);
+            if (score <= bestScore) continue;
+            bestScore = score;
+            best = r;
         }
         return best;
     }
 
     // ---- Attack -----------------------------------------------------------------------------
 
-    private sealed record AttackPlan(int Target, List<Formation> Force, int Ratio, bool Relief, long Score);
+    private sealed record AttackPlan(int Target, List<Formation> Force, int Ratio, int Wanted, bool Relief, long Score);
 
     private void LaunchAttacks()
     {
@@ -170,6 +193,7 @@ internal sealed class OperationalAi
             _ => 0,
         };
         if (threshold == 0) return null;
+        threshold = (int)Fx.Mul(threshold, Fx.One + Caution(target));
 
         long defense = ImaginedDefense(target);
 
@@ -209,20 +233,35 @@ internal sealed class OperationalAi
 
         // Reopening the road to a depot outweighs almost anything else.
         bool relief = force.Exists(f => _c.SupplyReach[f.Location] == 0) &&
-            (homeland && region.Def.DepotCapacity > 0 || Array.Exists(region.Links, l => _c.SupplyReach[l.Region] > 0));
+            (homeland && region.Def.DepotCapacity > 0 || region.Links.Any(l => _c.SupplyReach[l.Region] > 0));
         long value = 3000 + (relief ? 12_000 : 0) + (homeland ? 5000 : 0) + (region.Def.Capital ? 4000 : 0) + (region.Def.DepotCapacity > 0 ? 1500 : 0)
             + (target == axis ? 8000 : 0) + (target == _c.Objective ? 4000 : 0);
         int reach = force.Max(f => _c.SupplyReach[f.Location]);
-        return new AttackPlan(target, force, ratio, relief, value * Math.Min(ratio, 30_000) / Fx.One * (3000 + reach) / Fx.One);
+        return new AttackPlan(target, force, ratio, threshold, relief, value * Math.Min(ratio, 30_000) / Fx.One * (3000 + reach) / Fx.One);
     }
 
-    /// <summary>The defence as this command pictures it: estimated strength behind known terrain.</summary>
+    /// <summary>Extra odds wanted because an attack here failed recently.</summary>
+    private int Caution(int target)
+    {
+        const long memory = 24 * 10;
+        long since = _c.SetbackTick[target];
+        long left = since < 0 ? 0 : Math.Max(0, memory - (_w.Tick - since));
+        return (int)(_w.Rules.SetbackCaution * left / memory);
+    }
+
+    /// <summary>
+    /// The defence as this command pictures it: estimated strength behind known terrain, dug in for
+    /// as long as the enemy has held the region.
+    /// </summary>
     private long ImaginedDefense(int target)
     {
         var region = _w.Regions[target];
         long defense = Fx.Mul(_c.EnemyEstimate[target], _w.Rules.AssumedEnemyCondition);
         defense = Fx.Mul(defense, _w.Rules.TerrainDefense[(int)region.Def.Terrain]);
-        return Math.Max(1500, Fx.Mul(defense, Fx.One + region.Fortification));
+        defense = Fx.Mul(defense, Fx.One + region.Fortification);
+        long hours = _w.LastControlTick[target] < 0 ? long.MaxValue / Fx.One : _w.Tick - _w.LastControlTick[target];
+        int dugIn = (int)Math.Min(_w.Rules.MaxEntrenchment, Math.Min(hours, 10_000) * _w.Rules.EntrenchmentPerHour);
+        return Math.Max(1500, Fx.Mul(defense, Fx.One + dugIn));
     }
 
     private static bool FitToAttack(Formation f) =>
@@ -247,16 +286,18 @@ internal sealed class OperationalAi
         string name = Name(plan.Target);
         var causes = new List<EventCause>
         {
-            new("Favourable odds", $"The command estimates {Fx.Times(Math.Min(plan.Ratio, 99_000))} to 1 and wants {Fx.Times(_c.AttackThreshold)} to 1.", Fx.One),
+            new("Favourable odds", $"The command estimates {Fx.Times(Math.Min(plan.Ratio, 99_000))} to 1 and wants {Fx.Times(plan.Wanted)} to 1.", Fx.One),
         };
-        if (plan.Target == axis && _c.Objective >= 0)
+        bool towardObjective = _c.Objective >= 0 && (plan.Target == axis || plan.Target == _c.Objective);
+        if (towardObjective)
         {
-            causes.Add(new("On the way to the objective", $"{name} {(axis == _c.Objective ? "is the national objective" : $"opens the road to {Name(_c.Objective)}")}.", 9000));
+            causes.Add(new("On the way to the objective", $"{name} {(plan.Target == _c.Objective ? "is the national objective" : $"opens the road to {Name(_c.Objective)}")}.", 9000));
         }
         if (_w.Regions[plan.Target].Owner == _c.Index) causes.Add(new("Occupied homeland", $"{name} belongs to {_c.Name}.", 8000));
         if (plan.Relief) causes.Add(new("Supply line cut", $"Taking {name} would reconnect encircled formations to a depot.", 9500));
+        if (Caution(plan.Target) > 0) causes.Add(new("Earlier attack failed", "The command wanted better odds than usual before trying again.", 5000));
         long age = (_w.Tick - _c.EstimateTick[plan.Target]) / 24;
-        causes.Add(new("Intelligence", $"Enemy strength is an estimate{(age > 0 ? $" {age} days old" : "")} from a service rated {Fx.Percent(_c.IntelligenceReliability)} reliable.", 3000));
+        causes.Add(new("Intelligence", $"Terrain and fortifications are known. Enemy strength is an estimate{(age > 0 ? $" {age} days old" : "")} from a service rated {Fx.Percent(_c.IntelligenceReliability)} reliable.", 3000));
 
         int id = _w.Events.Add(new SimEvent
         {
@@ -267,7 +308,7 @@ internal sealed class OperationalAi
             Formations = plan.Force.Select(f => f.Index).ToArray(),
             Causes = causes,
             Changes = plan.Force.Select(f => new StateChange(f.Def.ShortName, "Orders", f.Order.Kind.ToString(), $"Attack {name}")).ToArray(),
-            CausedBy = new[] { _c.StanceEvent, _c.ObjectiveEvent }.Where(e => e >= 0).ToArray(),
+            CausedBy = new[] { _c.Stance >= Stance.Limited ? _c.StanceEvent : -1, towardObjective ? _c.ObjectiveEvent : -1 }.Where(e => e >= 0).ToArray(),
         });
         foreach (var f in plan.Force)
         {
@@ -295,7 +336,7 @@ internal sealed class OperationalAi
     private void CoverThreatenedSectors()
     {
         var sectors = Enumerable.Range(0, _need.Length)
-            .Where(r => _held[r] < _need[r])
+            .Where(r => _held[r] < _need[r] * 8 / 10) // Small gaps are not worth a march. Real ones are filled completely.
             .OrderByDescending(r => _need[r] - _held[r]).ThenBy(r => r)
             .ToList();
         foreach (int sector in sectors)
@@ -309,6 +350,27 @@ internal sealed class OperationalAi
                     ? $"Covering {Name(sector)}, which nothing was holding."
                     : $"Reinforcing {Name(sector)}, held at {Fx.Percent(Fx.Ratio(_held[sector], _need[sector]))} of the strength the command wants.");
             }
+        }
+    }
+
+    /// <summary>Lets a weaker formation take over a rear depot, so a strong one is not tied down there.</summary>
+    private void RelieveOversizedGuards()
+    {
+        for (int r = 0; r < _need.Length; r++)
+        {
+            if (_need[r] != RearGuard) continue;
+            var guard = _own.Find(f => f.Location == r && f.Order.Kind == OrderKind.Hold && DefensePlan(f) > RearGuard * 2);
+            if (guard is null || _held[r] - DefensePlan(guard) >= RearGuard) continue;
+            var (distance, _) = PathFinder.ToDestination(_w, _c.Index, r);
+            Formation? relief = null;
+            foreach (var f in _own)
+            {
+                long power = DefensePlan(f);
+                if (!CanMarch(f, r) || power < RearGuard || power * 3 > DefensePlan(guard) * 2) continue;
+                if (distance[f.Location] == PathFinder.Unreachable || _held[f.Location] - power < _need[f.Location]) continue;
+                if (relief is null || distance[f.Location] < distance[relief.Location]) relief = f;
+            }
+            if (relief is not null) Reassign(relief, r, $"Taking over the guard of {Name(r)}, so {guard.Def.ShortName} can fight elsewhere.");
         }
     }
 
@@ -347,7 +409,7 @@ internal sealed class OperationalAi
         foreach (var f in _own)
         {
             int at = f.Location;
-            if (!IsFree(f) || at == destination || f.Organization < 5000 || distance[at] == PathFinder.Unreachable) continue;
+            if (!CanMarch(f, destination) || distance[at] == PathFinder.Unreachable) continue;
             if (alreadyThere is not null && alreadyThere.Contains(at)) continue;
             if (_need[at] > 0 && _held[at] - DefensePlan(f) < _need[at]) continue;
             if (best is null || distance[at] < distance[best.Location]) best = f;
@@ -367,7 +429,7 @@ internal sealed class OperationalAi
         foreach (var f in _own)
         {
             int at = f.Location;
-            if (!IsFree(f) || at == sector || f.Organization < 5000 || distance[at] == PathFinder.Unreachable || _need[at] == 0) continue;
+            if (!CanMarch(f, sector) || distance[at] == PathFinder.Unreachable || _need[at] == 0) continue;
             if (Fx.Ratio(_held[at] - DefensePlan(f), _need[at]) < coverage + margin) continue;
             if (best is null || distance[at] < distance[best.Location]) best = f;
         }

@@ -12,6 +12,7 @@ public enum EventKind
     BattleWon,
     AttackAbandoned,
     FormationRetreated,
+    FormationOverrun,
     FormationDestroyed,
     RegionCaptured,
     RegionLiberated,
@@ -38,13 +39,13 @@ public sealed record SimEvent
     /// <summary>1 is routine, 3 is major.</summary>
     public required int Importance { get; init; }
     public required string Headline { get; init; }
-    public int[] Countries { get; init; } = [];
-    public int[] Regions { get; init; } = [];
-    public int[] Formations { get; init; } = [];
+    public IReadOnlyList<int> Countries { get; init; } = [];
+    public IReadOnlyList<int> Regions { get; init; } = [];
+    public IReadOnlyList<int> Formations { get; init; } = [];
     public IReadOnlyList<EventCause> Causes { get; init; } = [];
     public IReadOnlyList<StateChange> Changes { get; init; } = [];
     /// <summary>Earlier events that led to this one.</summary>
-    public int[] CausedBy { get; init; } = [];
+    public IReadOnlyList<int> CausedBy { get; init; } = [];
 }
 
 /// <summary>Append-only record of everything notable, with a running hash for replay checks.</summary>

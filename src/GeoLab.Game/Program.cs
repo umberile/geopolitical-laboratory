@@ -18,7 +18,8 @@ try
 catch (Exception e)
 {
     Log.Error(e.ToString());
-    if (!options.Unattended) GameWindow.ShowError("Geopolitical Laboratory cannot start", e.Message);
+    if (!options.Unattended) GameWindow.ShowError("Geopolitical Laboratory has stopped",
+        Log.FilePath is { } log ? $"{e.Message}\n\nDetails are in {log}" : e.ToString());
     return 1;
 }
 

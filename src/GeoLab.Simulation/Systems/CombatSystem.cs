@@ -30,6 +30,9 @@ internal static class CombatSystem
                 if (!f.Retreating && attackers.Exists(a => w.Hostile(a.Country, f.Country))) defenders.Add(f);
             }
 
+            // An attacker at peace with every defender has no part in the fighting.
+            if (defenders.Count > 0) attackers.RemoveAll(a => !defenders.Exists(d => w.Hostile(a.Country, d.Country)));
+
             var battle = w.BattleIn(region);
             if (attackers.Count == 0)
             {
@@ -50,7 +53,6 @@ internal static class CombatSystem
     private static Battle Begin(World w, int region, List<Formation> attackers, List<Formation> defenders)
     {
         var battle = new Battle { Id = w.NextBattleId++, Region = region, StartTick = w.Tick };
-        var lead = attackers[0];
         battle.StartEvent = w.Events.Add(new SimEvent
         {
             Id = w.Events.NextId, Tick = w.Tick, Kind = EventKind.BattleBegan, Importance = 2,
@@ -60,12 +62,12 @@ internal static class CombatSystem
             Formations = attackers.Concat(defenders).Select(f => f.Index).ToArray(),
             Causes =
             [
-                new EventCause("Attack order", $"{w.Countries[lead.Country].Name} ordered {Count(attackers.Count)} to take {w.Regions[region].Name}.", Fx.One),
-                new EventCause("Region defended", $"{Count(defenders.Count)} of {w.Countries[defenders[0].Country].Name} stood in the way.", 5000),
+                new EventCause("Attack order", $"{Names(w, attackers)} sent {Count(attackers.Count)} to take {w.Regions[region].Name}.", Fx.One),
+                new EventCause("Region defended", $"{Count(defenders.Count)} of {Names(w, defenders)} stood in the way.", 5000),
             ],
-            CausedBy = lead.Order.EventId >= 0 ? [lead.Order.EventId] : [],
+            CausedBy = attackers.Select(a => a.Order.EventId).Where(e => e >= 0).Distinct().ToArray(),
         });
-        w.Battles.Add(battle);
+        w.Ongoing.Add(battle);
         return battle;
     }
 
@@ -85,17 +87,24 @@ internal static class CombatSystem
         int flanking = Fx.One + Math.Min(directions - 1, 3) * rules.FlankBonus;
         foreach (var e in attack) e.Factors[(int)CombatFactor.Flanking] = flanking;
 
-        int attackLuck = Fx.One + w.Random.Range(RandomStream.AttackFriction, w.Tick, b.Region, b.Id, -rules.Friction, rules.Friction);
-        int defenseLuck = Fx.One + w.Random.Range(RandomStream.DefenseFriction, w.Tick, b.Region, b.Id, -rules.Friction, rules.Friction);
+        int attackLuck = Fx.One + w.Random.Range(RandomStream.AttackFriction, w.Tick, b.Region, 0, -rules.Friction, rules.Friction);
+        int defenseLuck = Fx.One + w.Random.Range(RandomStream.DefenseFriction, w.Tick, b.Region, 0, -rules.Friction, rules.Friction);
         b.AttackPower = Math.Max(1, Fx.Mul(attack.Sum(e => e.Power), flanking));
         b.DefensePower = Math.Max(1, defense.Sum(e => e.Power));
         b.Ratio = Fx.Ratio(b.AttackPower, b.DefensePower);
         b.AttackFactors = Average(attack);
         b.DefenseFactors = Average(defense);
-        b.Attackers.Clear();
-        b.Attackers.AddRange(attackers.Select(f => f.Index));
-        b.Defenders.Clear();
-        b.Defenders.AddRange(defenders.Select(f => f.Index));
+        b.Attackers = attackers.Select(f => f.Index).ToArray();
+        b.Defenders = defenders.Select(f => f.Index).ToArray();
+        b.AllAttackers.AddRange(b.Attackers.Except(b.AllAttackers).ToArray());
+        b.AllDefenders.AddRange(b.Defenders.Except(b.AllDefenders).ToArray());
+        b.AttackPowerSum += b.AttackPower;
+        b.DefensePowerSum += b.DefensePower;
+        for (int i = 0; i < CombatModel.FactorCount; i++)
+        {
+            b.AttackFactorSum[i] += b.AttackFactors[i];
+            b.DefenseFactorSum[i] += b.DefenseFactors[i];
+        }
         b.Hours++;
         b.Breakthrough = false;
         b.UnfavorableHours = b.Ratio < rules.AbandonAttackRatio ? b.UnfavorableHours + 1 : 0;
@@ -108,8 +117,17 @@ internal static class CombatSystem
         region.Infrastructure = Math.Max(Math.Min(region.Infrastructure, 2500), region.Infrastructure - rules.BattleInfrastructureDamage);
         region.Fortification = Math.Max(0, region.Fortification - rules.BattleInfrastructureDamage / 2);
 
-        foreach (var f in defenders) ConsiderRetreat(w, b, f);
-        foreach (var f in attackers) ConsiderAbandoning(w, b, f);
+        foreach (var f in defenders) if (!Shattered(w, b, f)) ConsiderRetreat(w, b, f);
+        foreach (var f in attackers) if (!Shattered(w, b, f)) ConsiderAbandoning(w, b, f);
+    }
+
+    /// <summary>Below a twentieth of its strength a formation no longer exists as one.</summary>
+    private static bool Shattered(World w, Battle b, Formation f)
+    {
+        if (f.Manning >= 500) return false;
+        var cause = new EventCause("Losses", $"Only {Fx.Number(f.Personnel)} of {Fx.Number(f.Template.Personnel)} people were left.", 20_000);
+        b.OutcomeEvents.Add(WithdrawalSystem.Destroy(w, f, "is wiped out", [cause], [b.StartEvent]));
+        return true;
     }
 
     /// <summary>Picks the strongest formations up to the frontage. The rest wait in reserve.</summary>
@@ -172,13 +190,13 @@ internal static class CombatSystem
         {
             // Nowhere to go: fight on until cohesion is gone.
             if (f.Organization > 400) return;
-            var trapped = CombatModel.ExplainLoss(b, attackerLost: false);
+            var trapped = CombatModel.ExplainHour(b);
             trapped.Insert(0, new EventCause("Encircled", "No neighbouring region was in friendly hands.", 20_000));
             b.OutcomeEvents.Add(WithdrawalSystem.Destroy(w, f, "surrenders", trapped, [b.StartEvent]));
             return;
         }
 
-        var causes = CombatModel.ExplainLoss(b, attackerLost: false);
+        var causes = CombatModel.ExplainHour(b);
         causes.Insert(0, new EventCause("Organization broken",
             $"Fell to {Fx.Percent(f.Organization)}, below the {Fx.Percent(breaking)} this formation could bear.", 15_000));
         b.OutcomeEvents.Add(WithdrawalSystem.Retreat(w, f, refuge, causes, [b.StartEvent]));
@@ -212,14 +230,16 @@ internal static class CombatSystem
     /// <summary>Closes the battle for a region its attackers have just entered.</summary>
     public static int Win(World w, Battle b, Formation by)
     {
-        w.Battles.Remove(b);
+        w.Ongoing.Remove(b);
         var involved = Involved(b);
+        var causes = CombatModel.ExplainBattle(b, attackerLost: false);
+        if (causes.Count == 0) causes.Add(new EventCause("Defence worn down", $"Evenly matched forces fought for {b.Hours} hours until the defenders gave way.", Fx.One));
         int won = w.Events.Add(new SimEvent
         {
             Id = w.Events.NextId, Tick = w.Tick, Kind = EventKind.BattleWon, Importance = 2,
             Headline = $"{w.Countries[by.Country].Name} wins the battle for {w.Regions[b.Region].Name}",
             Countries = CountriesOf(involved.Select(i => w.Formations[i]).Prepend(by)), Regions = [b.Region], Formations = involved,
-            Causes = CombatModel.ExplainLoss(b, attackerLost: false),
+            Causes = causes,
             Changes = Losses(b),
             CausedBy = [b.StartEvent, .. b.OutcomeEvents],
         });
@@ -234,21 +254,23 @@ internal static class CombatSystem
 
     private static void EndAbandoned(World w, Battle b)
     {
-        w.Battles.Remove(b);
+        w.Ongoing.Remove(b);
         var involved = Involved(b);
-        var causes = CombatModel.Strongest(
-            b.AttackerQuits.Concat(CombatModel.ExplainLoss(b, attackerLost: true)).DistinctBy(c => c.Factor), 5);
-        if (causes.Count == 0) causes.Add(new EventCause("Attackers redirected", "Every attacking formation received other orders.", Fx.One));
+        // What made the attackers stop comes first, then the conditions that wore them down.
+        var causes = CombatModel.Strongest(b.AttackerQuits.DistinctBy(c => c.Factor), 3);
+        if (causes.Count == 0) causes.Add(new EventCause("Attackers called away", "No attacking formation was left to continue. They were destroyed, driven back or given other orders.", Fx.One));
+        else foreach (int i in b.AllAttackers) w.Countries[w.Formations[i].Country].SetbackTick[b.Region] = w.Tick;
+        causes.AddRange(CombatModel.ExplainBattle(b, attackerLost: true).Take(5 - causes.Count));
         w.Events.Add(new SimEvent
         {
             Id = w.Events.NextId, Tick = w.Tick, Kind = EventKind.AttackAbandoned, Importance = 2,
             Headline = $"{w.Countries[b.LastAttackerCountry].Name} breaks off the attack on {w.Regions[b.Region].Name}",
-            Countries = CountriesOf(involved.Select(i => w.Formations[i])), Regions = [b.Region], Formations = involved,
+            Countries = CountriesOf(involved.Select(i => w.Formations[i])).Prepend(b.LastAttackerCountry).Distinct().ToArray(), Regions = [b.Region], Formations = involved,
             Causes = causes, Changes = Losses(b), CausedBy = [b.StartEvent],
         });
     }
 
-    private static int[] Involved(Battle b) => b.Attackers.Concat(b.Defenders).Distinct().ToArray();
+    private static int[] Involved(Battle b) => b.AllAttackers.Concat(b.AllDefenders).Distinct().ToArray();
 
     private static StateChange[] Losses(Battle b) =>
     [
@@ -259,6 +281,9 @@ internal static class CombatSystem
     /// <summary>Each country once, attackers first because they are listed first.</summary>
     private static int[] CountriesOf(IEnumerable<Formation> formations) =>
         formations.Select(f => f.Country).Distinct().ToArray();
+
+    private static string Names(World w, List<Formation> side) =>
+        string.Join(" and ", CountriesOf(side).Select(c => w.Countries[c].Name));
 
     private static string Count(int n) => n == 1 ? "1 formation" : $"{n} formations";
     private static int Hours(int days) => days * 24 / Fx.One;

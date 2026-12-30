@@ -10,9 +10,6 @@ public sealed class FixedStepClock(double stepSeconds, int maxStepsPerFrame = 8)
 
     public double StepSeconds { get; } = stepSeconds;
 
-    /// <summary>How far the present lies between the last update and the next, from 0 to 1.</summary>
-    public double Alpha => _accumulated / StepSeconds;
-
     public int Advance(double elapsedSeconds)
     {
         _accumulated += Math.Max(0, elapsedSeconds);

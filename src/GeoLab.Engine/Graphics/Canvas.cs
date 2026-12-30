@@ -20,7 +20,8 @@ public sealed unsafe class Canvas : IDisposable
     private readonly record struct Glyph(float U0, float V0, float U1, float V1, int Width, int Height, int OffsetX, int OffsetY);
 
     private readonly SDL_Renderer* _renderer;
-    private readonly SDL_Texture* _atlas;
+    private SDL_Texture* _atlas;
+    private bool _reportedFailure;
     private readonly Dictionary<GlyphKey, Glyph> _glyphs = [];
     private readonly List<SDL_Vertex> _vertices = [];
     private readonly List<int> _indices = [];
@@ -31,8 +32,20 @@ public sealed unsafe class Canvas : IDisposable
     internal Canvas(SDL_Renderer* renderer)
     {
         _renderer = renderer;
+        CreateAtlas();
+    }
+
+    /// <summary>Graphics drivers may discard textures, for example after an update or a remote session.</summary>
+    internal void RestoreAtlas()
+    {
+        SDL_DestroyTexture(_atlas);
+        CreateAtlas();
+    }
+
+    private void CreateAtlas()
+    {
         // Bytes in memory are R, G, B, A on every little-endian machine .NET games run on.
-        _atlas = SDL_CreateTexture(renderer, SDL_PixelFormat.SDL_PIXELFORMAT_ABGR8888, SDL_TextureAccess.SDL_TEXTUREACCESS_STATIC, AtlasSize, AtlasSize);
+        _atlas = SDL_CreateTexture(_renderer, SDL_PixelFormat.SDL_PIXELFORMAT_ABGR8888, SDL_TextureAccess.SDL_TEXTUREACCESS_STATIC, AtlasSize, AtlasSize);
         if (_atlas == null) throw new InvalidOperationException($"No glyph texture: {SDL_GetError()}");
         SDL_SetTextureBlendMode(_atlas, SDL_BlendMode.SDL_BLENDMODE_BLEND);
         SDL_SetTextureScaleMode(_atlas, SDL_ScaleMode.SDL_SCALEMODE_NEAREST);
@@ -293,7 +306,11 @@ public sealed unsafe class Canvas : IDisposable
             fixed (SDL_Vertex* vertices = CollectionsMarshal.AsSpan(_vertices))
             fixed (int* indices = CollectionsMarshal.AsSpan(_indices))
             {
-                SDL_RenderGeometry(_renderer, _atlas, vertices, _vertices.Count, indices, _indices.Count);
+                if (!SDL_RenderGeometry(_renderer, _atlas, vertices, _vertices.Count, indices, _indices.Count) && !_reportedFailure)
+                {
+                    _reportedFailure = true;
+                    Core.Log.Warn($"Drawing failed: {SDL_GetError()}");
+                }
             }
             DrawCalls++;
             Triangles += _indices.Count / 3;
