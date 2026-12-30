@@ -21,6 +21,8 @@ public interface IGame
     /// real time since the last frame.
     /// </summary>
     void Draw(Canvas canvas, Input input, float seconds);
+    /// <summary>Asked when the player wants to close the window. Returning false keeps it open.</summary>
+    bool MayClose() => true;
 }
 
 /// <summary>Owns the window and the main loop.</summary>
@@ -35,7 +37,7 @@ public sealed unsafe class GameWindow : IDisposable
     private readonly FixedStepClock _clock = new(1.0 / UpdatesPerSecond);
     private string? _screenshotPath;
     private Action<string>? _screenshotDone;
-    private bool _open = true;
+    private bool _open = true, _closing;
 
     public GameWindow(string title, int width, int height)
     {
@@ -58,7 +60,11 @@ public sealed unsafe class GameWindow : IDisposable
     public FrameStats FrameTimes { get; } = new();
     public long Frames { get; private set; }
 
+    /// <summary>Closes the window without asking the game.</summary>
     public void Close() => _open = false;
+
+    /// <summary>Closes the window if the game agrees, as the title bar's close button does.</summary>
+    public void RequestClose() => _closing = true;
 
     /// <summary>Saves the next completed frame as a PNG file.</summary>
     public void SaveScreenshot(string path, Action<string>? done = null)
@@ -84,6 +90,8 @@ public sealed unsafe class GameWindow : IDisposable
 
             Input.BeginFrame();
             PumpEvents();
+            if (_closing && game.MayClose()) break;
+            _closing = false;
             MeasureWindow();
             if (Input.WantsText != SDL_TextInputActive(_window))
             {
@@ -137,7 +145,7 @@ public sealed unsafe class GameWindow : IDisposable
             switch (e.Type)
             {
                 case SDL_EventType.SDL_EVENT_QUIT:
-                    Close();
+                    RequestClose();
                     break;
                 case SDL_EventType.SDL_EVENT_WINDOW_FOCUS_LOST:
                     Input.Reset();

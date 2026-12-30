@@ -35,17 +35,16 @@ public sealed class Comparison
             c.Casualties, there.Countries[c.Index].Casualties,
             here.Formations.Count(f => f.Country == c.Index && !f.Destroyed), there.Formations.Count(f => f.Country == c.Index && !f.Destroyed))).ToList();
         var regions = here.Regions.Where(r => there.Regions[r.Index].Controller != r.Controller).Select(r => r.Index).ToList();
-        return new Comparison(other, tick, [.. there.Regions.Select(r => r.Controller)], regions, countries, Split(experiment.Current, other, tick));
+        return new Comparison(other, tick, [.. there.Regions.Select(r => r.Controller)], regions, countries, Split(here.Events.All, there.Events.All));
     }
 
-    private static long? Split(Timeline a, Timeline b, long tick)
+    /// <summary>Both records end at the hour being watched, so anything unmatched has already happened.</summary>
+    private static long? Split(IReadOnlyList<Events.SimEvent> a, IReadOnlyList<Events.SimEvent> b)
     {
         int shared = 0;
-        while (shared < a.Events.Count && shared < b.Events.Count && Same(a.Events[shared], b.Events[shared])) shared++;
-        long next = long.MaxValue;
-        if (shared < a.Events.Count) next = a.Events[shared].Tick;
-        if (shared < b.Events.Count) next = Math.Min(next, b.Events[shared].Tick);
-        return next <= tick ? next : null;
+        while (shared < a.Count && shared < b.Count && Same(a[shared], b[shared])) shared++;
+        if (shared == a.Count && shared == b.Count) return null;
+        return Math.Min(shared < a.Count ? a[shared].Tick : long.MaxValue, shared < b.Count ? b[shared].Tick : long.MaxValue);
     }
 
     private static bool Same(Events.SimEvent a, Events.SimEvent b) =>

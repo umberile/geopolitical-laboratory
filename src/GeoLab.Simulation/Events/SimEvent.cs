@@ -89,8 +89,9 @@ public sealed class EventLog
     /// <summary>Goes back to the first events of a recorded history.</summary>
     internal void Restore(IReadOnlyList<SimEvent> history, int count)
     {
+        var kept = history.Take(count).ToList(); // The history may be this very log.
         _events.Clear();
         _hasher = new StateHasher();
-        for (int i = 0; i < count; i++) Add(history[i]);
+        foreach (var e in kept) Add(e);
     }
 }

@@ -66,9 +66,10 @@ internal abstract class StateStream
             for (int i = 0; i < length; i++) Int(values[i]);
             return values;
         }
-        var result = new int[length];
-        for (int i = 0; i < length; i++) result[i] = Int(0);
-        return result;
+        // Grown as it is read, so that a false length cannot claim memory for nothing.
+        var result = new List<int>();
+        for (int i = 0; i < length; i++) result.Add(Int(0));
+        return result.ToArray();
     }
 
     public virtual int Length(int value) => Int(value);

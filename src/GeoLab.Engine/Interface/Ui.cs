@@ -33,6 +33,7 @@ public sealed class Ui(Theme theme)
     private string? _dragging, _dropped, _focus;
     private bool _focusDrawn;
     private float _draft;
+    private string _original = "";
 
     public Theme Theme { get; } = theme;
 
@@ -132,6 +133,7 @@ public sealed class Ui(Theme theme)
     {
         if (Clicks(grip)) _dragging = id;
         share = Math.Clamp((_input.Mouse.X - track.X) / track.Width, 0, 1);
+        if (!Enabled && _dragging == id) _dragging = null; // A dialog opened over it.
         return _dragging == id;
     }
 
@@ -151,12 +153,19 @@ public sealed class Ui(Theme theme)
         return done;
     }
 
-    /// <summary>One line of editable text. Returns true when the player presses Enter in it.</summary>
+    /// <summary>
+    /// One line of editable text. Returns true when the player presses Enter in it. Escape puts back
+    /// what was there before.
+    /// </summary>
     public bool TextField(string id, Rect r, ref string text, int limit, string hint = "", float size = 15)
     {
         if (Enabled && _input.Clicked(MouseButton.Left))
         {
-            if (Hovers(r)) _focus = id;
+            if (Hovers(r))
+            {
+                if (_focus != id) _original = text;
+                _focus = id;
+            }
             else if (_focus == id) _focus = null;
         }
         bool focused = _focus == id, entered = false;
@@ -173,6 +182,7 @@ public sealed class Ui(Theme theme)
                 else if (!System.Text.Rune.IsControl(rune) && text.Length + rune.Utf16SequenceLength <= limit) text += rune;
             }
             entered = _input.Pressed(Key.Enter);
+            if (_input.Pressed(Key.Escape)) text = _original;
             if (entered || _input.Pressed(Key.Escape)) _focus = null;
         }
         _canvas.FillRect(r, Theme.Raised);
@@ -189,7 +199,12 @@ public sealed class Ui(Theme theme)
         return entered;
     }
 
-    public void Focus(string id) => (_focus, _focusDrawn) = (id, true);
+    /// <summary>Forgets scrolling, focus and drags, for a screen that has nothing to do with the last one.</summary>
+    public void Reset()
+    {
+        _scroll.Clear();
+        _focus = _dragging = _dropped = null;
+    }
 
     /// <summary>Dims everything drawn so far and keeps the pointer from the map, ready for a dialog.</summary>
     public void Dim()

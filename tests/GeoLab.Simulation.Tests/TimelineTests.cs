@@ -138,6 +138,74 @@ public class TimelineTests
         Assert.Equal(Plain(3, 199), e.Simulator.StateHash());
     }
 
+    /// <summary>A branch must not inherit what its parent did after the point where they part.</summary>
+    [Fact]
+    public void ABranchDoesNotInheritItsParentsFuture()
+    {
+        var e = Watch(3, 400);
+        e.Intervene("country", "korvia", "fuel", 0);
+        for (int i = 0; i < 200; i++) e.Step();
+        e.GoTo(200);
+        var branch = e.Branch();
+        Assert.Empty(branch.Interventions);
+        Assert.All(branch.Checkpoints, c => Assert.InRange(c.Tick, 0, 200));
+        Assert.All(branch.Events, x => Assert.InRange(x.Tick, 0, 200));
+        for (int i = 0; i < 400; i++) e.Step();
+        Assert.Equal(Plain(3, 600), e.Simulator.StateHash());
+    }
+
+    /// <summary>Random use of every operation, checked against a plain replay each time.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void NoSequenceOfOperationsCorruptsHistory(int seed)
+    {
+        var random = new Random(seed);
+        var e = Watch((ulong)seed, 50);
+        for (int i = 0; i < 120; i++)
+        {
+            long revision = e.Revision;
+            switch (random.Next(9))
+            {
+                case 0: e.GoTo(random.NextInt64(e.Current.End + 1)); Assert.Equal(revision, e.Revision); break;
+                case 1: e.Branch(); Assert.True(e.Revision > revision); break;
+                case 2: e.Open(e.Timelines[random.Next(e.Timelines.Count)]); Assert.Equal(revision, e.Revision); break;
+                case 3 or 4: e.Intervene("country", "korvia", "warSupport", random.Next(2000, 10_000)); Assert.True(e.Revision > revision); break;
+                case 5 when e.Timelines.Count > 1 && e.Timelines[0] != e.Current: e.Delete(e.Timelines[0]); Assert.True(e.Revision > revision); break;
+                case 6 when i % 4 == 0: e.StartOver((ulong)random.Next(100)); Assert.True(e.Revision > revision); break;
+                case 7: e = SaveFile.Decode(SaveFile.Encode(e)); break;
+                default: for (int n = random.Next(1, 60); n > 0; n--) e.Step(); break;
+            }
+            Assert.Equal(Simulator.Replay(TestWorlds.Theater, e.Current.Seed, e.Current.Interventions, e.Tick).StateHash(), e.Simulator.StateHash());
+        }
+    }
+
+    [Fact]
+    public void OnlyRealChangesCountAsUnsavedWork()
+    {
+        var e = Watch(1, 10);
+        long before = e.Revision;
+        e.Rename(e.Current, e.Current.Name);
+        e.GoTo(2);
+        e.Step();
+        Assert.Equal(before, e.Revision);
+        e.Rename(e.Current, "Other");
+        Assert.True(e.Revision > before);
+    }
+
+    [Fact]
+    public void ACheckpointThatDoesNotMatchIsRefused()
+    {
+        var sim = new Simulator(TestWorlds.Theater, 1);
+        sim.Run(100);
+        var good = sim.Capture();
+        var bad = new Checkpoint(good.Tick, good.Hash + 1, good.Events, good.Interventions, good.State);
+        sim.Restore(good, sim.World.Events.All, sim.InterventionLog); // Its own live lists are allowed.
+        Assert.Equal(good.Hash, sim.StateHash());
+        Assert.Throws<InvalidDataException>(() => sim.Restore(bad, sim.World.Events.All, []));
+    }
+
     [Fact]
     public void ARefusedChangeDoesNotStartATimeline()
     {
@@ -224,7 +292,34 @@ public class TimelineTests
             Assert.Equal(there.Regions[r.Index].Controller, c.ControllersThere[r.Index]);
             Assert.Equal(there.Regions[r.Index].Controller != r.Controller, c.DifferentRegions.Contains(r.Index));
         }
-        Assert.Equal(there.Countries.Select(x => x.Casualties), c.Countries.Select(x => x.CasualtiesThere));
+        var here = e.Simulator.World;
+        foreach (var n in c.Countries)
+        {
+            Assert.Equal((here.Regions.Count(r => r.Controller == n.Country), there.Regions.Count(r => r.Controller == n.Country)), (n.RegionsHere, n.RegionsThere));
+            Assert.Equal((here.Countries[n.Country].Casualties, there.Countries[n.Country].Casualties), (n.CasualtiesHere, n.CasualtiesThere));
+            Assert.Equal((Alive(here, n.Country), Alive(there, n.Country)), (n.FormationsHere, n.FormationsThere));
+        }
+        static int Alive(World w, int country) => w.Formations.Count(f => f.Country == country && !f.Destroyed);
+    }
+
+    /// <summary>Events that the next hour will bring are not yet a difference.</summary>
+    [Fact]
+    public void IdenticalWorldsAreNeverReportedAsDifferent()
+    {
+        var e = Watch(3, 240);
+        var original = e.Current;
+        for (int hour = 0; hour <= 240; hour += hour < 30 ? 1 : 15)
+        {
+            e.Open(original);
+            e.GoTo(hour);
+            var branch = e.Branch();
+            Assert.Null(Comparison.With(e, original)!.FirstDifference);
+            e.Open(original);
+            e.Delete(branch);
+        }
+        e.StartOver(3); // The same luck, recorded separately.
+        for (int i = 0; i < 240; i++) e.Step();
+        Assert.Null(Comparison.With(e, original)!.FirstDifference);
     }
 
     // ---- Save files -------------------------------------------------------------------------
@@ -307,6 +402,35 @@ public class TimelineTests
         }
         Assert.Throws<SaveException>(() => SaveFile.Decode([]));
         Assert.Throws<SaveException>(() => SaveFile.Decode("hello"u8.ToArray()));
+    }
+
+    /// <summary>Damage inside a timeline that is not open would otherwise go unnoticed.</summary>
+    [Fact]
+    public void AnAlteredBodyFailsItsChecksum()
+    {
+        var e = Watch(1, 24);
+        var twin = SaveFile.Decode(SaveFile.Encode(e));
+        twin.Rename(twin.Current, "Originel");
+        byte[] real = SaveFile.Encode(e), altered = SaveFile.Encode(twin);
+        // Both files begin with the same fields, then a 32-byte checksum. Put the real one in the altered file.
+        int at = Enumerable.Range(0, real.Length - 32).First(i => real.AsSpan(i, 32).SequenceEqual(Checksum(real)));
+        Checksum(real).CopyTo(altered.AsSpan(at));
+        Assert.Contains("damaged", Assert.Throws<SaveException>(() => SaveFile.Decode(altered)).Message);
+
+        static byte[] Checksum(byte[] save)
+        {
+            var s = new ReadStream(save[8..]);
+            s.Int(0); s.Int(0); s.Text(""); s.Text(""); s.Text(""); s.Int(0);
+            return s.Bytes();
+        }
+    }
+
+    [Fact]
+    public void ASaveThatAsksForAnEndlessSimulationIsRefused()
+    {
+        var e = Watch(1, 24);
+        e.Current.End = 1_000_000_000_000;
+        Assert.Throws<SaveException>(() => SaveFile.Decode(SaveFile.Encode(e)));
     }
 
     [Fact]

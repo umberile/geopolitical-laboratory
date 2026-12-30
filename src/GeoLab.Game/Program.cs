@@ -6,22 +6,23 @@ using GeoLab.Game;
 string home = AppContext.BaseDirectory;
 Log.Open(Path.Combine(home, "logs", "game.log"));
 var options = new StartOptions();
+GameApp? game = null;
 try
 {
     options = StartOptions.Parse(args, options);
     // The development scripts point saves at the project folder, so that a clean build cannot remove them.
     string saves = Environment.GetEnvironmentVariable("GEOLAB_SAVES") is { Length: > 0 } folder ? folder : Path.Combine(home, "saves");
     using var window = new GameWindow("Geopolitical Laboratory", options.Width, options.Height);
-    var game = new GameApp(window, options, new Library(Path.Combine(home, "scenarios"), saves), Path.Combine(home, "assets"));
+    game = new GameApp(window, options, new Library(Path.Combine(home, "scenarios"), saves), Path.Combine(home, "assets"));
     window.Run(game);
-    game.Leave();
     return 0;
 }
 catch (Exception e)
 {
     Log.Error(e.ToString());
+    string rescued = game?.Rescue() is { } path ? $"\n\nYour simulation was saved as {Path.GetFileNameWithoutExtension(path)}." : "";
     if (!options.Unattended) GameWindow.ShowError("Geopolitical Laboratory has stopped",
-        Log.FilePath is { } log ? $"{e.Message}\n\nDetails are in {log}" : e.ToString());
+        Log.FilePath is { } log ? $"{e.Message}{rescued}\n\nDetails are in {log}" : e + rescued);
     return 1;
 }
 

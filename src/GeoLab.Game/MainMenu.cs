@@ -26,6 +26,8 @@ internal sealed class MainMenu(Ui ui, Library library, Action<string> report)
 
     /// <summary>The simulation the player decided to run, once there is one.</summary>
     public Experiment? Ready { get; private set; }
+    /// <summary>The save it came from, or null for a new simulation.</summary>
+    public SaveEntry? Source { get; private set; }
     public bool Quit { get; private set; }
 
     public void Draw(Canvas c, Input input, float seconds)
@@ -101,6 +103,7 @@ internal sealed class MainMenu(Ui ui, Library library, Action<string> report)
         try
         {
             Ready = SaveFile.Read(save.Path);
+            Source = save;
         }
         catch (Exception e) when (e is SaveException or IOException or UnauthorizedAccessException)
         {

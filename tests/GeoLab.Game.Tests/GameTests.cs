@@ -93,6 +93,29 @@ public class GameTests
         Directory.Delete(root, true);
     }
 
+    /// <summary>Starting something new must never cost the player something old.</summary>
+    [Fact]
+    public void SessionsKeepSeparateAutosavesAndOnlyTheOldestAreRemoved()
+    {
+        string root = Path.Combine(AppContext.BaseDirectory, "autosave-test");
+        if (Directory.Exists(root)) Directory.Delete(root, true);
+        var library = new Library(root, root);
+        var e = new Experiment(Scenario, 1);
+        SaveFile.Write(library.PathFor("Autosave"), e);
+        var paths = Enumerable.Range(0, Library.AutosaveLimit + 3).Select(_ => library.NewAutosavePath()).ToList();
+        Assert.Equal(paths.Count, paths.Distinct().Count());
+        for (int i = 0; i < paths.Count; i++)
+        {
+            SaveFile.Write(paths[i], e);
+            File.SetLastWriteTimeUtc(paths[i], new DateTime(2026, 1, 1).AddHours(i));
+        }
+        library.PruneAutosaves(paths[1], null);
+        Assert.Equal([false, true, false, true], paths.Take(4).Select(File.Exists));
+        Assert.Equal(Library.AutosaveLimit + 1, library.Saves().Count(s => s.Automatic));
+        Assert.Equal("Autosave", library.Saves().Single(s => !s.Automatic).Name);
+        Directory.Delete(root, true);
+    }
+
     [Fact]
     public void EveryRegionCanBePickedAtItsCenter()
     {

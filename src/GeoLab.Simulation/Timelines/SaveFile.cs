@@ -32,7 +32,8 @@ public static class SaveFile
     {
         byte[] bytes = Encode(experiment);
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        string unfinished = path + ".part";
+        // A name of its own, so that two running copies of the game cannot disturb each other.
+        string unfinished = $"{path}.{Guid.NewGuid():N}.part";
         try
         {
             using (var file = new FileStream(unfinished, FileMode.Create, FileAccess.Write))
@@ -44,7 +45,14 @@ public static class SaveFile
         }
         catch
         {
-            File.Delete(unfinished);
+            try
+            {
+                File.Delete(unfinished);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // The first problem is the one worth reporting.
+            }
             throw;
         }
     }
@@ -153,13 +161,30 @@ public static class SaveFile
             for (int log = s.Length(0); t.Log.Count < log;) t.Log.Add(new Intervention(s.Number(0), s.Text(""), s.Text(""), s.Text(""), s.Number(0)));
             t.History.AddRange(s.Indices([], events.Count).Select(i => events[i]));
             t.Saved.AddRange(s.Indices([], checkpoints.Count).Select(i => checkpoints[i]));
-            bool sound = t.Interval > 0 && t.Saved.Count > 0 && t.Saved[0].Tick == 0 && timelines.TrueForAll(o => o.Id != id) && id < nextId;
-            timelines.Add(sound ? t : throw new InvalidDataException("A timeline in the save is inconsistent."));
+            timelines.Add(Sound(t) && id >= 0 && id < nextId && timelines.TrueForAll(o => o.Id != id) ? t : throw new InvalidDataException("A timeline in the save is inconsistent."));
         }
         int current = s.Int(0);
         long tick = s.Number(0);
         if (timelines.Find(t => t.Id == current) is not { } open || tick < 0 || tick > open.End) throw new InvalidDataException("The save points at an hour that does not exist.");
         return Experiment.Reopen(scenario, timelines, nextId, current, tick);
+    }
+
+    /// <summary>
+    /// A checksum shows that a file is undamaged, not that it is sensible. Without this, a made-up
+    /// save could ask for an endless simulation.
+    /// </summary>
+    private static bool Sound(Timeline t)
+    {
+        if (t.Interval is < 1 or > 1 << 18 || t.Saved.Count == 0 || t.Saved[0].Tick != 0) return false;
+        if (t.End < t.Saved[^1].Tick || t.End - t.Saved[^1].Tick > t.Interval) return false;
+        for (int i = 0; i < t.Saved.Count; i++)
+        {
+            var c = t.Saved[i];
+            if (i > 0 && c.Tick <= t.Saved[i - 1].Tick || c.Events < 0 || c.Events > t.History.Count || c.Interventions < 0 || c.Interventions > t.Log.Count) return false;
+        }
+        for (int i = 0; i < t.Log.Count; i++) if (t.Log[i].Tick < (i > 0 ? t.Log[i - 1].Tick : 0) || t.Log[i].Tick > t.End) return false;
+        for (int i = 0; i < t.History.Count; i++) if (t.History[i].Id != i) return false;
+        return true;
     }
 
     private static SaveSummary ReadHeader(ReadStream s)
@@ -195,7 +220,8 @@ public static class SaveFile
         }
         catch (Exception e) when (e is InvalidDataException or EndOfStreamException or FormatException or OverflowException
                                       or ArgumentException or ScenarioException or IndexOutOfRangeException
-                                      or InvalidOperationException) // Brotli reports damage this way.
+                                      or InvalidOperationException // Brotli reports damage this way.
+                                      or OutOfMemoryException)
         {
             throw new SaveException("This save is damaged.", e);
         }

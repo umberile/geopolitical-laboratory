@@ -45,7 +45,8 @@ formation or country and pressing that button. If the hour already has a future,
 timeline and the old one is kept. The **Timelines** tab opens, compares, renames and deletes them.
 
 Saves are in the `saves` folder here, or beside the program if it was started without the `dev` scripts.
-The game also saves by itself every five minutes and when you leave.
+The game also saves by itself every five minutes and when you leave. Each session has its own autosave, and
+the 20 newest are kept. F5 updates the save you opened or last wrote, and asks for a name if there is none.
 
 ## Experiment without a window
 

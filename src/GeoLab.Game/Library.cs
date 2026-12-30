@@ -1,3 +1,5 @@
+using System.Globalization;
+using GeoLab.Engine.Core;
 using GeoLab.Simulation.Scenario;
 using GeoLab.Simulation.Timelines;
 
@@ -7,12 +9,14 @@ namespace GeoLab.Game;
 internal sealed record ScenarioEntry(string Path, ScenarioFile? Scenario, string Problem);
 
 /// <summary>A saved simulation that can be opened, or the reason it cannot.</summary>
-internal sealed record SaveEntry(string Path, string Name, DateTime Saved, SaveSummary? Summary, string Problem);
+internal sealed record SaveEntry(string Path, string Name, bool Automatic, DateTime Saved, SaveSummary? Summary, string Problem);
 
 /// <summary>Finds the scenarios and saves on disk. Broken files are listed with an explanation.</summary>
 internal sealed class Library(string scenarios, string saves)
 {
-    public const string AutosaveName = "Autosave";
+    /// <summary>How many autosaves are kept. The oldest go first.</summary>
+    public const int AutosaveLimit = 20;
+    private readonly string _autosaves = Path.Combine(saves, "autosaves");
     private static readonly HashSet<string> Reserved = new(StringComparer.OrdinalIgnoreCase)
     {
         "con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
@@ -33,22 +37,45 @@ internal sealed class Library(string scenarios, string saves)
     }).OrderBy(e => e.Scenario is null).ThenBy(e => e.Scenario?.Start).ThenBy(e => e.Path, StringComparer.Ordinal).ToList();
 
     /// <summary>Newest first.</summary>
-    public List<SaveEntry> Saves() => Files(saves, "*" + SaveFile.Extension).Select(path =>
+    public List<SaveEntry> Saves() => Files(saves, "*" + SaveFile.Extension).Concat(Files(_autosaves, "*" + SaveFile.Extension)).Select(path =>
     {
-        string name = Path.GetFileNameWithoutExtension(path);
+        bool automatic = Path.GetDirectoryName(path) == _autosaves;
         var saved = File.GetLastWriteTime(path);
+        string name = automatic ? $"Autosave, {saved.ToString("d MMM HH:mm", CultureInfo.InvariantCulture)}" : Path.GetFileNameWithoutExtension(path);
         try
         {
             var summary = SaveFile.ReadSummary(path);
-            return new SaveEntry(path, name, saved, summary, summary.Usable ? "" : "Made with different simulation rules.");
+            return new SaveEntry(path, name, automatic, saved, summary, summary.Usable ? "" : "Made with different simulation rules.");
         }
         catch (Exception e) when (e is SaveException or IOException or UnauthorizedAccessException)
         {
-            return new SaveEntry(path, name, saved, null, e.Message);
+            return new SaveEntry(path, name, automatic, saved, null, e.Message);
         }
     }).OrderByDescending(e => e.Saved).ThenBy(e => e.Name, StringComparer.Ordinal).ToList();
 
     public string PathFor(string name) => Path.Combine(saves, FileName(name) + SaveFile.Extension);
+
+    /// <summary>
+    /// An autosave file for one session. Sessions never share one, so starting something new cannot
+    /// replace the only copy of something old.
+    /// </summary>
+    public string NewAutosavePath() => Path.Combine(_autosaves, $"{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..6]}{SaveFile.Extension}");
+
+    /// <summary>Removes the oldest autosaves beyond the limit, but never one that is in use.</summary>
+    public void PruneAutosaves(params string?[] inUse)
+    {
+        foreach (string old in Files(_autosaves, "*" + SaveFile.Extension).OrderByDescending(File.GetLastWriteTimeUtc).Skip(AutosaveLimit).Where(f => !inUse.Contains(f)))
+        {
+            try
+            {
+                File.Delete(old);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Log.Warn($"An old autosave could not be removed: {e.Message}");
+            }
+        }
+    }
 
     public bool Exists(string name) => File.Exists(PathFor(name));
 

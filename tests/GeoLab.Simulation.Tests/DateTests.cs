@@ -22,8 +22,8 @@ public class DateTests
     [Fact]
     public void DaysBeforeYearOneFollowEachOther()
     {
-        var date = new SimDate(-3300, 1, 1);
-        int year = -3300, month = 1, day = 1;
+        var date = new SimDate(SimDate.FirstYear, 1, 1);
+        int year = SimDate.FirstYear, month = 1, day = 1;
         while (year < 2)
         {
             if ((year, month, day) != (date.Year, date.Month, date.Day)) Assert.Fail($"{date} should be {year}-{month}-{day}.");
@@ -43,6 +43,10 @@ public class DateTests
     [InlineData("-0479-08-27", "27 Aug 480 BC", "27 Aug, 00:00")]
     [InlineData("0000-12-31T23:00", "31 Dec 1 BC", "31 Dec, 23:00")]
     [InlineData("0378-08-09T06:00", "9 Aug AD 378", "09 Aug, 06:00")]
+    [InlineData("-9998-01-01", "1 Jan 9999 BC", "01 Jan, 00:00")]
+    [InlineData("9999-12-31T23:00", "31 Dec 9999", "31 Dec, 23:00")]
+    [InlineData("-0004-02-29", "29 Feb 5 BC", "29 Feb, 00:00")]
+    [InlineData("-9999-12-31", "", "")]
     [InlineData("-3199-02-29T00:00", "", "")]
     [InlineData("1900-02-29", "", "")]
     [InlineData("1985-13-01", "", "")]

@@ -12,7 +12,7 @@ namespace GeoLab.Simulation.Core;
 [JsonConverter(typeof(JsonForm))]
 public readonly record struct SimDate : IComparable<SimDate>
 {
-    public const int FirstYear = -9999, LastYear = 9999;
+    public const int FirstYear = -9998, LastYear = 9999;
     private static readonly string[] Months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
     /// <summary>Hours since the start of 1 March of year 0.</summary>

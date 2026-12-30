@@ -19,7 +19,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
     private readonly Theme _t = ui.Theme;
     private readonly Color[] _countries = driver.Simulator.World.Countries.Select(c => Color.Parse(c.Def.Color).Mix(Color.White, 0.15f)).ToArray();
     private readonly Dictionary<string, List<string>> _headlines = new(StringComparer.Ordinal);
-    private int _minimumImportance = 2, _seen;
+    private int _minimumImportance = 2, _seen = driver.Simulator.World.Events.All.Count;
     private bool _showTimelines;
     private Canvas _c = null!;
 
@@ -41,6 +41,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
             if (s.Kind != Selected.Kind) _editing = false;
         }
         Selected = s;
+        if (s.Kind == SelectionKind.Event) _event = (w.Events.All[s.Index].Tick, w.Events.All[s.Index].Headline);
         if (center && s.Kind is not (SelectionKind.None or SelectionKind.Country)) map.Camera.LookAt(map.WorldPosition(s));
     }
 
@@ -66,7 +67,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         ui.Panel(r);
         float y = r.Y + 10;
         if (ui.Button(new Rect(r.X + 10, y, 60, 32), "Menu", tooltip: "Save, open or leave (Esc)")) MenuWanted = true;
-        _c.Text(_t.Strong, _t.Strong.Truncate(w.Scenario.Name, 18, 230), new(r.X + 82, y - 3), 18, _t.Ink);
+        _c.Text(_t.Strong, _t.Strong.Truncate(w.Scenario.Name, 18, r.Center.X - 210 - r.X - 94), new(r.X + 82, y - 3), 18, _t.Ink);
         _c.Text(_t.Text, w.Scenario.Presentation.Banner, new(r.X + 82, y + 19), 11, _t.Accent, tracking: 0.8f);
 
         float x = r.Center.X - 210;
@@ -78,7 +79,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         }
         x += 14;
         _c.Text(_t.Strong, w.Now.ToDisplay().ToUpperInvariant(), new(x, y - 4), 20, _t.Ink);
-        _c.Text(_t.Text, $"{w.Now.Hour:00}:00   Day {w.Tick / 24 + 1}   Seed {w.Seed}", new(x, y + 18), Small, _t.Muted);
+        float clock = x;
 
         x = r.Right - Pad;
         foreach (var layer in Enum.GetValues<MapLayer>().Reverse())
@@ -95,6 +96,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
             if (ui.Button(new Rect(x, y, width, 32), layer.ToString(), map.Layer == layer, tip)) map.Layer = layer;
             x -= 4;
         }
+        _c.Text(_t.Text, _t.Text.Truncate($"{w.Now.Hour:00}:00   Day {w.Tick / 24 + 1}   Seed {w.Seed}", Small, x - clock - 6), new(clock, y + 18), Small, _t.Muted);
 
         if (map.Layer is MapLayer.Supply or MapLayer.Intelligence) DrawPerspective(r);
     }
@@ -168,7 +170,14 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         ui.EndScroll("dispatches", y - top + 8);
     }
 
-    private string Stamp(long tick) => w.Scenario.Start.AddHours(tick).ToShortDisplay();
+    /// <summary>Names the year only once the run has crossed into another one.</summary>
+    private string Stamp(long tick) => w.Scenario.Start.Year == w.Now.Year ? w.Scenario.Start.AddHours(tick).ToShortDisplay() : FullStamp(tick);
+
+    private string FullStamp(long tick)
+    {
+        var date = w.Scenario.Start.AddHours(tick);
+        return $"{date.ToDisplay()}, {date.Hour:00}:00";
+    }
 
     // ---- Inspector --------------------------------------------------------------------------
 
@@ -352,7 +361,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
 
     private void ShowEvent(SimEvent e)
     {
-        Title(e.Headline, e.Countries.Count > 0 ? _countries[e.Countries[0]] : null, Stamp(e.Tick));
+        Title(e.Headline, e.Countries.Count > 0 ? _countries[e.Countries[0]] : null, FullStamp(e.Tick));
         if (e.Causes.Count > 0) Heading("Why it happened");
         foreach (var cause in e.Causes)
         {
@@ -470,7 +479,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         var e = w.Events.All[id];
         string prefix = label is null ? Stamp(e.Tick) : label;
         _c.Text(_t.Text, prefix, new(_x, _y + 1), Small, _t.Muted);
-        float indent = label is null ? 92 : 62;
+        float indent = Math.Max(label is null ? 92 : 62, _t.Text.Measure(prefix, Small) + 12);
         if (ui.Link(new(_x + indent, _y), e.Headline, Body, _t.Ink, _width - indent)) Select(new Selection(SelectionKind.Event, id));
         _y += 23;
     }

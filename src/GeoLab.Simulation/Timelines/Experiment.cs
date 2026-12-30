@@ -44,6 +44,12 @@ public sealed class Experiment
     /// <summary>Changes with every jump, so that views know to forget what they were showing.</summary>
     public int Jumps { get; private set; }
 
+    /// <summary>
+    /// Rises whenever something worth saving happens: a new hour, a change, or a timeline started,
+    /// renamed or deleted. Looking at hours that already exist does not count.
+    /// </summary>
+    public long Revision { get; private set; }
+
     internal int NextId => _nextId;
 
     /// <summary>Moves one hour forward, repeating recorded interventions where history already exists.</summary>
@@ -53,6 +59,7 @@ public sealed class Experiment
         if (Tick > Current.End)
         {
             Current.End = Tick;
+            Revision++;
             Remember();
             if (Tick % Current.Interval == 0) Current.Add(Simulator.Capture());
         }
@@ -86,6 +93,7 @@ public sealed class Experiment
     {
         var fork = Current.Fork(_nextId, Tidy(name) ?? $"Branch {_nextId}", Simulator);
         _nextId++;
+        Revision++;
         _timelines.Add(fork);
         Current = fork;
         return fork;
@@ -97,6 +105,7 @@ public sealed class Experiment
         var fresh = new Simulator(Scenario, seed);
         Simulator.Restore(fresh.Capture(), fresh.World.Events.All, []);
         Jumps++;
+        Revision++;
         return Current = Begin($"Seed {seed}", seed);
     }
 
@@ -111,6 +120,7 @@ public sealed class Experiment
         var branch = Rewound ? Branch() : null;
         Simulator.Intervene(change);
         Current.Log.Add(change);
+        Revision++;
         Remember();
         return branch;
     }
@@ -118,7 +128,9 @@ public sealed class Experiment
     public void Rename(Timeline timeline, string name)
     {
         Require(timeline);
-        timeline.Name = Tidy(name) ?? timeline.Name;
+        if (Tidy(name) is not { } tidy || tidy == timeline.Name) return;
+        timeline.Name = tidy;
+        Revision++;
     }
 
     /// <summary>Deletes a timeline that is not open. Its branches keep their own copy of the past.</summary>
@@ -127,6 +139,7 @@ public sealed class Experiment
         Require(timeline);
         if (timeline == Current) throw new ArgumentException("Open another timeline before deleting this one.");
         _timelines.Remove(timeline);
+        Revision++;
     }
 
     /// <summary>A separate world at an hour of any timeline, for looking at two at once.</summary>

@@ -17,7 +17,8 @@ internal sealed partial class Hud
     private bool _editing;
     private Timeline? _other;
     private int _doomed = -1;
-    private long _comparedAt = -1;
+    private (long Tick, long Revision) _comparedAt = Never;
+    private static readonly (long, long) Never = (-1, -1);
     private float _sinceCompared;
 
     private Experiment Lab => driver.Experiment;
@@ -26,15 +27,20 @@ internal sealed partial class Hud
     public void StartOver()
     {
         driver.Paused = true;
-        var t = Lab.StartOver(Lab.Timelines.Max(t => t.Seed) + 1);
+        ulong seed = w.Seed + 1;
+        while (Lab.Timelines.Any(t => t.Seed == seed)) seed++;
+        var t = Lab.StartOver(seed);
+        FollowJumps();
         notify($"Started timeline '{t.Name}' from the beginning. Earlier timelines are kept.");
     }
 
-    /// <summary>After a jump in time, forgets whatever belonged to the hour that was left.</summary>
+    /// <summary>
+    /// Forgets whatever belonged to the hour that was left. Must run straight after every jump,
+    /// because the selected event may no longer exist.
+    /// </summary>
     private void FollowJumps()
     {
         var events = w.Events.All;
-        if (Selected.Kind == SelectionKind.Event && Selected.Index < events.Count && _jumps == Lab.Jumps) _event = (events[Selected.Index].Tick, events[Selected.Index].Headline);
         if (_jumps == Lab.Jumps && _timeline == Lab.Current.Id) return;
         if (_jumps != Lab.Jumps)
         {
@@ -44,7 +50,7 @@ internal sealed partial class Hud
             ui.ResetScroll("dispatches");
         }
         if (_timeline != Lab.Current.Id && _other == Lab.Current) _other = null;
-        (_jumps, _timeline, _comparedAt) = (Lab.Jumps, Lab.Current.Id, -1);
+        (_jumps, _timeline, _comparedAt) = (Lab.Jumps, Lab.Current.Id, Never);
         _drafts.Clear();
     }
 
@@ -71,12 +77,14 @@ internal sealed partial class Hud
             notify($"Started '{branch.Name}'. '{line.Name}' is kept as it was.");
             return;
         }
-        if (Lab.Rewound && ui.Button(new Rect(x - 170, r.Y + 8, 74, 24), "Latest", tooltip: "Go to the last simulated hour", size: Small)) Lab.GoTo(line.End);
-        string state = Lab.Rewound ? $"Watching the past: day {w.Tick / 24 + 1} of {line.End / 24 + 1}" : $"At the latest hour, day {w.Tick / 24 + 1}";
+        if (Lab.Rewound && ui.Button(new Rect(x - 170, r.Y + 8, 74, 24), "Latest", tooltip: "Go to the last simulated hour", size: Small)) GoTo(line.End);
         float room = r.Width - Pad * 2 - 180;
-        string name = _t.Strong.Truncate(line.Name, Body, room * 0.45f);
+        bool narrow = room < 260;
+        string state = narrow ? (Lab.Rewound ? $"Day {w.Tick / 24 + 1} of {line.End / 24 + 1}" : $"Day {w.Tick / 24 + 1}, latest")
+            : Lab.Rewound ? $"Watching the past: day {w.Tick / 24 + 1} of {line.End / 24 + 1}" : $"At the latest hour, day {w.Tick / 24 + 1}";
+        string name = narrow ? "" : _t.Strong.Truncate(line.Name, Body, room * 0.45f);
         _c.Text(_t.Strong, name, new(r.X + Pad, r.Y + 10), Body, _t.Ink);
-        float after = _t.Strong.Measure(name, Body) + 12;
+        float after = narrow ? 0 : _t.Strong.Measure(name, Body) + 12;
         _c.Text(_t.Text, _t.Text.Truncate(state, Small, room - after), new(r.X + Pad + after, r.Y + 12), Small, Lab.Rewound ? _t.Accent : _t.Muted);
 
         ui.Tooltip(new Rect(r.X + Pad, r.Y + 6, room, 28), "Drag the marker below to revisit any hour. Marks above the line are captures and changes. Marks below it are branches.");
@@ -109,8 +117,14 @@ internal sealed partial class Hud
         if (line.End > 0 && ui.Drag("strip", grip, track, out float share))
         {
             driver.Paused = true;
-            Lab.GoTo((long)MathF.Round(share * line.End));
+            GoTo((long)Math.Round((double)share * line.End));
         }
+    }
+
+    private void GoTo(long tick)
+    {
+        Lab.GoTo(tick);
+        FollowJumps();
     }
 
     // ---- Timelines --------------------------------------------------------------------------
@@ -154,7 +168,7 @@ internal sealed partial class Hud
                 if (ui.Button(new Rect(row.X + 74, row.Y + 54, 78, 24), "Compare", compared, "Mark on the map what this timeline does differently", Small))
                 {
                     _other = compared ? null : t;
-                    _comparedAt = -1;
+                    _comparedAt = Never;
                 }
                 bool sure = _doomed == t.Id;
                 if (ui.Button(new Rect(row.Right - 70, row.Y + 54, 62, 24), sure ? "Really?" : "Delete", sure, sure ? "Click again to delete it for good" : null, Small))
@@ -171,7 +185,11 @@ internal sealed partial class Hud
         if (_other is not null) ShowContrast(_other);
         ui.EndScroll("timelines", _y - top + 10);
 
-        if (open is not null) Lab.Open(open);
+        if (open is not null)
+        {
+            Lab.Open(open);
+            FollowJumps();
+        }
         if (delete is null) return;
         if (_other == delete) _other = null;
         Lab.Delete(delete);
@@ -187,8 +205,9 @@ internal sealed partial class Hud
             return;
         }
         // Rebuilding the other world takes a few milliseconds, so not on every hour of a fast run.
-        if (_comparedAt == w.Tick || _comparedAt >= 0 && !driver.Paused && _sinceCompared < 0.5f) return;
-        (_comparedAt, _sinceCompared) = (w.Tick, 0);
+        var now = (w.Tick, Lab.Revision);
+        if (_comparedAt == now || _comparedAt != Never && !driver.Paused && _sinceCompared < 0.5f) return;
+        (_comparedAt, _sinceCompared) = (now, 0);
         map.Contrast = Comparison.With(Lab, _other);
     }
 
@@ -200,7 +219,7 @@ internal sealed partial class Hud
             Paragraph($"That timeline has only been simulated to day {other.End / 24 + 1}. Open it and let it run to compare this hour.", _t.Muted);
             return;
         }
-        Paragraph(c.FirstDifference is { } split ? $"The records first differ on {Stamp(split)}." : "Nothing recorded so far is different.", _t.Muted);
+        Paragraph(c.FirstDifference is { } split ? $"The records first differ on {FullStamp(split)}." : "Nothing recorded so far is different.", _t.Muted);
         Paragraph(c.DifferentRegions.Count == 0 ? "The same countries hold every region." : $"{Count(c.DifferentRegions.Count, "region")} held by someone else there, ringed on the map in that country's colour.", _t.Muted);
         Space(6);
         _c.Text(_t.Text, "Here / there", new(_x, _y), Small, _t.Muted);
