@@ -162,13 +162,21 @@ static int Sweep(ScenarioFile scenario, Options o)
     Console.WriteLine($"{o.Runs} runs of {o.Days} days, seeds {o.Seed} to {o.Seed + (ulong)o.Runs - 1}");
     Console.WriteLine("These are frequencies in this model, not probabilities of real events.");
     Console.WriteLine();
-    Console.WriteLine($"{"",-10}{"Regions held: low",18}{"median",8}{"high",6}{"Median losses",15}{"Capital lost",14}");
+    Console.WriteLine($"{"",-10}{"Regions held: low",18}{"median",8}{"high",6}{"Homeland lost",15}{"Median losses",15}{"Capital lost",14}");
     for (int c = 0; c < scenario.Countries.Count; c++)
     {
         var held = results.Select(s => s.World.Regions.Count(r => r.Controller == c)).Order().ToArray();
+        // Weighed by where people live if the scenario says so, and by regions otherwise.
+        bool peopled = scenario.Regions.Exists(d => d.Population > 0);
+        var occupied = results.Select(s =>
+        {
+            var own = s.World.Regions.Where(r => r.Owner == c).ToList();
+            long Weight(IEnumerable<Region> regions) => regions.Sum(r => peopled ? r.Def.Population : 1L);
+            return own.Count == 0 ? 0 : Weight(own.Where(r => r.Controller != c && !s.World.Friendly(c, r.Controller))) * 100 / Math.Max(1, Weight(own));
+        }).Order().ToArray();
         var losses = results.Select(s => s.World.Countries[c].Casualties).Order().ToArray();
         int fallen = results.Count(s => s.World.Regions.Any(r => r.Def.Capital && r.Owner == c && r.Controller != c));
-        Console.WriteLine($"{scenario.Countries[c].Name,-10}{held[0],18}{held[o.Runs / 2],8}{held[^1],6}{losses[o.Runs / 2],15:N0}{$"{fallen}/{o.Runs}",14}");
+        Console.WriteLine($"{scenario.Countries[c].Name,-10}{held[0],18}{held[o.Runs / 2],8}{held[^1],6}{occupied[o.Runs / 2] + "%",15}{losses[o.Runs / 2],15:N0}{$"{fallen}/{o.Runs}",14}");
     }
     if (scenario.Politics is not null)
     {

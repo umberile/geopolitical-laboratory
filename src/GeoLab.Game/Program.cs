@@ -41,6 +41,8 @@ namespace GeoLab.Game
         /// <summary>Hours to simulate before the first frame.</summary>
         public int Hours { get; init; }
         public string? Select { get; init; }
+        /// <summary>How many times closer than the whole map to start. What is selected is put in the middle.</summary>
+        public int Zoom { get; init; } = 1;
         public MapLayer Layer { get; init; } = MapLayer.Control;
         public string? ScreenshotPath { get; init; }
         /// <summary>Close by itself after this many frames. Zero means never.</summary>
@@ -67,6 +69,7 @@ namespace GeoLab.Game
                     "--height" => o with { Height = Number(640, 16_384) },
                     "--hours" => o with { Hours = Number(0, 1_000_000) },
                     "--select" => o with { Select = value },
+                    "--zoom" => o with { Zoom = Number(1, 8) },
                     "--layer" => o with { Layer = Enum.TryParse(value, ignoreCase: true, out MapLayer layer) && Enum.IsDefined(layer) ? layer : throw new ArgumentException($"There is no map layer '{value}'.") },
                     "--screenshot" => o with { ScreenshotPath = value },
                     "--frames" => o with { Frames = Number(1, 1_000_000) },

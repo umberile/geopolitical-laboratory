@@ -4,11 +4,12 @@
     python3 -I tools/build_map.py data/<theater> <folder with Natural Earth GeoJSON> <output.json>
 
 The theater folder holds map.json (projection, frame and extras) and regions.txt. Regions that share a
-province divide it by the nearest town, and moreTowns gives a region further towns for that. Land is painted
-on a grid, one square kilometre a cell by default, and shared borders are traced once, so
-neighbours always have identical outlines. Natural Earth is in the public domain. The files used are
-ne_10m_admin_1_states_provinces, ne_10m_land and ne_10m_rivers_lake_centerlines, from
-https://github.com/nvkelso/natural-earth-vector (geojson folder).
+province divide it by the easiest way to a town: rivers are hard to cross and the ground is uneven, so
+borders follow rivers and wander a little instead of running straight. moreTowns gives a region further
+towns for that. Land is painted on a grid, one square kilometre a cell by default, and shared borders are
+traced once, so neighbours always have identical outlines. Natural Earth is in the public domain. The files
+used are ne_10m_admin_1_states_provinces, ne_10m_land, ne_10m_rivers_lake_centerlines and
+ne_10m_rivers_europe, from https://github.com/nvkelso/natural-earth-vector (geojson folder).
 """
 import json
 import math
@@ -93,7 +94,7 @@ for line in (THEATER / "regions.txt").read_text(encoding="utf-8").splitlines():
     f = [part.strip() for part in line.split("|")]
     lat, lon = (float(v) for v in f[2].split(","))
     region = dict(id=f[0], name=f[1], owner=f[3], terrain=f[4], infrastructure=int(f[5]) * 100, population=int(f[6]) * 1000, industry=int(f[7]),
-                  depotCapacity=int(f[8]), fortification=int(f[9]) * 100, capital=f[10] == "yes")
+                  depotCapacity=int(f[8]), fortification=int(f[9]) * 100, capital=f[10] == "yes", group=f[12] if len(f) > 12 else f[0])
     region["town"] = project([(lon, lat)])[0]
     more = MAP.get("moreTowns", {}).get(region["id"], [])
     region["towns"] = [region["town"], *(project([(o, a) for a, o in more]) if more else [])]
@@ -107,26 +108,127 @@ for feature in features("ne_10m_land"):
         grid[paint(polygon)] = OTHER
 
 
-def share(cells, candidates):
-    distances = np.stack([np.min([(cells[1] + 0.5 - x) ** 2 + (cells[0] + 0.5 - y) ** 2 for x, y in regions[i]["towns"]], axis=0) for i in candidates])
-    grid[cells] = np.array(candidates)[distances.argmin(axis=0)] + 2
+def river_lines(names):
+    """The named rivers inside the frame, as lists of points on the grid."""
+    out = {}
+    for feature in features("ne_10m_rivers_lake_centerlines") + features("ne_10m_rivers_europe"):
+        p, g = feature["properties"], feature["geometry"]
+        if g is None or (p.get("name") or "") not in names:
+            continue
+        for line in g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]:
+            q = project(line)
+            within = (q[:, 0] > 0) & (q[:, 0] < W) & (q[:, 1] > 0) & (q[:, 1] < H)
+            for run in np.split(np.arange(len(q)), np.nonzero(np.diff(within.astype(int)))[0] + 1):
+                if within[run[0]] and len(run) > 1:
+                    out.setdefault(p["name"], []).append(q[run])
+    return out
 
 
-found = set()
+def effort():
+    """What it takes to enter each cell, 10 on average. A river costs as much as many kilometres of land."""
+    rng = np.random.default_rng(1985)
+    total = np.zeros((H, W))
+    for step, weight in ((9, 0.5), (24, 0.5)):
+        size = max(2, round(step / CELL))
+        knots = rng.random((H // size + 2, W // size + 2))
+        y, x = np.arange(H) / size, np.arange(W) / size
+        r, c, fy, fx = y.astype(int), x.astype(int), (y % 1)[:, None], (x % 1)[None, :]
+        near, far = knots[r], knots[r + 1]
+        total += weight * ((near[:, c] * (1 - fx) + near[:, c + 1] * fx) * (1 - fy) + (far[:, c] * (1 - fx) + far[:, c + 1] * fx) * fy)
+    cost = np.rint(5 + 10 * total).astype(np.int32)
+    for lines_of in river_lines(set(MAP["rivers"]) | set(MAP.get("borderRivers", []))).values():
+        for line in lines_of:
+            q = np.concatenate([a + (b - a) * np.linspace(0, 1, max(2, int(math.hypot(*(b - a)) * 3)))[:, None] for a, b in zip(line[:-1], line[1:])])
+            r, c = q[:, 1].astype(int), q[:, 0].astype(int)
+            cost[r, c] = cost[r, np.minimum(c + 1, W - 1)] = round(60 / CELL)   # Two cells wide, so that no diagonal step slips through.
+    return cost
+
+
+# Which provinces a cell lies in decides which regions may claim it.
+province = np.full((H, W), -1, dtype=np.int16)
+claims, found = [], set()
+
+
+def mark(cells, key):
+    province[cells] = len(claims)
+    claims.append(wanted[key])
+    found.add(key)
+
+
 for feature in features("ne_10m_admin_1_states_provinces"):
     key = plain(f"{feature['properties']['adm0_a3']}:{feature['properties'].get('name') or ''}")
-    if key not in wanted:
-        continue
-    found.add(key)
-    for polygon in rings_of(feature["geometry"]):
-        share(paint(polygon), wanted[key])
+    if key in wanted:
+        for polygon in rings_of(feature["geometry"]):
+            mark(paint(polygon), key)
 for name, outline in MAP.get("shapes", {}).items():
-    key = plain(name)
-    found.add(key)
-    share(paint([[(lon, lat) for lat, lon in outline]]), wanted[key])
+    mark(paint([[(lon, lat) for lat, lon in outline]]), plain(name))
 missing = set(wanted) - found
 if missing:
     sys.exit(f"Not in the map data: {sorted(missing)}")
+
+
+def spread():
+    """Lets every region grow from its towns over the provinces it may claim, always by the cheapest step."""
+    allowed = np.zeros((len(claims), len(regions)), dtype=bool)
+    for i, claim in enumerate(claims):
+        allowed[i, claim] = True
+    cost, reached, owner = effort(), np.full((H, W), 1 << 30, dtype=np.int32), np.full((H, W), -1, dtype=np.int16)
+    waiting = defaultdict(list)
+    claimed = province >= 0
+    for i, region in enumerate(regions):
+        for x, y in region["towns"]:
+            top, left = max(0, int(y) - 12), max(0, int(x) - 12)
+            r, c = np.nonzero(claimed[top:top + 25, left:left + 25])
+            mine = allowed[province[r + top, c + left], i]
+            r, c = r[mine] + top, c[mine] + left
+            if len(r) == 0:
+                sys.exit(f"The town of {region['id']} is not in its provinces.")
+            k = ((c + 0.5 - x) ** 2 + (r + 0.5 - y) ** 2).argmin()
+            if owner[r[k], c[k]] >= 0:
+                sys.exit(f"{region['id']} and {regions[owner[r[k], c[k]]]['id']} have their towns in the same place.")
+            reached[r[k], c[k]], owner[r[k], c[k]] = 0, i
+            waiting[0].append(np.array([[r[k], c[k]]]))
+    at = 0
+    while waiting:
+        while at not in waiting:
+            at += 1
+        cells = np.unique(np.concatenate(waiting.pop(at)), axis=0)
+        cells = cells[reached[cells[:, 0], cells[:, 1]] == at]
+        steps, prices, owners = [], [], []
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            r, c = cells[:, 0] + dr, cells[:, 1] + dc
+            ok = (r >= 0) & (r < H) & (c >= 0) & (c < W)
+            who = owner[cells[ok, 0], cells[ok, 1]]
+            r, c = r[ok], c[ok]
+            ok = claimed[r, c]
+            r, c, who = r[ok], c[ok], who[ok]
+            ok = allowed[province[r, c], who]
+            r, c, who = r[ok], c[ok], who[ok]
+            price = at + cost[r, c] * (14 if dr and dc else 10) // 10
+            ok = price < reached[r, c]
+            steps.append(np.stack([r[ok], c[ok]], axis=1))
+            prices.append(price[ok])
+            owners.append(who[ok])
+        steps, prices, owners = np.concatenate(steps), np.concatenate(prices), np.concatenate(owners)
+        if len(steps) == 0:
+            continue
+        order = np.lexsort((owners, prices, steps[:, 1], steps[:, 0]))
+        steps, prices, owners = steps[order], prices[order], owners[order]
+        first = np.concatenate(([True], (np.diff(steps, axis=0) != 0).any(axis=1)))
+        steps, prices, owners = steps[first], prices[first], owners[first]
+        reached[steps[:, 0], steps[:, 1]], owner[steps[:, 0], steps[:, 1]] = prices, owners
+        for price in np.unique(prices):
+            waiting[int(price)].append(steps[prices == price])
+    # Islands join the nearest town.
+    for i, claim in enumerate(claims):
+        cells = np.nonzero((province == i) & (owner < 0))
+        if len(cells[0]):
+            distances = np.stack([np.min([(cells[1] + 0.5 - x) ** 2 + (cells[0] + 0.5 - y) ** 2 for x, y in regions[k]["towns"]], axis=0) for k in claim])
+            owner[cells] = np.array(claim)[distances.argmin(axis=0)]
+    grid[claimed] = owner[claimed] + 2
+
+
+spread()
 
 
 # ---- Pieces: one mainland for each region, and its islands ----------------------------------
@@ -394,17 +496,7 @@ else:
 # ---- Rivers ---------------------------------------------------------------------------------
 
 # Finer pieces than a cell, so that nearness can be measured from points alone.
-rivers = {}
-for feature in features("ne_10m_rivers_lake_centerlines"):
-    p, g = feature["properties"], feature["geometry"]
-    if g is None or (p.get("name") or "") not in MAP["rivers"]:
-        continue
-    for line in g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]:
-        q = project(line)
-        inside = (q[:, 0] > 0) & (q[:, 0] < W) & (q[:, 1] > 0) & (q[:, 1] < H)
-        for run in np.split(np.arange(len(q)), np.nonzero(np.diff(inside.astype(int)))[0] + 1):
-            if inside[run[0]] and len(run) > 1:
-                rivers.setdefault(p["name"], []).append(q[run] * CELL * 10)
+rivers = {name: [q * CELL * 10 for q in lines_of] for name, lines_of in river_lines(set(MAP["rivers"])).items()}
 
 
 def dense(line, step=20.0):
@@ -463,18 +555,20 @@ for i, region in enumerate(regions):
     region["townAt"] = [int(round(v * CELL * 10)) for v in region.pop("town")]
     del region["towns"]
 
-# Rivers missing from the map data, and crossings by ferry or bridge between islands.
-crossings = [sorted(pair, key=[r["id"] for r in regions].index) for pair in MAP.get("riverBorders", [])]
+# Rivers missing from the map data, dams and bridges over open water, and crossings between islands.
+crossings = [set(pair) for pair in MAP.get("riverBorders", [])]
+causeways = [set(pair) for pair in MAP.get("causeways", [])]
 connections = []
 for (a, b), (length, near, points) in sorted(borders.items()):
     if length < MAP["shortestBorderKm"]:
         continue
-    connections.append(dict(a=regions[a]["id"], b=regions[b]["id"], borderKm=round(length), river=bool(near >= 0.5 * points) or [regions[a]["id"], regions[b]["id"]] in crossings,
+    connections.append(dict(a=regions[a]["id"], b=regions[b]["id"], borderKm=round(length), river=bool(near >= 0.5 * points) or {regions[a]["group"], regions[b]["group"]} in crossings or {regions[a]["id"], regions[b]["id"]} in causeways,
+                            causeway={regions[a]["id"], regions[b]["id"]} in causeways,
                             straightKm=round(math.dist(regions[a]["center"], regions[b]["center"]) / 10)))
 
 by_id = {region["id"]: region for region in regions}
-for a, b in MAP.get("ferries", []):
-    connections.append(dict(a=a, b=b, borderKm=0, river=True, ferry=True, straightKm=round(math.dist(by_id[a]["center"], by_id[b]["center"]) / 10)))
+for a, b in MAP.get("bridges", []) + MAP.get("ferries", []):
+    connections.append(dict(a=a, b=b, borderKm=0, river=True, ferry=[a, b] in MAP.get("ferries", []), straightKm=round(math.dist(by_id[a]["center"], by_id[b]["center"]) / 10)))
 
 land = []
 for ring, _ in outlines(OTHER):

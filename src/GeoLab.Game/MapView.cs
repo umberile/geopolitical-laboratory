@@ -29,6 +29,7 @@ internal sealed class MapView
     private readonly Color[] _countries;
     private readonly Vector2[] _shown;
     private readonly long _averagePower;
+    private readonly List<Rect> _names = [];
     private readonly List<(Rect Area, int Formation)> _counters = [];
     private float _time;
 
@@ -341,8 +342,10 @@ internal sealed class MapView
     private void DrawNames(Canvas c)
     {
         float size = Math.Clamp(Camera.Zoom * 82, 9, 20);
-        bool crowded = Camera.Zoom < 0.115f;
-        foreach (var r in _w.Regions)
+        bool crowded = Camera.Zoom < 0.085f;
+        _names.Clear();
+        // Where names would overlap, the more important place keeps its name and the other shows it closer up.
+        foreach (var r in _w.Regions.OrderByDescending(r => r.Def.Capital).ThenByDescending(r => r.Def.Population).ThenBy(r => r.Index))
         {
             if (crowded && !r.Def.Capital) continue;
             var at = LabelAnchor(r.Index);
@@ -350,9 +353,19 @@ internal sealed class MapView
             string name = r.Def.Capital ? r.Name.ToUpperInvariant() : r.Name;
             float tracking = r.Def.Capital ? size * 0.08f : 0;
             float width = font.Measure(name, size, tracking);
-            var top = new Vector2(at.X, at.Y - size * 0.7f);
-            c.Text(font, name, top + new Vector2(1, 1), size, Color.Black.WithAlpha(0.6f), Align.Center, tracking);
-            c.Text(font, name, top, size, _ink.WithAlpha(0.88f), Align.Center, tracking);
+            var room = new Rect(at.X - width / 2 - size * 0.9f, at.Y - size * 0.8f, width + size * 1.1f, size * 1.5f);
+            if (_names.Exists(n => n.X < room.X + room.Width && room.X < n.X + n.Width && n.Y < room.Y + room.Height && room.Y < n.Y + n.Height))
+            {
+                if (r.Def.DepotCapacity == 0) continue;
+                width = 0; // The depot still shows, without the name.
+            }
+            else
+            {
+                _names.Add(room);
+                var top = new Vector2(at.X, at.Y - size * 0.7f);
+                c.Text(font, name, top + new Vector2(1, 1), size, Color.Black.WithAlpha(0.6f), Align.Center, tracking);
+                c.Text(font, name, top, size, _ink.WithAlpha(0.88f), Align.Center, tracking);
+            }
 
             if (r.Def.DepotCapacity > 0)
             {
@@ -435,9 +448,9 @@ internal sealed class MapView
     private void DrawCounters(Canvas c, Selection selection, float ease)
     {
         _counters.Clear();
-        float scale = Math.Clamp(Camera.Zoom * 6.2f, 0.62f, 1.7f);
+        float scale = Math.Clamp(Camera.Zoom * 5.2f, 0.62f, 1.7f);
         var size = CounterArt.Size * scale;
-        bool labelled = scale > 1.15f;
+        bool labelled = scale > 1f;
         var gap = new Vector2(4, labelled ? 15 : 4) * scale;
 
         foreach (var group in _w.Formations.Where(f => !f.Destroyed && Visible(f)).GroupBy(f => f.Location))

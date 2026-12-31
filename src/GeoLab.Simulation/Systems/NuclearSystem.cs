@@ -149,7 +149,9 @@ public static class NuclearSystem
         region.Infrastructure = (int)Fx.Mul(region.Infrastructure, Fx.One - Math.Min(9500, devastation * 2));
         region.Fortification /= 2;
         w.Countries[region.Owner].CivilianDeaths += civilians;
-        w.Countries[region.Owner].WarSupport = Fx.Clamp(w.Countries[region.Owner].WarSupport - devastation / 5);
+        // The shock grows with the share of the country that was hit, up to a limit.
+        var owner = w.Countries[region.Owner];
+        owner.WarSupport = Fx.Clamp(owner.WarSupport - (owner.Population == 0 ? devastation / 5 : Math.Min(devastation / 5, devastation * 5L * region.Def.Population / owner.Population)));
         long soldiers = 0;
         int loss = Math.Min(9000, w.Rules.StrikeLoss * devastation / w.Rules.StrikeDevastation);
         foreach (var f in w.Formations)
@@ -190,8 +192,12 @@ public static class NuclearSystem
             left -= share;
             // Part goes to the regions on the map, by where people live, and the rest to the homeland beyond it.
             int here = e.Population == 0 ? share : (int)(share * e.PeopleOnMap / e.Population);
-            foreach (var r in w.Regions.Where(r => r.Owner == e.Index && w.AtWar[c.Index, r.Controller]).OrderByDescending(r => r.Def.Industry).ThenBy(r => r.Index).Take(here / 5))
+            int unspent = here;
+            foreach (var r in w.Regions.Where(r => r.Owner == e.Index && w.AtWar[c.Index, r.Controller]).OrderByDescending(r => r.Def.Industry).ThenBy(r => r.Index))
             {
+                // A region takes one weapon for every 400,000 people.
+                unspent -= Math.Max(1, r.Def.Population / 400_000);
+                if (unspent < 0) break;
                 Hit(w, r.Index, Math.Min(9000, w.Rules.StrikeDevastation * 3), c);
                 hit.Add(r.Index);
             }

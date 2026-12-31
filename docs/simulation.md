@@ -14,7 +14,7 @@ historical battles, so a result says what this model does, not what would have h
 | Every 6 hours | Air power | Every wing chooses and flies one mission |
 | Hourly | Withdrawal | Re-routes retreats whose destination has fallen |
 | Hourly | Combat | Resolves battles and decides who gives way |
-| Hourly | Movement | Moves formations and changes control |
+| Hourly | Movement | Moves formations and changes control. Land lost lowers war support by the share of the people who live on it |
 | Hourly, delivery every 6 hours | Logistics | Uses up and delivers supplies |
 | Hourly, replacements daily | Recovery | Wear, rest, digging in, repair and replacements |
 

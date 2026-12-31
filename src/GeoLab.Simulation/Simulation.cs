@@ -15,7 +15,7 @@ namespace GeoLab.Simulation;
 public sealed class Simulator
 {
     /// <summary>Raise this whenever a change can alter outcomes: old replays then stop matching.</summary>
-    public const int Version = 4;
+    public const int Version = 5;
 
     private readonly List<Intervention> _interventions = [];
 

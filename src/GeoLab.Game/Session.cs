@@ -52,6 +52,8 @@ internal sealed class Session
 
     private World World => _experiment.Simulator.World;
 
+    private int _startZoom = 1;
+
     /// <summary>Prepares a particular view, for command-line starts and visual checks.</summary>
     public void Apply(StartOptions o)
     {
@@ -59,6 +61,7 @@ internal sealed class Session
         _map.Layer = o.Layer;
         if (o.Select is { } target) _hud.Select(Find(target));
         if (o.Speed > 0) _driver.SetSpeed(o.Speed);
+        _startZoom = o.Zoom;
     }
 
     public void Update(float seconds)
@@ -73,7 +76,12 @@ internal sealed class Session
             bool first = _size == default;
             _size = canvas.Size;
             _map.Camera.Viewport = Hud.MapArea(_size);
-            if (first) FitMap();
+            if (first)
+            {
+                FitMap();
+                if (_startZoom > 1) _map.Camera.LookAt(_map.WorldPosition(_hud.Selected));
+                _map.Camera.ZoomAt(_map.Camera.Viewport.Center, _startZoom);
+            }
             else _map.Camera.Resize(MapMargin);
         }
         if (!_ui.Typing) HandleKeys(input);

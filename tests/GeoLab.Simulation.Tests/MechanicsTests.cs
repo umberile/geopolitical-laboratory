@@ -138,6 +138,36 @@ public class MechanicsTests
         Assert.Contains(overrun.Changes, c => c.Property == "Personnel");
     }
 
+    /// <summary>What a region means to a country depends on who lives there, not on how finely the map is cut.</summary>
+    [Fact]
+    public void LostLandCountsForItsPeople()
+    {
+        int Cost(int population, bool capital = false)
+        {
+            var w = Duel(s => s with
+            {
+                Regions = [.. s.Regions.Select(r => r.Id switch
+                {
+                    "blue-front" => r with { Population = population, Capital = capital },
+                    "blue-home" => r with { Population = 1_000_000 - population, Capital = !capital },
+                    _ => r,
+                })],
+                Formations = [s.Formations[0]],
+            });
+            int before = w.Countries[Blue].WarSupport;
+            var f = w.Formations[0];
+            Orders.Issue(w, f, OrderKind.Attack, BlueFront, "Test.");
+            f.NextRegion = BlueFront;
+            f.ProgressMeters = 59_999;
+            MovementSystem.Step(w);
+            Assert.Equal(Red, w.Regions[BlueFront].Controller);
+            return before - w.Countries[Blue].WarSupport;
+        }
+        Assert.Equal(350, Cost(100_000));
+        Assert.Equal(2 * Cost(100_000), Cost(200_000));
+        Assert.Equal(1200, Cost(100_000, capital: true));
+    }
+
     /// <summary>A retreat whose refuge falls must find another, even from a region already lost.</summary>
     [Fact]
     public void RetreatsKeepMovingWhenTheirRefugeFalls()

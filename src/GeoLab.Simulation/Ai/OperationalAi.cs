@@ -265,8 +265,6 @@ internal sealed class OperationalAi
         if (threshold == 0) return null;
         threshold = (int)Fx.Mul(threshold, Fx.One + Caution(target));
 
-        long defense = ImaginedDefense(target);
-
         var candidates = new List<(Formation F, long Power)>();
         foreach (var link in region.Links)
         {
@@ -281,6 +279,8 @@ internal sealed class OperationalAi
             }
         }
 
+        if (candidates.Count == 0) return null;
+        long defense = ImaginedDefense(target);
         int width = _w.Rules.TerrainFrontage[(int)region.Def.Terrain];
         var force = new List<Formation>();
         var thinned = new Dictionary<int, long>();
@@ -438,6 +438,7 @@ internal sealed class OperationalAi
             .ToList();
         foreach (int sector in sectors)
         {
+            if (_stack[sector] >= _w.Rules.StackLimit || !_own.Exists(f => CanMarch(f, sector))) continue;
             var (distance, _) = PathFinder.ToDestination(_w, _c.Index, sector);
             while (_held[sector] < _need[sector] && _stack[sector] < _w.Rules.StackLimit)
             {
@@ -490,6 +491,7 @@ internal sealed class OperationalAi
         // Prefer staging areas the supply network reaches best.
         foreach (int area in staging.OrderByDescending(r => _c.SupplyReach[r]).ThenBy(r => r))
         {
+            if (gathered >= wanted || _stack[area] >= _w.Rules.StackLimit || !_own.Exists(f => CanMarch(f, area))) continue;
             var (distance, _) = PathFinder.ToDestination(_w, _c.Index, area);
             while (gathered < wanted && _stack[area] < _w.Rules.StackLimit)
             {

@@ -4,13 +4,14 @@
  "cellKm": 1,
  "toleranceKm": 1.4,
  "smallestIslandKm2": 90,
- "shortestBorderKm": 18,
- "riverNearKm": 7,
- "rivers": ["Rhine", "Rhein", "Rhin", "Waal", "Nederrijn", "Lek", "IJssel", "Elbe", "Oder", "Weser", "Danube", "Donau", "Main", "Vistula", "Mosel", "Maas", "Vltava", "Seine", "Marne", "Schelde", "Warta", "Inn", "Ems", "Morava"],
+ "shortestBorderKm": 10,
+ "riverNearKm": 4,
+ "rivers": ["Rhine", "Rhein", "Rhin", "Waal", "Nederrijn", "Lek", "IJssel", "Elbe", "Oder", "Weser", "Danube", "Donau", "Main", "Vistula", "Mosel", "Maas", "Vltava", "Seine", "Marne", "Schelde", "Warta", "Inn", "Ems", "Morava", "Luzicka Nisa", "Neckar", "Saale", "Saône", "Váh"],
+ "borderRivers": ["Fulda", "Aller", "Isar", "Eger", "Lippe", "Regnitz", "Unstrut", "Spree", "Zwickauer Mulde", "Weisse Elster", "Schwarze Elster", "Nysa Kłodzka", "Bóbr", "Noteć", "Pilica", "Narew", "Bug", "Bzura", "Wkra", "Prosna", "Dunajec", "Gwda", "Drwęca", "Sázava", "Uhlava", "Svratka", "Dyje", "Hron", "Hornád", "Sarre", "Ill", "Aire", "Aube", "Somme", "Doubs", "Sûre", "Vecht", "Berkel"],
  "shapes": {
   "WEST-BERLIN": [[52.66, 13.28], [52.64, 13.31], [52.62, 13.37], [52.59, 13.38], [52.555, 13.40], [52.538, 13.39], [52.516, 13.377], [52.505, 13.44], [52.487, 13.45], [52.47, 13.48], [52.42, 13.52], [52.395, 13.50], [52.376, 13.41], [52.40, 13.35], [52.41, 13.25], [52.40, 13.17], [52.41, 13.09], [52.45, 13.11], [52.53, 13.12], [52.59, 13.15], [52.62, 13.21], [52.65, 13.25]]
  },
- "moreTowns": { "rostock": [[53.89, 11.46], [54.31, 13.09], [54.09, 13.38], [53.95, 14.10]] },
- "riverBorders": [["cottbus", "lubusz"], ["dresden", "silesia"]],
- "ferries": [["south-jutland", "zealand"]]
+ "causeways": [["friesland", "holland"], ["harderwijk", "holland"]],
+ "bridges": [["kolding", "odense"]],
+ "ferries": [["odense", "slagelse"], ["terneuzen", "brabant"]]
 }

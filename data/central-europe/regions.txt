@@ -1,97 +1,286 @@
 # Regions of Central Europe in 1985, one per line. Land is taken from the listed Natural Earth provinces.
-# Where several regions list the same province, each piece of land joins the nearest of their towns.
+# Where several regions list the same province, each piece of land joins the town that is easiest to reach.
+# Every region belongs to an area, the last column. Headquarters name areas as their sectors.
 # Terrain, infrastructure (percent), industry (index), depots (tons a day) and population are estimates by the author.
-# id | name | town lat, lon | owner | terrain | infrastructure | population (thousands) | industry | depot | fortification (percent) | capital | provinces
+# id | name | town lat, lon | owner | terrain | infrastructure | population (thousands) | industry | depot | fortification (percent) | capital | provinces | area
 
 # West Germany
-schleswig | Schleswig | 54.50, 9.45 | frg | plains | 75 | 700 | 6 | 0 | 5 | | DEU:Schleswig-Holstein
-holstein | Holstein | 54.02, 10.10 | frg | plains | 82 | 1900 | 16 | 4000 | 5 | | DEU:Schleswig-Holstein
-hamburg | Hamburg | 53.52, 10.00 | frg | urban | 95 | 1600 | 45 | 6000 | 0 | | DEU:Hamburg
-weser-ems | Weser-Ems | 52.80, 7.90 | frg | plains | 78 | 2100 | 14 | 5000 | 0 | | DEU:Niedersachsen
-bremen | Bremen | 53.20, 9.00 | frg | marsh | 88 | 1500 | 25 | 9000 | 0 | | DEU:Niedersachsen,DEU:Bremen
-luneburg | Lüneburg Heath | 53.00, 10.35 | frg | plains | 76 | 900 | 6 | 3000 | 8 | | DEU:Niedersachsen
-hannover | Hanover | 52.37, 9.60 | frg | plains | 93 | 2000 | 42 | 8000 | 5 | | DEU:Niedersachsen
-braunschweig | Brunswick | 52.30, 10.65 | frg | plains | 88 | 1200 | 34 | 0 | 10 | | DEU:Niedersachsen
-gottingen | Göttingen | 51.62, 9.95 | frg | hills | 78 | 700 | 8 | 0 | 10 | | DEU:Niedersachsen
-munster | Münster | 52.00, 7.55 | frg | plains | 86 | 2400 | 22 | 8000 | 0 | | DEU:Nordrhein-Westfalen
-paderborn | Paderborn | 51.70, 8.70 | frg | hills | 84 | 2500 | 26 | 6000 | 0 | | DEU:Nordrhein-Westfalen
-ruhr | Ruhr | 51.45, 7.15 | frg | urban | 97 | 6900 | 120 | 12000 | 0 | | DEU:Nordrhein-Westfalen
-cologne | Cologne-Bonn | 50.85, 7.00 | frg | urban | 96 | 4900 | 70 | 10000 | 0 | yes | DEU:Nordrhein-Westfalen
-kassel | Kassel | 51.20, 9.35 | frg | hills | 80 | 1000 | 14 | 4000 | 10 | | DEU:Hessen
-fulda | Fulda Gap | 50.60, 9.55 | frg | hills | 76 | 700 | 5 | 0 | 15 | | DEU:Hessen
-frankfurt | Frankfurt | 50.05, 8.65 | frg | urban | 97 | 3800 | 62 | 12000 | 0 | | DEU:Hessen
-koblenz | Koblenz | 50.35, 7.45 | frg | hills | 85 | 1500 | 14 | 7000 | 0 | | DEU:Rheinland-Pfalz
-palatinate | Palatinate and Saar | 49.45, 7.50 | frg | forest | 86 | 2900 | 34 | 14000 | 0 | | DEU:Rheinland-Pfalz,DEU:Saarland
-mannheim | Mannheim | 49.40, 8.90 | frg | hills | 93 | 2600 | 44 | 9000 | 0 | | DEU:Baden-Württemberg
-stuttgart | Stuttgart | 48.75, 9.45 | frg | hills | 91 | 4700 | 78 | 8000 | 0 | | DEU:Baden-Württemberg
-black-forest | Black Forest | 48.15, 8.20 | frg | forest | 82 | 2000 | 24 | 5000 | 0 | | DEU:Baden-Württemberg
-wurzburg | Würzburg | 49.90, 9.95 | frg | hills | 82 | 1200 | 14 | 5000 | 10 | | DEU:Bayern
-upper-franconia | Upper Franconia | 50.10, 11.40 | frg | forest | 76 | 1050 | 14 | 0 | 12 | | DEU:Bayern
-nuremberg | Nuremberg | 49.35, 10.85 | frg | plains | 88 | 1500 | 30 | 7000 | 0 | | DEU:Bayern
-upper-palatinate | Upper Palatinate | 49.25, 12.15 | frg | forest | 74 | 970 | 8 | 3000 | 12 | | DEU:Bayern
-lower-bavaria | Lower Bavaria | 48.65, 12.75 | frg | hills | 75 | 1000 | 7 | 0 | 8 | | DEU:Bayern
-munich | Munich | 48.05, 11.75 | frg | plains | 90 | 3700 | 48 | 6000 | 0 | | DEU:Bayern
-augsburg | Augsburg | 48.25, 10.50 | frg | plains | 84 | 1550 | 18 | 4000 | 0 | | DEU:Bayern
-west-berlin | West Berlin | 52.50, 13.28 | frg | urban | 95 | 1900 | 0 | 1500 | 15 | | WEST-BERLIN
+schleswig | Schleswig | 54.52, 9.56 | frg | plains | 77 | 430 | 4 | 0 | 5 | | DEU:Schleswig-Holstein | schleswig
+husum | Husum | 54.48, 9.05 | frg | marsh | 70 | 270 | 2 | 0 | 0 | | DEU:Schleswig-Holstein | schleswig
+holstein | Kiel | 54.32, 10.13 | frg | plains | 84 | 620 | 7 | 4000 | 3 | | DEU:Schleswig-Holstein | holstein
+lubeck | Lübeck | 53.87, 10.69 | frg | plains | 84 | 550 | 4 | 0 | 12 | | DEU:Schleswig-Holstein | holstein
+ratzeburg | Ratzeburg | 53.70, 10.77 | frg | plains | 78 | 200 | 1 | 0 | 14 | | DEU:Schleswig-Holstein | holstein
+itzehoe | Itzehoe | 53.92, 9.52 | frg | plains | 80 | 530 | 4 | 0 | 0 | | DEU:Schleswig-Holstein | holstein
+hamburg | Hamburg | 53.55, 10.00 | frg | urban | 95 | 1600 | 45 | 6000 | 0 | | DEU:Hamburg | hamburg
+weser-ems | Oldenburg | 53.14, 8.21 | frg | plains | 81 | 570 | 4 | 0 | 0 | | DEU:Niedersachsen | weser-ems
+emden | Emden | 53.37, 7.21 | frg | marsh | 74 | 440 | 3 | 2000 | 0 | | DEU:Niedersachsen | weser-ems
+meppen | Meppen | 52.69, 7.29 | frg | plains | 73 | 330 | 2 | 0 | 0 | | DEU:Niedersachsen | weser-ems
+cloppenburg | Cloppenburg | 52.85, 8.05 | frg | plains | 74 | 270 | 1 | 0 | 0 | | DEU:Niedersachsen | weser-ems
+osnabruck | Osnabrück | 52.28, 8.05 | frg | plains | 86 | 490 | 4 | 3000 | 0 | | DEU:Niedersachsen | weser-ems
+bremen | Bremen | 53.08, 8.80 | frg | plains | 93 | 800 | 16 | 3000 | 0 | | DEU:Niedersachsen,DEU:Bremen | bremen
+bremerhaven | Bremerhaven | 53.55, 8.58 | frg | marsh | 88 | 280 | 5 | 6000 | 0 | | DEU:Niedersachsen,DEU:Bremen | bremen
+stade | Stade | 53.60, 9.48 | frg | marsh | 80 | 220 | 3 | 0 | 0 | | DEU:Niedersachsen | bremen
+nienburg | Nienburg | 52.64, 9.21 | frg | plains | 82 | 200 | 1 | 0 | 3 | | DEU:Niedersachsen | bremen
+luneburg | Lüneburg Heath | 53.25, 10.41 | frg | plains | 80 | 340 | 3 | 0 | 10 | | DEU:Niedersachsen | luneburg
+soltau | Soltau | 52.99, 9.84 | frg | plains | 78 | 320 | 1 | 3000 | 5 | | DEU:Niedersachsen | luneburg
+uelzen | Uelzen | 52.97, 10.56 | frg | plains | 72 | 240 | 2 | 0 | 14 | | DEU:Niedersachsen | luneburg
+hannover | Hanover | 52.37, 9.73 | frg | urban | 96 | 1150 | 30 | 6000 | 5 | | DEU:Niedersachsen | hannover
+celle | Celle | 52.62, 10.08 | frg | forest | 84 | 220 | 3 | 0 | 7 | | DEU:Niedersachsen | hannover
+hamelin | Hamelin | 52.10, 9.36 | frg | hills | 84 | 300 | 4 | 2000 | 5 | | DEU:Niedersachsen | hannover
+hildesheim | Hildesheim | 52.15, 9.95 | frg | hills | 90 | 330 | 5 | 0 | 6 | | DEU:Niedersachsen | hannover
+braunschweig | Brunswick | 52.27, 10.52 | frg | plains | 90 | 760 | 18 | 0 | 10 | | DEU:Niedersachsen | braunschweig
+wolfsburg | Wolfsburg | 52.42, 10.79 | frg | plains | 86 | 440 | 16 | 0 | 15 | | DEU:Niedersachsen | braunschweig
+gottingen | Göttingen | 51.53, 9.93 | frg | hills | 80 | 420 | 5 | 0 | 12 | | DEU:Niedersachsen | gottingen
+goslar | Goslar | 51.91, 10.43 | frg | forest | 74 | 280 | 3 | 0 | 14 | | DEU:Niedersachsen | gottingen
+munster | Münster | 51.96, 7.63 | frg | plains | 88 | 1500 | 13 | 5000 | 0 | | DEU:Nordrhein-Westfalen | munster
+rheine | Rheine | 52.28, 7.44 | frg | plains | 83 | 900 | 9 | 3000 | 0 | | DEU:Nordrhein-Westfalen | munster
+paderborn | Paderborn | 51.72, 8.75 | frg | hills | 83 | 550 | 4 | 4000 | 0 | | DEU:Nordrhein-Westfalen | paderborn
+bielefeld | Bielefeld | 52.02, 8.53 | frg | hills | 90 | 900 | 11 | 2000 | 0 | | DEU:Nordrhein-Westfalen | paderborn
+minden | Minden | 52.29, 8.92 | frg | plains | 86 | 400 | 4 | 0 | 0 | | DEU:Nordrhein-Westfalen | paderborn
+arnsberg | Arnsberg | 51.40, 8.06 | frg | forest | 77 | 650 | 7 | 0 | 0 | | DEU:Nordrhein-Westfalen | paderborn
+ruhr | Ruhr | 51.46, 7.01 | frg | urban | 100 | 2970 | 58 | 7000 | 0 | | DEU:Nordrhein-Westfalen | ruhr
+dortmund | Dortmund | 51.51, 7.46 | frg | urban | 97 | 1830 | 36 | 5000 | 0 | | DEU:Nordrhein-Westfalen | ruhr
+wesel | Wesel | 51.66, 6.62 | frg | plains | 86 | 600 | 7 | 0 | 0 | | DEU:Nordrhein-Westfalen | ruhr
+monchengladbach | Mönchengladbach | 51.19, 6.44 | frg | plains | 92 | 1500 | 19 | 0 | 0 | | DEU:Nordrhein-Westfalen | ruhr
+cologne | Cologne-Bonn | 50.94, 6.96 | frg | urban | 98 | 2200 | 33 | 7000 | 0 | yes | DEU:Nordrhein-Westfalen | cologne
+wuppertal | Wuppertal | 51.26, 7.15 | frg | urban | 99 | 1450 | 23 | 0 | 0 | | DEU:Nordrhein-Westfalen | cologne
+aachen | Aachen | 50.78, 6.08 | frg | hills | 91 | 700 | 8 | 3000 | 0 | | DEU:Nordrhein-Westfalen | cologne
+siegen | Siegen | 50.87, 8.02 | frg | forest | 82 | 550 | 6 | 0 | 0 | | DEU:Nordrhein-Westfalen | cologne
+kassel | Kassel | 51.32, 9.50 | frg | hills | 84 | 540 | 8 | 3000 | 8 | | DEU:Hessen | kassel
+bad-hersfeld | Bad Hersfeld | 50.87, 9.71 | frg | forest | 78 | 190 | 2 | 0 | 15 | | DEU:Hessen | kassel
+marburg | Marburg | 50.81, 8.77 | frg | hills | 77 | 270 | 4 | 1000 | 3 | | DEU:Hessen | kassel
+fulda | Fulda Gap | 50.55, 9.68 | frg | hills | 78 | 400 | 3 | 0 | 20 | | DEU:Hessen | fulda
+alsfeld | Alsfeld | 50.75, 9.27 | frg | hills | 74 | 300 | 2 | 0 | 8 | | DEU:Hessen | fulda
+frankfurt | Frankfurt | 50.11, 8.68 | frg | urban | 100 | 2350 | 42 | 8000 | 0 | | DEU:Hessen | frankfurt
+giessen | Giessen | 50.58, 8.67 | frg | hills | 90 | 550 | 7 | 4000 | 0 | | DEU:Hessen | frankfurt
+darmstadt | Darmstadt | 49.87, 8.65 | frg | forest | 94 | 900 | 13 | 0 | 0 | | DEU:Hessen | frankfurt
+koblenz | Koblenz | 50.36, 7.59 | frg | hills | 87 | 620 | 7 | 4000 | 0 | | DEU:Rheinland-Pfalz | koblenz
+trier | Trier | 49.76, 6.64 | frg | forest | 77 | 290 | 2 | 0 | 0 | | DEU:Rheinland-Pfalz | koblenz
+mainz | Mainz | 50.00, 8.26 | frg | plains | 92 | 370 | 4 | 3000 | 0 | | DEU:Rheinland-Pfalz | koblenz
+simmern | Simmern | 49.98, 7.52 | frg | forest | 76 | 220 | 1 | 0 | 0 | | DEU:Rheinland-Pfalz | koblenz
+palatinate | Kaiserslautern | 49.44, 7.77 | frg | forest | 85 | 750 | 6 | 9000 | 0 | | DEU:Rheinland-Pfalz | palatinate
+saarbrucken | Saarbrücken | 49.24, 7.00 | frg | hills | 88 | 1050 | 15 | 0 | 0 | | DEU:Saarland | palatinate
+landau | Landau | 49.20, 8.12 | frg | plains | 90 | 1100 | 13 | 5000 | 0 | | DEU:Rheinland-Pfalz | palatinate
+mannheim | Mannheim | 49.49, 8.48 | frg | urban | 97 | 950 | 19 | 6000 | 0 | | DEU:Baden-Württemberg | mannheim
+karlsruhe | Karlsruhe | 49.01, 8.40 | frg | plains | 95 | 1120 | 16 | 3000 | 0 | | DEU:Baden-Württemberg | mannheim
+heilbronn | Heilbronn | 49.14, 9.22 | frg | hills | 88 | 530 | 9 | 0 | 0 | | DEU:Baden-Württemberg | mannheim
+stuttgart | Stuttgart | 48.78, 9.18 | frg | urban | 97 | 2400 | 49 | 3000 | 0 | | DEU:Baden-Württemberg | stuttgart
+tubingen | Tübingen | 48.52, 9.06 | frg | hills | 88 | 800 | 11 | 0 | 0 | | DEU:Baden-Württemberg | stuttgart
+ulm | Ulm | 48.40, 9.99 | frg | hills | 88 | 490 | 8 | 5000 | 0 | | DEU:Baden-Württemberg | stuttgart
+aalen | Aalen | 48.84, 10.09 | frg | hills | 84 | 680 | 8 | 0 | 0 | | DEU:Baden-Württemberg | stuttgart
+schwabisch-hall | Schwäbisch Hall | 49.11, 9.74 | frg | hills | 80 | 330 | 2 | 0 | 0 | | DEU:Baden-Württemberg | stuttgart
+black-forest | Freiburg | 48.00, 7.85 | frg | mountains | 84 | 700 | 7 | 2000 | 0 | | DEU:Baden-Württemberg | black-forest
+offenburg | Offenburg | 48.47, 7.94 | frg | forest | 86 | 370 | 5 | 3000 | 0 | | DEU:Baden-Württemberg | black-forest
+villingen | Villingen | 48.06, 8.46 | frg | forest | 79 | 440 | 7 | 0 | 0 | | DEU:Baden-Württemberg | black-forest
+ravensburg | Ravensburg | 47.78, 9.61 | frg | hills | 79 | 490 | 5 | 0 | 0 | | DEU:Baden-Württemberg | black-forest
+wurzburg | Würzburg | 49.79, 9.95 | frg | plains | 86 | 370 | 4 | 3000 | 4 | | DEU:Bayern | wurzburg
+schweinfurt | Schweinfurt | 50.05, 10.23 | frg | hills | 80 | 420 | 6 | 0 | 15 | | DEU:Bayern | wurzburg
+aschaffenburg | Aschaffenburg | 49.98, 9.15 | frg | forest | 86 | 410 | 4 | 2000 | 0 | | DEU:Bayern | wurzburg
+upper-franconia | Fichtelgebirge | 50.19, 11.79 | frg | forest | 77 | 470 | 6 | 0 | 15 | | DEU:Bayern | upper-franconia
+coburg | Coburg | 50.26, 10.97 | frg | hills | 73 | 240 | 4 | 0 | 15 | | DEU:Bayern | upper-franconia
+bamberg | Bamberg | 49.89, 10.89 | frg | hills | 81 | 340 | 4 | 0 | 5 | | DEU:Bayern | upper-franconia
+nuremberg | Nuremberg | 49.45, 11.08 | frg | plains | 94 | 950 | 20 | 4000 | 0 | | DEU:Bayern | nuremberg
+ansbach | Ansbach | 49.30, 10.57 | frg | hills | 81 | 260 | 3 | 0 | 0 | | DEU:Bayern | nuremberg
+ingolstadt | Ingolstadt | 48.76, 11.42 | frg | plains | 89 | 290 | 7 | 3000 | 0 | | DEU:Bayern | nuremberg
+upper-palatinate | Regensburg | 49.02, 12.10 | frg | hills | 82 | 350 | 4 | 3000 | 4 | | DEU:Bayern | upper-palatinate
+amberg | Amberg | 49.44, 11.86 | frg | forest | 76 | 250 | 2 | 0 | 5 | | DEU:Bayern | upper-palatinate
+weiden | Weiden | 49.68, 12.16 | frg | forest | 72 | 215 | 1 | 0 | 15 | | DEU:Bayern | upper-palatinate
+cham | Cham | 49.22, 12.67 | frg | forest | 67 | 155 | 1 | 0 | 16 | | DEU:Bayern | upper-palatinate
+lower-bavaria | Landshut | 48.54, 12.15 | frg | hills | 80 | 320 | 3 | 0 | 0 | | DEU:Bayern | lower-bavaria
+straubing | Straubing | 48.88, 12.57 | frg | plains | 78 | 190 | 2 | 0 | 4 | | DEU:Bayern | lower-bavaria
+regen | Regen | 48.97, 13.13 | frg | mountains | 64 | 230 | 1 | 0 | 13 | | DEU:Bayern | lower-bavaria
+passau | Passau | 48.57, 13.46 | frg | hills | 73 | 260 | 1 | 0 | 8 | | DEU:Bayern | lower-bavaria
+munich | Munich | 48.14, 11.58 | frg | plains | 96 | 2500 | 38 | 6000 | 0 | | DEU:Bayern | munich
+muhldorf | Mühldorf | 48.25, 12.52 | frg | plains | 81 | 290 | 4 | 0 | 0 | | DEU:Bayern | munich
+rosenheim | Rosenheim | 47.86, 12.13 | frg | hills | 87 | 330 | 3 | 0 | 0 | | DEU:Bayern | munich
+traunstein | Traunstein | 47.87, 12.64 | frg | mountains | 80 | 260 | 1 | 0 | 0 | | DEU:Bayern | munich
+garmisch | Garmisch | 47.49, 11.10 | frg | mountains | 78 | 320 | 2 | 0 | 0 | | DEU:Bayern | munich
+augsburg | Augsburg | 48.37, 10.90 | frg | plains | 90 | 800 | 11 | 4000 | 0 | | DEU:Bayern | augsburg
+donauworth | Donauwörth | 48.72, 10.78 | frg | plains | 83 | 250 | 3 | 0 | 0 | | DEU:Bayern | augsburg
+kempten | Kempten | 47.73, 10.31 | frg | hills | 78 | 500 | 4 | 0 | 0 | | DEU:Bayern | augsburg
+west-berlin | West Berlin | 52.50, 13.28 | frg | urban | 95 | 1900 | 0 | 1500 | 15 | | WEST-BERLIN | west-berlin
 
 # East Germany
-rostock | Rostock | 54.02, 12.35 | gdr | plains | 74 | 900 | 12 | 5000 | 0 | | DEU:Mecklenburg-Vorpommern
-schwerin | Schwerin | 53.62, 11.40 | gdr | plains | 70 | 590 | 5 | 0 | 5 | | DEU:Mecklenburg-Vorpommern
-neubrandenburg | Neubrandenburg | 53.55, 13.35 | gdr | plains | 66 | 620 | 4 | 4000 | 0 | | DEU:Mecklenburg-Vorpommern
-altmark | Altmark | 52.65, 11.65 | gdr | plains | 70 | 420 | 4 | 0 | 8 | | DEU:Sachsen-Anhalt
-magdeburg | Magdeburg | 52.02, 11.45 | gdr | plains | 82 | 900 | 24 | 7000 | 8 | | DEU:Sachsen-Anhalt
-halle | Halle | 51.45, 11.85 | gdr | plains | 84 | 1700 | 44 | 6000 | 0 | | DEU:Sachsen-Anhalt
-erfurt | Erfurt | 51.05, 10.90 | gdr | hills | 80 | 1240 | 18 | 7000 | 10 | | DEU:Thüringen
-suhl | Suhl | 50.60, 10.60 | gdr | forest | 66 | 550 | 6 | 0 | 12 | | DEU:Thüringen
-gera | Gera | 50.80, 11.80 | gdr | hills | 76 | 740 | 12 | 3000 | 5 | | DEU:Thüringen
-leipzig | Leipzig | 51.28, 12.75 | gdr | plains | 86 | 1370 | 34 | 8000 | 0 | | DEU:Sachsen
-karl-marx-stadt | Karl-Marx-Stadt | 50.78, 12.95 | gdr | hills | 80 | 1870 | 36 | 0 | 0 | | DEU:Sachsen
-dresden | Dresden | 51.15, 13.95 | gdr | hills | 80 | 1770 | 32 | 6000 | 0 | | DEU:Sachsen
-potsdam | Potsdam | 52.55, 12.65 | gdr | forest | 80 | 1120 | 14 | 8000 | 0 | | DEU:Brandenburg
-cottbus | Cottbus | 51.75, 14.00 | gdr | forest | 74 | 880 | 18 | 5000 | 0 | | DEU:Brandenburg
-berlin | East Berlin | 52.55, 13.95 | gdr | urban | 88 | 1900 | 40 | 10000 | 10 | yes | DEU:Brandenburg,DEU:Berlin
+rostock | Rostock | 54.09, 12.14 | gdr | plains | 80 | 310 | 6 | 5000 | 0 | | DEU:Mecklenburg-Vorpommern | rostock
+stralsund | Stralsund | 54.31, 13.09 | gdr | plains | 72 | 195 | 2 | 0 | 0 | | DEU:Mecklenburg-Vorpommern | rostock
+wismar | Wismar | 53.89, 11.46 | gdr | plains | 74 | 115 | 2 | 0 | 8 | | DEU:Mecklenburg-Vorpommern | rostock
+gustrow | Güstrow | 53.80, 12.18 | gdr | plains | 70 | 105 | 1 | 0 | 0 | | DEU:Mecklenburg-Vorpommern | rostock
+anklam | Anklam | 53.86, 13.69 | gdr | plains | 66 | 175 | 1 | 0 | 0 | | DEU:Mecklenburg-Vorpommern | rostock
+schwerin | Schwerin | 53.63, 11.41 | gdr | plains | 74 | 320 | 3 | 0 | 6 | | DEU:Mecklenburg-Vorpommern | schwerin
+ludwigslust | Ludwigslust | 53.33, 11.50 | gdr | plains | 68 | 270 | 2 | 0 | 10 | | DEU:Mecklenburg-Vorpommern | schwerin
+neubrandenburg | Neubrandenburg | 53.56, 13.26 | gdr | plains | 68 | 280 | 2 | 4000 | 0 | | DEU:Mecklenburg-Vorpommern | neubrandenburg
+waren | Waren | 53.52, 12.68 | gdr | forest | 62 | 225 | 1 | 0 | 0 | | DEU:Mecklenburg-Vorpommern | neubrandenburg
+pasewalk | Pasewalk | 53.51, 13.99 | gdr | plains | 66 | 115 | 1 | 0 | 0 | | DEU:Mecklenburg-Vorpommern | neubrandenburg
+altmark | Stendal | 52.61, 11.86 | gdr | plains | 74 | 290 | 3 | 0 | 5 | | DEU:Sachsen-Anhalt | altmark
+salzwedel | Salzwedel | 52.85, 11.15 | gdr | plains | 64 | 130 | 1 | 0 | 15 | | DEU:Sachsen-Anhalt | altmark
+magdeburg | Magdeburg | 52.13, 11.63 | gdr | plains | 88 | 540 | 17 | 7000 | 10 | | DEU:Sachsen-Anhalt | magdeburg
+harz | Harz | 51.83, 10.79 | gdr | mountains | 74 | 270 | 5 | 0 | 15 | | DEU:Sachsen-Anhalt | magdeburg
+burg | Burg | 52.27, 11.86 | gdr | forest | 76 | 90 | 2 | 0 | 0 | | DEU:Sachsen-Anhalt | magdeburg
+halle | Halle | 51.48, 11.97 | gdr | urban | 90 | 790 | 24 | 6000 | 0 | | DEU:Sachsen-Anhalt | halle
+dessau | Dessau | 51.83, 12.24 | gdr | plains | 84 | 450 | 10 | 0 | 0 | | DEU:Sachsen-Anhalt | halle
+wittenberg | Wittenberg | 51.87, 12.65 | gdr | forest | 78 | 140 | 3 | 0 | 0 | | DEU:Sachsen-Anhalt | halle
+naumburg | Naumburg | 51.15, 11.81 | gdr | hills | 80 | 320 | 7 | 0 | 0 | | DEU:Sachsen-Anhalt | halle
+erfurt | Erfurt | 50.98, 11.03 | gdr | plains | 86 | 530 | 10 | 7000 | 5 | | DEU:Thüringen | erfurt
+eisenach | Eisenach | 50.98, 10.32 | gdr | hills | 78 | 440 | 6 | 0 | 18 | | DEU:Thüringen | erfurt
+nordhausen | Nordhausen | 51.50, 10.79 | gdr | hills | 74 | 270 | 2 | 0 | 15 | | DEU:Thüringen | erfurt
+suhl | Thuringian Forest | 50.61, 10.69 | gdr | mountains | 66 | 390 | 4 | 0 | 12 | | DEU:Thüringen | suhl
+meiningen | Meiningen | 50.57, 10.42 | gdr | hills | 66 | 160 | 2 | 0 | 15 | | DEU:Thüringen | suhl
+gera | Gera | 50.88, 12.08 | gdr | hills | 80 | 375 | 6 | 3000 | 0 | | DEU:Thüringen | gera
+saalfeld | Saalfeld | 50.65, 11.37 | gdr | forest | 70 | 365 | 6 | 0 | 12 | | DEU:Thüringen | gera
+leipzig | Leipzig | 51.34, 12.37 | gdr | urban | 92 | 1070 | 28 | 8000 | 0 | | DEU:Sachsen | leipzig
+torgau | Torgau | 51.56, 13.00 | gdr | plains | 78 | 300 | 6 | 0 | 0 | | DEU:Sachsen | leipzig
+karl-marx-stadt | Karl-Marx-Stadt | 50.83, 12.92 | gdr | urban | 86 | 950 | 20 | 0 | 0 | | DEU:Sachsen | karl-marx-stadt
+plauen | Plauen | 50.50, 12.13 | gdr | hills | 78 | 560 | 11 | 0 | 10 | | DEU:Sachsen | karl-marx-stadt
+ore-mountains | Ore Mountains | 50.58, 13.01 | gdr | mountains | 70 | 360 | 5 | 0 | 0 | | DEU:Sachsen | karl-marx-stadt
+dresden | Dresden | 51.05, 13.74 | gdr | hills | 86 | 1110 | 21 | 6000 | 0 | | DEU:Sachsen | dresden
+kamenz | Kamenz | 51.27, 14.09 | gdr | hills | 76 | 330 | 6 | 0 | 0 | | DEU:Sachsen | dresden
+gorlitz | Görlitz | 51.15, 14.98 | gdr | hills | 72 | 330 | 5 | 0 | 0 | | DEU:Sachsen | dresden
+potsdam | Potsdam | 52.40, 13.06 | gdr | forest | 86 | 410 | 4 | 0 | 8 | | DEU:Brandenburg | potsdam
+rathenow | Rathenow | 52.60, 12.34 | gdr | marsh | 72 | 195 | 3 | 0 | 0 | | DEU:Brandenburg | potsdam
+prignitz | Prignitz | 53.15, 12.17 | gdr | plains | 70 | 160 | 1 | 0 | 6 | | DEU:Brandenburg | potsdam
+oranienburg | Oranienburg | 52.75, 13.24 | gdr | forest | 82 | 230 | 4 | 0 | 8 | | DEU:Brandenburg | potsdam
+juterbog | Jüterbog | 51.99, 13.08 | gdr | forest | 78 | 125 | 2 | 8000 | 0 | | DEU:Brandenburg | potsdam
+cottbus | Cottbus | 51.76, 14.33 | gdr | plains | 78 | 390 | 9 | 5000 | 0 | | DEU:Brandenburg | cottbus
+finsterwalde | Finsterwalde | 51.63, 13.71 | gdr | forest | 74 | 350 | 7 | 0 | 0 | | DEU:Brandenburg | cottbus
+lubben | Lübben | 51.94, 13.89 | gdr | marsh | 68 | 140 | 2 | 0 | 0 | | DEU:Brandenburg | cottbus
+berlin | East Berlin | 52.52, 13.41 | gdr | urban | 92 | 1290 | 28 | 6000 | 10 | yes | DEU:Brandenburg,DEU:Berlin | berlin
+frankfurt-oder | Frankfurt (Oder) | 52.34, 14.55 | gdr | forest | 82 | 300 | 7 | 4000 | 0 | | DEU:Brandenburg | berlin
+eberswalde | Eberswalde | 52.83, 13.82 | gdr | forest | 78 | 220 | 4 | 0 | 0 | | DEU:Brandenburg | berlin
+prenzlau | Prenzlau | 53.32, 13.86 | gdr | plains | 70 | 90 | 1 | 0 | 0 | | DEU:Brandenburg | berlin
 
 # Low Countries
-friesland | Friesland | 53.05, 6.30 | nld | plains | 82 | 1600 | 10 | 0 | 0 | | NLD:Groningen,NLD:Friesland,NLD:Drenthe
-gelderland | Gelderland | 52.25, 6.05 | nld | plains | 90 | 2850 | 24 | 7000 | 0 | | NLD:Gelderland,NLD:Overijssel,NLD:Flevoland
-holland | Holland | 52.15, 4.80 | nld | marsh | 97 | 6350 | 78 | 14000 | 0 | yes | NLD:Noord-Holland,NLD:Zuid-Holland,NLD:Utrecht
-brabant | Brabant | 51.55, 5.40 | nld | plains | 93 | 3600 | 38 | 6000 | 0 | | NLD:Noord-Brabant,NLD:Limburg,NLD:Zeeland
-flanders | Flanders | 51.10, 4.10 | bel | plains | 96 | 4700 | 56 | 14000 | 0 | | BEL:West Flanders,BEL:East Flanders,BEL:Antwerp
-brussels | Brussels | 50.65, 4.30 | bel | urban | 96 | 3200 | 42 | 5000 | 0 | yes | BEL:Brussels,BEL:Flemish Brabant,BEL:Walloon Brabant,BEL:Hainaut
-liege | Liège | 50.75, 5.65 | bel | hills | 90 | 1700 | 26 | 7000 | 0 | | BEL:Liege,BEL:Limburg
-ardennes | Ardennes | 50.05, 5.30 | bel | forest | 78 | 630 | 5 | 0 | 0 | | BEL:Namur,BEL:Luxembourg
-luxembourg | Luxembourg | 49.70, 6.15 | lux | hills | 90 | 370 | 8 | 1000 | 0 | yes | LUX:Diekirch,LUX:Grevenmacher,LUX:Luxembourg
+friesland | Leeuwarden | 53.20, 5.80 | nld | plains | 80 | 605 | 3 | 0 | 0 | | NLD:Friesland | friesland
+groningen | Groningen | 53.22, 6.57 | nld | plains | 84 | 560 | 5 | 0 | 0 | | NLD:Groningen | friesland
+assen | Assen | 53.00, 6.56 | nld | plains | 81 | 435 | 2 | 0 | 0 | | NLD:Drenthe | friesland
+gelderland | Arnhem | 51.98, 5.91 | nld | plains | 92 | 1300 | 12 | 4000 | 0 | | NLD:Gelderland | gelderland
+harderwijk | Harderwijk | 52.34, 5.62 | nld | forest | 86 | 550 | 3 | 0 | 0 | | NLD:Gelderland,NLD:Flevoland | gelderland
+zwolle | Zwolle | 52.51, 6.09 | nld | plains | 89 | 1000 | 9 | 3000 | 0 | | NLD:Overijssel | gelderland
+holland | Amsterdam | 52.37, 4.90 | nld | marsh | 97 | 2310 | 28 | 4000 | 0 | yes | NLD:Noord-Holland | holland
+rotterdam | Rotterdam | 51.92, 4.48 | nld | urban | 98 | 3110 | 42 | 10000 | 0 | | NLD:Zuid-Holland | holland
+utrecht | Utrecht | 52.09, 5.12 | nld | plains | 97 | 930 | 8 | 0 | 0 | | NLD:Utrecht | holland
+brabant | Eindhoven | 51.44, 5.48 | nld | plains | 94 | 2370 | 24 | 4000 | 0 | | NLD:Noord-Brabant,NLD:Zeeland | brabant
+terneuzen | Terneuzen | 51.34, 3.83 | nld | marsh | 84 | 140 | 3 | 0 | 0 | | NLD:Zeeland | brabant
+maastricht | Maastricht | 50.85, 5.69 | nld | plains | 93 | 1090 | 11 | 2000 | 0 | | NLD:Limburg | brabant
+flanders | Ghent | 51.05, 3.72 | bel | plains | 96 | 1565 | 17 | 0 | 0 | | BEL:East Flanders | flanders
+bruges | Bruges | 51.21, 3.22 | bel | plains | 93 | 1270 | 11 | 3000 | 0 | | BEL:West Flanders | flanders
+antwerp | Antwerp | 51.22, 4.40 | bel | plains | 98 | 1865 | 28 | 11000 | 0 | | BEL:Antwerp | flanders
+brussels | Brussels | 50.85, 4.35 | bel | urban | 98 | 2020 | 22 | 3000 | 0 | yes | BEL:Brussels,BEL:Flemish Brabant,BEL:Walloon Brabant | brussels
+mons | Mons | 50.45, 3.95 | bel | plains | 93 | 1180 | 20 | 2000 | 0 | | BEL:Hainaut | brussels
+liege | Liège | 50.63, 5.57 | bel | hills | 90 | 1000 | 17 | 7000 | 0 | | BEL:Liege | liege
+hasselt | Hasselt | 50.93, 5.34 | bel | plains | 90 | 700 | 9 | 0 | 0 | | BEL:Limburg | liege
+ardennes | Bastogne | 50.00, 5.72 | bel | forest | 75 | 225 | 1 | 0 | 0 | | BEL:Luxembourg | ardennes
+namur | Namur | 50.47, 4.87 | bel | hills | 83 | 405 | 4 | 0 | 0 | | BEL:Namur | ardennes
+luxembourg | Luxembourg | 49.61, 6.13 | lux | hills | 90 | 370 | 8 | 1000 | 0 | yes | LUX:Diekirch,LUX:Grevenmacher,LUX:Luxembourg | luxembourg
 
 # Denmark
-north-jutland | North Jutland | 56.45, 9.50 | dnk | plains | 78 | 1540 | 12 | 3000 | 0 | | DNK:Midtjylland,DNK:Nordjylland
-south-jutland | South Jutland | 55.45, 9.10 | dnk | plains | 80 | 1150 | 10 | 4000 | 0 | | DNK:Syddanmark
-zealand | Zealand | 55.55, 11.95 | dnk | plains | 88 | 2350 | 22 | 5000 | 8 | yes | DNK:Hovedstaden,DNK:Sjaælland
+north-jutland | Aalborg | 57.05, 9.92 | dnk | plains | 79 | 320 | 3 | 1000 | 0 | | DNK:Nordjylland | north-jutland
+bronderslev | Brønderslev | 57.27, 9.95 | dnk | plains | 73 | 170 | 1 | 0 | 0 | | DNK:Nordjylland | north-jutland
+aarhus | Aarhus | 56.16, 10.21 | dnk | plains | 84 | 620 | 5 | 2000 | 0 | | DNK:Midtjylland | north-jutland
+viborg | Viborg | 56.45, 9.40 | dnk | plains | 77 | 170 | 1 | 0 | 0 | | DNK:Midtjylland | north-jutland
+holstebro | Holstebro | 56.36, 8.62 | dnk | plains | 74 | 260 | 2 | 0 | 0 | | DNK:Midtjylland | north-jutland
+south-jutland | South Jutland | 55.04, 9.42 | dnk | plains | 78 | 250 | 2 | 0 | 0 | | DNK:Syddanmark | south-jutland
+kolding | Kolding | 55.49, 9.47 | dnk | plains | 83 | 445 | 4 | 3000 | 0 | | DNK:Syddanmark | south-jutland
+odense | Odense | 55.40, 10.39 | dnk | plains | 82 | 455 | 4 | 1000 | 0 | | DNK:Syddanmark | south-jutland
+zealand | Copenhagen | 55.68, 12.57 | dnk | urban | 93 | 1600 | 17 | 4000 | 8 | yes | DNK:Hovedstaden | zealand
+slagelse | Slagelse | 55.40, 11.35 | dnk | plains | 85 | 540 | 4 | 1000 | 5 | | DNK:Sjaælland | zealand
+vordingborg | Vordingborg | 55.01, 11.91 | dnk | plains | 80 | 210 | 1 | 0 | 10 | | DNK:Sjaælland | zealand
 
 # France
-artois | Lille and Amiens | 50.20, 2.80 | fra | plains | 90 | 4500 | 48 | 6000 | 0 | | FRA:Nord,FRA:Pas-de-Calais,FRA:Somme
-paris | Paris | 48.90, 2.45 | fra | urban | 97 | 10800 | 130 | 12000 | 0 | yes | FRA:Paris,FRA:Hauts-de-Seine,FRA:Seine-Saint-Denis,FRA:Val-de-Marne,FRA:Val-d'Oise,FRA:Yvelines,FRA:Essonne,FRA:Seien-et-Marne,FRA:Oise
-champagne | Champagne | 49.10, 4.20 | fra | plains | 84 | 1670 | 14 | 5000 | 0 | | FRA:Aisne,FRA:Ardennes,FRA:Marne,FRA:Aube
-lorraine | Lorraine | 48.90, 6.10 | fra | hills | 88 | 1900 | 34 | 9000 | 0 | | FRA:Moselle,FRA:Meuse,FRA:Meurthe-et-Moselle
-alsace | Alsace | 48.40, 7.55 | fra | plains | 92 | 1600 | 26 | 6000 | 0 | | FRA:Bas-Rhin,FRA:Haute-Rhin
-burgundy | Burgundy | 47.60, 5.60 | fra | hills | 82 | 2100 | 22 | 5000 | 0 | | FRA:Vosges,FRA:Haute-Saône,FRA:Haute-Marne,FRA:Côte-d'Or,FRA:Doubs,FRA:Jura,FRA:Territoire de Belfort
+artois | Lille | 50.63, 3.06 | fra | urban | 95 | 2530 | 30 | 4000 | 0 | | FRA:Nord | artois
+arras | Arras | 50.29, 2.78 | fra | plains | 90 | 1420 | 13 | 0 | 0 | | FRA:Pas-de-Calais | artois
+amiens | Amiens | 49.89, 2.30 | fra | plains | 85 | 550 | 5 | 2000 | 0 | | FRA:Somme | artois
+paris | Paris | 48.86, 2.35 | fra | urban | 99 | 9180 | 115 | 10000 | 0 | yes | FRA:Paris,FRA:Hauts-de-Seine,FRA:Seine-Saint-Denis,FRA:Val-de-Marne,FRA:Val-d'Oise,FRA:Yvelines,FRA:Essonne | paris
+melun | Melun | 48.54, 2.66 | fra | plains | 92 | 980 | 8 | 0 | 0 | | FRA:Seien-et-Marne | paris
+compiegne | Compiègne | 49.42, 2.83 | fra | plains | 90 | 640 | 7 | 2000 | 0 | | FRA:Oise | paris
+champagne | Reims | 49.26, 4.03 | fra | plains | 88 | 545 | 4 | 3000 | 0 | | FRA:Marne | champagne
+laon | Laon | 49.56, 3.62 | fra | plains | 86 | 535 | 4 | 2000 | 0 | | FRA:Aisne | champagne
+charleville | Charleville-Mézières | 49.77, 4.72 | fra | forest | 79 | 300 | 3 | 0 | 0 | | FRA:Ardennes | champagne
+troyes | Troyes | 48.30, 4.08 | fra | plains | 81 | 290 | 3 | 0 | 0 | | FRA:Aube | champagne
+lorraine | Metz | 49.12, 6.18 | fra | hills | 92 | 1000 | 19 | 6000 | 0 | | FRA:Moselle | lorraine
+nancy | Nancy | 48.69, 6.18 | fra | hills | 90 | 705 | 13 | 3000 | 0 | | FRA:Meurthe-et-Moselle | lorraine
+verdun | Verdun | 49.16, 5.38 | fra | forest | 80 | 195 | 2 | 0 | 0 | | FRA:Meuse | lorraine
+alsace | Strasbourg | 48.58, 7.75 | fra | plains | 94 | 930 | 14 | 4000 | 0 | | FRA:Bas-Rhin | alsace
+mulhouse | Mulhouse | 47.75, 7.34 | fra | plains | 91 | 670 | 12 | 2000 | 0 | | FRA:Haute-Rhin | alsace
+burgundy | Dijon | 47.32, 5.04 | fra | hills | 86 | 460 | 5 | 3000 | 0 | | FRA:Côte-d'Or | burgundy
+chaumont | Chaumont | 48.11, 5.14 | fra | forest | 79 | 205 | 1 | 0 | 0 | | FRA:Haute-Marne | burgundy
+epinal | Épinal | 48.17, 6.45 | fra | mountains | 78 | 385 | 4 | 0 | 0 | | FRA:Vosges | burgundy
+belfort | Belfort | 47.64, 6.86 | fra | hills | 83 | 355 | 5 | 2000 | 0 | | FRA:Haute-Saône,FRA:Territoire de Belfort | burgundy
+besancon | Besançon | 47.24, 6.02 | fra | hills | 83 | 460 | 6 | 0 | 0 | | FRA:Doubs | burgundy
+lons-le-saunier | Lons-le-Saunier | 46.67, 5.55 | fra | hills | 78 | 235 | 1 | 0 | 0 | | FRA:Jura | burgundy
 
 # Poland, west and centre
-szczecin | Szczecin | 53.65, 15.40 | pol | plains | 66 | 1450 | 12 | 5000 | 0 | | POL:West Pomeranian
-gdansk | Gdansk | 53.80, 18.10 | pol | plains | 68 | 3700 | 30 | 6000 | 0 | | POL:Pomeranian,POL:Kuyavian-Pomeranian
-lubusz | Zielona Góra | 52.20, 15.25 | pol | forest | 66 | 1100 | 8 | 3000 | 0 | | POL:Lubusz
-poznan | Poznan | 52.30, 17.10 | pol | plains | 72 | 3200 | 24 | 7000 | 0 | | POL:Greater Poland
-silesia | Wroclaw | 51.10, 16.70 | pol | plains | 74 | 3800 | 36 | 7000 | 0 | | POL:Lower Silesian,POL:Opole
-upper-silesia | Upper Silesia and Krakow | 50.20, 19.50 | pol | urban | 80 | 7300 | 84 | 6000 | 0 | | POL:Silesian,POL:Lesser Poland
-lodz | Lodz | 51.65, 19.40 | pol | plains | 74 | 2700 | 26 | 0 | 0 | | POL:Łódź
-warsaw | Warsaw | 52.30, 21.00 | pol | plains | 78 | 4900 | 40 | 8000 | 0 | yes | POL:Masovian
+szczecin | Szczecin | 53.43, 14.55 | pol | plains | 74 | 650 | 8 | 4000 | 0 | | POL:West Pomeranian | szczecin
+koszalin | Koszalin | 54.19, 16.18 | pol | plains | 66 | 370 | 2 | 0 | 0 | | POL:West Pomeranian | szczecin
+drawsko | Drawsko | 53.53, 15.81 | pol | forest | 58 | 220 | 1 | 0 | 0 | | POL:West Pomeranian | szczecin
+choszczno | Choszczno | 53.17, 15.42 | pol | plains | 64 | 210 | 1 | 1000 | 0 | | POL:West Pomeranian | szczecin
+gdansk | Gdansk | 54.35, 18.65 | pol | plains | 78 | 1390 | 14 | 3500 | 0 | | POL:Pomeranian | gdansk
+slupsk | Slupsk | 54.46, 17.03 | pol | plains | 62 | 290 | 2 | 0 | 0 | | POL:Pomeranian | gdansk
+chojnice | Chojnice | 53.70, 17.56 | pol | forest | 60 | 230 | 1 | 0 | 0 | | POL:Pomeranian,POL:Kuyavian-Pomeranian | gdansk
+bydgoszcz | Bydgoszcz | 53.12, 18.01 | pol | plains | 74 | 580 | 6 | 2500 | 0 | | POL:Kuyavian-Pomeranian | gdansk
+grudziadz | Grudziadz | 53.48, 18.75 | pol | plains | 66 | 430 | 2 | 0 | 0 | | POL:Pomeranian,POL:Kuyavian-Pomeranian | gdansk
+torun | Torun | 53.01, 18.60 | pol | plains | 72 | 780 | 5 | 0 | 0 | | POL:Kuyavian-Pomeranian | gdansk
+lubusz | Zielona Gora | 51.94, 15.51 | pol | forest | 66 | 690 | 5 | 2000 | 0 | | POL:Lubusz | lubusz
+gorzow | Gorzow | 52.73, 15.24 | pol | forest | 66 | 410 | 3 | 1000 | 0 | | POL:Lubusz | lubusz
+poznan | Poznan | 52.41, 16.93 | pol | plains | 80 | 1360 | 11 | 5000 | 0 | | POL:Greater Poland | poznan
+pila | Pila | 53.15, 16.74 | pol | forest | 66 | 390 | 3 | 2000 | 0 | | POL:Greater Poland | poznan
+leszno | Leszno | 51.84, 16.57 | pol | plains | 72 | 360 | 3 | 0 | 0 | | POL:Greater Poland | poznan
+kalisz | Kalisz | 51.76, 18.09 | pol | plains | 70 | 660 | 4 | 0 | 0 | | POL:Greater Poland | poznan
+konin | Konin | 52.22, 18.25 | pol | plains | 72 | 430 | 3 | 0 | 0 | | POL:Greater Poland | poznan
+silesia | Wroclaw | 51.11, 17.03 | pol | plains | 82 | 1000 | 12 | 4000 | 0 | | POL:Lower Silesian | silesia
+legnica | Legnica | 51.21, 16.16 | pol | plains | 78 | 660 | 7 | 3000 | 0 | | POL:Lower Silesian | silesia
+jelenia-gora | Jelenia Gora | 50.90, 15.74 | pol | mountains | 64 | 400 | 3 | 0 | 0 | | POL:Lower Silesian | silesia
+walbrzych | Walbrzych | 50.77, 16.28 | pol | mountains | 68 | 710 | 6 | 0 | 0 | | POL:Lower Silesian | silesia
+opole | Opole | 50.67, 17.93 | pol | plains | 76 | 850 | 7 | 0 | 0 | | POL:Opole | silesia
+kluczbork | Kluczbork | 50.97, 18.21 | pol | forest | 70 | 180 | 1 | 0 | 0 | | POL:Opole | silesia
+upper-silesia | Katowice | 50.26, 19.02 | pol | urban | 90 | 2990 | 47 | 4000 | 0 | | POL:Silesian | upper-silesia
+czestochowa | Czestochowa | 50.80, 19.12 | pol | hills | 78 | 600 | 7 | 0 | 0 | | POL:Silesian | upper-silesia
+bielsko-biala | Bielsko-Biala | 49.82, 19.05 | pol | hills | 74 | 1130 | 9 | 0 | 0 | | POL:Silesian,POL:Lesser Poland | upper-silesia
+krakow | Krakow | 50.06, 19.94 | pol | hills | 82 | 1520 | 16 | 2000 | 0 | | POL:Lesser Poland | upper-silesia
+nowy-sacz | Nowy Sacz | 49.62, 20.70 | pol | mountains | 60 | 1060 | 5 | 0 | 0 | | POL:Lesser Poland | upper-silesia
+lodz | Lodz | 51.77, 19.46 | pol | plains | 80 | 1670 | 18 | 0 | 0 | | POL:Łódź | lodz
+piotrkow | Piotrkow | 51.41, 19.70 | pol | plains | 72 | 710 | 6 | 0 | 0 | | POL:Łódź | lodz
+sieradz | Sieradz | 51.60, 18.73 | pol | plains | 68 | 320 | 2 | 0 | 0 | | POL:Łódź | lodz
+warsaw | Warsaw | 52.23, 21.01 | pol | plains | 88 | 2600 | 25 | 6000 | 0 | yes | POL:Masovian | warsaw
+plock | Plock | 52.55, 19.71 | pol | plains | 74 | 410 | 7 | 0 | 0 | | POL:Masovian | warsaw
+ciechanow | Ciechanow | 52.88, 20.62 | pol | plains | 68 | 440 | 1 | 0 | 0 | | POL:Masovian | warsaw
+ostroleka | Ostroleka | 53.08, 21.57 | pol | forest | 64 | 280 | 1 | 0 | 0 | | POL:Masovian | warsaw
+siedlce | Siedlce | 52.17, 22.29 | pol | plains | 72 | 550 | 2 | 2000 | 0 | | POL:Masovian | warsaw
+radom | Radom | 51.40, 21.15 | pol | plains | 74 | 620 | 4 | 0 | 0 | | POL:Masovian | warsaw
 
 # Czechoslovakia
-plzen | Plzen | 49.80, 13.15 | csk | hills | 74 | 870 | 20 | 5000 | 8 | | CZE:Plzeňský,CZE:Karlovarský
-north-bohemia | North Bohemia | 50.65, 14.40 | csk | hills | 74 | 1250 | 26 | 0 | 0 | | CZE:Ústecký,CZE:Liberecký
-prague | Prague | 49.95, 14.60 | csk | urban | 86 | 2330 | 50 | 9000 | 0 | yes | CZE:Prague,CZE:Středočeský
-south-bohemia | South Bohemia | 49.10, 14.45 | csk | forest | 68 | 620 | 8 | 4000 | 8 | | CZE:Jihočeský
-east-bohemia | East Bohemia | 50.10, 16.00 | csk | hills | 72 | 1060 | 16 | 0 | 0 | | CZE:Královéhradecký,CZE:Pardubický
-brno | Brno | 49.20, 16.40 | csk | hills | 76 | 2260 | 32 | 6000 | 0 | | CZE:Jihomoravský,CZE:Vysočina,CZE:Zlínský
-ostrava | North Moravia | 49.75, 17.65 | csk | hills | 76 | 1930 | 44 | 4000 | 0 | | CZE:Moravskoslezský,CZE:Olomoucký
-bratislava | Bratislava | 48.35, 17.95 | csk | plains | 76 | 2500 | 30 | 5000 | 0 | | SVK:Bratislavský,SVK:Trnavský,SVK:Nitriansky,SVK:Trenciansky
-slovakia | Slovakia | 48.80, 20.20 | csk | mountains | 62 | 2650 | 24 | 4000 | 0 | | SVK:Banskobystrický,SVK:Žilinský,SVK:Prešov,SVK:Košický
+plzen | Plzen | 49.75, 13.38 | csk | hills | 82 | 350 | 12 | 4000 | 4 | | CZE:Plzeňský | plzen
+cheb | Cheb | 50.08, 12.37 | csk | hills | 72 | 310 | 5 | 1000 | 15 | | CZE:Karlovarský | plzen
+tachov | Tachov | 49.80, 12.63 | csk | forest | 66 | 50 | 1 | 0 | 15 | | CZE:Plzeňský | plzen
+klatovy | Klatovy | 49.40, 13.29 | csk | forest | 68 | 160 | 2 | 0 | 12 | | CZE:Plzeňský | plzen
+north-bohemia | Usti nad Labem | 50.66, 14.03 | csk | hills | 80 | 500 | 12 | 0 | 0 | | CZE:Ústecký | north-bohemia
+chomutov | Chomutov | 50.46, 13.42 | csk | mountains | 74 | 340 | 8 | 0 | 0 | | CZE:Ústecký | north-bohemia
+liberec | Liberec | 50.77, 15.06 | csk | forest | 70 | 410 | 6 | 0 | 0 | | CZE:Liberecký | north-bohemia
+prague | Prague | 50.08, 14.43 | csk | urban | 92 | 1750 | 38 | 7000 | 0 | yes | CZE:Prague,CZE:Středočeský | prague
+kolin | Kolin | 50.03, 15.20 | csk | plains | 84 | 380 | 8 | 2000 | 0 | | CZE:Středočeský | prague
+pribram | Pribram | 49.69, 14.01 | csk | hills | 74 | 200 | 4 | 0 | 0 | | CZE:Středočeský | prague
+south-bohemia | Ceske Budejovice | 48.97, 14.47 | csk | hills | 72 | 230 | 4 | 3000 | 10 | | CZE:Jihočeský | south-bohemia
+strakonice | Strakonice | 49.26, 13.90 | csk | forest | 64 | 190 | 2 | 0 | 10 | | CZE:Jihočeský | south-bohemia
+tabor | Tabor | 49.41, 14.66 | csk | hills | 72 | 100 | 1 | 1000 | 0 | | CZE:Jihočeský | south-bohemia
+jindrichuv-hradec | Jindrichuv Hradec | 49.14, 15.00 | csk | forest | 66 | 100 | 1 | 0 | 8 | | CZE:Jihočeský | south-bohemia
+east-bohemia | Hradec Kralove | 50.21, 15.83 | csk | plains | 80 | 510 | 8 | 0 | 0 | | CZE:Královéhradecký,CZE:Pardubický | east-bohemia
+trutnov | Trutnov | 50.56, 15.91 | csk | mountains | 64 | 310 | 4 | 0 | 0 | | CZE:Královéhradecký | east-bohemia
+ceska-trebova | Ceska Trebova | 49.90, 16.44 | csk | hills | 74 | 240 | 4 | 0 | 0 | | CZE:Pardubický | east-bohemia
+brno | Brno | 49.20, 16.61 | csk | hills | 84 | 730 | 13 | 5000 | 0 | | CZE:Jihomoravský,CZE:Vysočina | brno
+jihlava | Jihlava | 49.40, 15.59 | csk | hills | 74 | 510 | 6 | 0 | 0 | | CZE:Vysočina | brno
+znojmo | Znojmo | 48.86, 16.05 | csk | plains | 68 | 120 | 1 | 0 | 6 | | CZE:Jihomoravský,CZE:Vysočina | brno
+breclav | Breclav | 48.76, 16.88 | csk | plains | 78 | 320 | 3 | 1000 | 6 | | CZE:Jihomoravský | brno
+gottwaldov | Gottwaldov | 49.22, 17.67 | csk | hills | 74 | 580 | 9 | 0 | 0 | | CZE:Zlínský | brno
+ostrava | Ostrava | 49.82, 18.26 | csk | urban | 84 | 1175 | 34 | 3000 | 0 | | CZE:Moravskoslezský | ostrava
+olomouc | Olomouc | 49.59, 17.25 | csk | plains | 80 | 475 | 8 | 1000 | 0 | | CZE:Olomoucký | ostrava
+jeseniky | Jeseniky | 49.97, 16.97 | csk | mountains | 62 | 280 | 2 | 0 | 0 | | CZE:Olomoucký,CZE:Moravskoslezský | ostrava
+bratislava | Bratislava | 48.15, 17.11 | csk | plains | 84 | 1150 | 15 | 4000 | 6 | | SVK:Bratislavský,SVK:Trnavský | bratislava
+trencin | Trencin | 48.89, 18.04 | csk | hills | 74 | 610 | 7 | 0 | 0 | | SVK:Trenciansky | bratislava
+nitra | Nitra | 48.31, 18.09 | csk | hills | 76 | 345 | 4 | 0 | 0 | | SVK:Nitriansky | bratislava
+nove-zamky | Nove Zamky | 47.99, 18.16 | csk | plains | 74 | 395 | 4 | 1000 | 0 | | SVK:Nitriansky,SVK:Trnavský | bratislava
+slovakia | Banska Bystrica | 48.74, 19.15 | csk | mountains | 62 | 390 | 4 | 0 | 0 | | SVK:Banskobystrický | slovakia
+zilina | Zilina | 49.22, 18.74 | csk | mountains | 68 | 530 | 6 | 2000 | 0 | | SVK:Žilinský | slovakia
+poprad | High Tatras | 49.06, 20.30 | csk | mountains | 58 | 280 | 1 | 0 | 0 | | SVK:Prešov,SVK:Žilinský | slovakia
+rimavska-sobota | Rimavska Sobota | 48.38, 20.02 | csk | hills | 58 | 260 | 1 | 0 | 0 | | SVK:Banskobystrický | slovakia
+kosice | Kosice | 48.72, 21.26 | csk | hills | 70 | 490 | 8 | 2000 | 0 | | SVK:Košický | slovakia
+presov | Presov | 49.00, 21.24 | csk | hills | 62 | 310 | 2 | 0 | 0 | | SVK:Prešov | slovakia
+michalovce | Michalovce | 48.75, 21.92 | csk | plains | 60 | 390 | 2 | 0 | 0 | | SVK:Košický,SVK:Prešov | slovakia

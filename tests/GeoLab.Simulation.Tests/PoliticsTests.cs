@@ -268,6 +268,23 @@ public class PoliticsTests
         Assert.DoesNotContain(sim.World.Events.All, e => e.Kind == EventKind.BattleBegan && e.Tick > end + 1);
     }
 
+    /// <summary>On a map of small regions something changes hands every few days. That alone is no movement.</summary>
+    [Theory]
+    [InlineData(10_000, true)]
+    [InlineData(1_000_000, false)]
+    public void OnlyLandThatMattersEndsAStalemate(int population, bool stillStuck)
+    {
+        var s = TestWorlds.Rivals();
+        s = s with { Regions = [.. s.Regions.Select(r => r with { Population = r.Id == "blue-front" ? population : 2_000_000 })] };
+        var sim = new Simulator(s, 1);
+        Set(sim, "relation", "red/blue", "war", 1);
+        var w = sim.World;
+        w.Tick += 60 * 24;
+        w.Regions[3].Controller = Red;
+        w.LastControlTick[3] = w.Tick - 24;
+        Assert.Equal(stillStuck, Diplomacy.PeaceMood(w, w.OpenWars[0], Red).Reasons.Any(r => r.Factor == "Stalemate"));
+    }
+
     // ---- Nuclear weapons --------------------------------------------------------------------
 
     private static Simulator Overrun(int restraint, int redWeapons = 0)

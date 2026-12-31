@@ -45,7 +45,7 @@ reproducible, explained results.
 
 ## 4. The inner-German front, 1985 (done)
 
-- 60 to 80 regions covering both Germanys, the Low Countries, Denmark, western Poland and
+- First 79 regions, since refined to 267, covering both Germanys, the Low Countries, Denmark, western Poland and
   Czechoslovakia, with sources noted for the force data.
 - Several independent countries on each side, 100 or more formations, and period styling.
 - Headquarters, so formations have commanders below the national level.
@@ -53,9 +53,9 @@ reproducible, explained results.
 
 | Accepted when | Checked by |
 | --- | --- |
-| 60 to 80 regions and 100 or more formations | `TheTheaterHasTheSizeItPromises`: 79 regions, 116 formations, 13 countries |
+| 220 or more regions (60 to 80 at first) and 100 or more formations | `TheTheaterHasTheSizeItPromises`: 267 regions, 116 formations, 13 countries |
 | No 1985 name or rule appears in the program | `TheProgramKnowsNoNameFromThisScenario` and `TheProgramNamesNoEra` |
-| A year simulates in under a minute | About 5 seconds for a year of war in 1985. 1.5 seconds with 120 regions and 200 formations |
+| A year simulates in under a minute | About 35 seconds at the pace of the first month of war in 1985, 4 seconds at peace. 1.5 seconds with 120 regions and 200 formations |
 | The start at peace stays quiet | Replaced in milestone 5, where peace has to last on its own |
 | The war is not decided in advance | `TheWarHasNoFixedEnding` |
 | Headquarters plan for themselves | `CommandTests` |
@@ -79,7 +79,7 @@ Limits that remain:
 | --- | --- |
 | The 1985 scenario starts at peace and stays there for understandable reasons | `PeaceLastsForReasonsThatCanBeRead` |
 | Those reasons are what keeps it | `WithoutThoseReasonsPeaceBreaks` |
-| War is rare but possible, and each step names its cause | A sweep of 800 simulated years: a crisis in 125, war in 9. Events carry their causes |
+| War is rare but possible, and each step names its cause | A sweep of 800 simulated years: a crisis in 129, war in 10. Events carry their causes |
 | Alliances can hold or break | `PoliticsTests` |
 | Nuclear use is a decision with causes, and the simulation continues | `PoliticsTests` |
 | Scenarios without politics behave as before | Runs compared line by line with the version before |
@@ -96,7 +96,25 @@ Limits that remain:
 
 The full scenario editor, repeated experiments from inside the game, and tools to compare outcomes.
 
-## 7. The whole world
+## 7. Revolts and secession
+
+Today unrest is one number for a whole country, and the list of countries is fixed when a simulation starts.
+
+- Unrest in each region, from who lives there, occupation, hardship, war and how far away the government is.
+- Peoples with their own loyalty, set by the scenario, so that a region can want to leave or to join another country.
+- Revolts that arise from those causes, with forces of their own. Troops may obey, stand aside or change sides.
+- Countries that can appear, split, merge and disappear while the simulation runs, with borders, forces, stocks,
+  debts to allies and relations divided between them.
+- Other countries decide whether to recognize, support or oppose a new one. A government can also let a region go peacefully.
+- Nothing is scripted. A revolt can fail, win autonomy, or become a civil war.
+
+This comes before the whole world and other eras because it changes how countries are stored, and most
+of history needs it.
+
+Accepted when a revolt starts for reasons that can be read, both success and failure occur across seeds, a new
+country behaves like any other from its first day, and saves and time travel work across its birth.
+
+## 8. The whole world
 
 - A world map from real geography, with a projection, a seamless Pacific, and detail that changes with
   zoom: countries from afar, regions and formations up close.
@@ -113,7 +131,7 @@ crowded, which is work for this milestone.
 Accepted when a present-day world runs at a watchable speed and the 1985 front loads as one part of a
 larger map.
 
-## 8. Any era in written history
+## 9. Any era in written history
 
 Starting a new simulation from the main menu means choosing when it begins, from about 3200 BC to the
 present. The player then watches or intervenes, as in any other simulation.

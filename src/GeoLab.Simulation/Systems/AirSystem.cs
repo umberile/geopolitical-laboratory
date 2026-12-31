@@ -31,7 +31,8 @@ internal static class AirSystem
         foreach (var c in w.Countries) if (!fighting[c.Index]) (c.AirControl, c.AirState) = (5000, AirState.Contested);
         if (w.Tick % 24 < Interval) Replace(w);
         if (!fighting.Contains(true)) return;
-        var cover = Cover(w, fighting);
+        var reaches = Reaches(w, fighting);
+        var cover = Cover(w, fighting, reaches);
         // Each side's strength over a region, as every country at war counts it.
         var own = new long[n][];
         var foe = new long[n][];
@@ -58,14 +59,14 @@ internal static class AirSystem
         var patrols = w.Countries.Select(c => !fighting[c.Index] ? [] : w.Regions.Where(r => w.CanEnterFreely(c.Index, r.Index) && w.IsFrontFor(r.Index, c.Index)).Select(r => r.Index).ToArray()).ToArray();
         foreach (var a in w.Wings)
         {
-            if (!a.Destroyed && fighting[a.Country]) Fly(w, a, r => Control(a.Country, r), r => Threat(a.Country, r), patrols[a.Country], forces, bases);
+            if (!a.Destroyed && fighting[a.Country]) Fly(w, a, r => Control(a.Country, r), r => Threat(a.Country, r), patrols[a.Country], reaches[a.Index], forces, bases);
         }
     }
 
     // ---- Control of the air -----------------------------------------------------------------
 
     /// <summary>Fighter strength of each country over each region. It fades with distance from the base.</summary>
-    private static long[][] Cover(World w, bool[] fighting)
+    private static long[][] Cover(World w, bool[] fighting, int[][] reaches)
     {
         var cover = w.Countries.Select(_ => new long[w.Regions.Length]).ToArray();
         foreach (var a in w.Wings)
@@ -74,9 +75,24 @@ internal static class AirSystem
             long strength = Fx.Mul((long)a.Ready * a.Type.AirCombat, a.Skill);
             // Aircraft busy with ground targets only defend themselves.
             if (a.Mission is not (AirMission.Patrol or AirMission.None)) strength /= 3;
-            for (int r = 0; r < w.Regions.Length; r++) cover[a.Country][r] += Fx.Mul(strength, Reach(w, a, r));
+            for (int r = 0; r < w.Regions.Length; r++) cover[a.Country][r] += Fx.Mul(strength, reaches[a.Index][r]);
         }
         return cover;
+    }
+
+    /// <summary>What each wing can bring to each region. Wings of the same type at the same base share the answer.</summary>
+    private static int[][] Reaches(World w, bool[] fighting)
+    {
+        var known = new Dictionary<(int Base, int Range), int[]>();
+        return [.. w.Wings.Select(a =>
+        {
+            if (a.Destroyed || !fighting[a.Country]) return [];
+            if (!known.TryGetValue((a.Base, a.Type.RangeKm), out int[]? reach))
+            {
+                known[(a.Base, a.Type.RangeKm)] = reach = [.. Enumerable.Range(0, w.Regions.Length).Select(r => Reach(w, a, r))];
+            }
+            return reach;
+        })];
     }
 
     /// <summary>Full effect at the base, half at the end of its range, none beyond.</summary>
@@ -117,7 +133,7 @@ internal static class AirSystem
 
     // ---- Missions ---------------------------------------------------------------------------
 
-    private static void Fly(World w, AirWing a, Func<int, int> control, Func<int, int> threat, int[] front, ILookup<int, Formation> forces, ILookup<int, AirWing> bases)
+    private static void Fly(World w, AirWing a, Func<int, int> control, Func<int, int> threat, int[] front, int[] reaches, ILookup<int, Formation> forces, ILookup<int, AirWing> bases)
     {
         var c = w.Countries[a.Country];
         int ready = a.Ready;
@@ -134,8 +150,9 @@ internal static class AirSystem
         var mission = AirMission.Patrol;
         for (int r = 0; r < w.Regions.Length && !patrol; r++)
         {
-            int reach = Reach(w, a, r);
-            if (reach == 0) continue;
+            int reach = reaches[r];
+            // A battle can outlast its last defender by a few hours, so it counts even where nobody stands.
+            if (reach == 0 || !forces.Contains(r) && !bases.Contains(r) && w.BattleIn(r) is null) continue;
             int odds = Fx.Lerp(3000, Fx.One, control(r));
             void Offer(AirMission kind, long value)
             {
@@ -161,7 +178,7 @@ internal static class AirSystem
         int danger = (int)Fx.Mul(w.Rules.AirCombatLoss, facing);
         if (target >= 0)
         {
-            long weight = Fx.Mul(Fx.Mul(Fx.Mul((long)ready * a.Type.GroundAttack, a.Skill), Reach(w, a, target)), Fx.Lerp(3000, Fx.One, control(target)));
+            long weight = Fx.Mul(Fx.Mul(Fx.Mul((long)ready * a.Type.GroundAttack, a.Skill), reaches[target]), Fx.Lerp(3000, Fx.One, control(target)));
             danger += w.Rules.AirAttackLoss + Math.Min(200, forces[target].Where(f => w.AtWar[a.Country, f.Country]).Sum(f => (int)Fx.Mul(f.Template.AirDefense, f.Organization))) / 10;
             Attack(w, a, weight, forces, bases);
         }

@@ -53,7 +53,7 @@ def inside(x, y, ring):
 
 
 # Garrisons just off the map, and the region that holds their divisions instead.
-MOVED = {"Olsztyn": "gdansk", "Elblag": "gdansk"}
+MOVED = {"Olsztyn": "ciechanow", "Elblag": "gdansk"}
 HOSTS = {(home, guest) for home, guests in {
     "frg": ["usa", "gbr", "can", "fra", "bel", "nld"], "nld": ["usa"], "gdr": ["ussr"], "pol": ["ussr"], "csk": ["ussr"]}.items() for guest in guests}
 
@@ -226,9 +226,13 @@ for c, d in COUNTRIES.items():
         battlefieldWeapons=round(NUCLEAR.get(c, {}).get("theaterWarheads", 0)), strategicWeapons=round(NUCLEAR.get(c, {}).get("strategicWarheads", 0)), nuclearRestraint=d.get("nuclearRestraint", 90) * 100,
         aircraftStock=round(flying[c] * 0.08), aircraftPer100Days=round(flying[c] * 0.08)))
 
+# A sector names areas. Every region of an area belongs to it, the one the area is named after first.
+AREAS = defaultdict(list)
+for r in sorted(MAP["regions"], key=lambda r: r["id"] != r["group"]):
+    AREAS[r["group"]].append(r["id"])
 headquarters = []
 for h in THEATER["headquarters"]:
-    entry = dict(id=h["id"], name=h["name"], shortName=h["short"], country=h["country"], sector=h.get("sector", []),
+    entry = dict(id=h["id"], name=h["name"], shortName=h["short"], country=h["country"], sector=[r for area in h.get("sector", []) for r in AREAS[area]],
                  objectives=[dict(region=r, priority=p * 100) for r, p in h.get("objectives", {}).items()])
     if h["under"]:
         entry["superior"] = h["under"]
@@ -247,15 +251,16 @@ for r in MAP["regions"]:
 terrain = {r["id"]: r["terrain"] for r in regions}
 LOSS = dict(plains=0, urban=-1500, hills=1800, forest=2200, marsh=2200, mountains=4500)
 connections = [dict(a=c["a"], b=c["b"], lengthKm=max(15, round(c["straightKm"] * 1.2)),
-                    capacity=1500 if c.get("ferry") else max(2500, 14000 - LOSS[terrain[c["a"]]] - LOSS[terrain[c["b"]]] - (3000 if c["borderKm"] < 40 else 0)), river=c["river"])
+                    capacity=1500 if c.get("ferry") else 5000 if c.get("causeway") else max(2500, 12500 - LOSS[terrain[c["a"]]] - LOSS[terrain[c["b"]]] - (3000 if c["borderKm"] < 20 else 0)), river=c["river"])
                for c in MAP["connections"]]
 
 # ---- The two scenarios ----------------------------------------------------------------------
 
 SHARED = dict(
     presentation=dict(banner="", water="#0C1318", land="#2A3236", ink="#E8E2D0", accent="#D9A441", backdrop=MAP["backdrop"]),
-    # The regions are larger than in the small theater, so more divisions find room in one.
-    rules=dict(stackLimit=6, terrainFrontage=[5, 4, 4, 2, 4, 2]),
+    # The regions are small, so a headquarters looks one further around itself. Many stand empty, and troops
+    # feel their way through undefended enemy land instead of racing across it.
+    rules=dict(commandReach=3, hostileTerritorySpeed=3500),
     countries=countries, alliances=THEATER["alliances"], politics=politics)
 REST = dict(regions=regions, connections=connections, equipment=EQUIPMENT, supplies=SUPPLIES, templates=templates, aircraft=aircraft, headquarters=headquarters, airWings=wings)
 CREDIT = ["Map: Natural Earth (public domain).", "Forces: see docs/sources-1985.md in the project repository."]
@@ -292,10 +297,10 @@ scenario("1985-war", "1985, war begins", "1985-07-15T04:00:00", "CENTRAL EUROPE,
 lines = ["# Sources for the 1985 scenarios", "", "Written by `tools/build_1985.py` from the files in `data/central-europe/1985`. Do not edit by hand.", "", "## How far to trust this", "",
          FORCES["about"], "", "The following are judgements by the author, not data: national temperament, morale, quality of equipment, objectives, headquarters sectors, supply use, replacement rates, and the "
          "terrain, infrastructure, population, industry and depots of each region.", "",
-         "Formations whose garrison lies off the map were left out: " + "; ".join(FORCES["leftOut"]) + ". The divisions of Olsztyn and Elblag, just off the map, stand in Gdansk instead.", "",
+         "Formations whose garrison lies off the map were left out: " + "; ".join(FORCES["leftOut"]) + ". The divisions of Elblag and Olsztyn, just off the map, stand in Gdansk and Ciechanow instead.", "",
          "No formation arrives from North America or Britain. Replacements that would have been flown in are counted in the reserves and are available from the first day. Attack helicopters, army and corps artillery as formations, and naval landings are not represented.", "",
          "'People' is not one kind of figure everywhere. For East Germany, Poland, Czechoslovakia, the Netherlands and the West German home defence brigades it is the strength after mobilization. For the Soviet divisions it is the men present in December 1985, which was close to full strength. For the other Western formations it is a peacetime strength, an establishment or an estimate, and the note on each formation in `forces.json` says which. In peace, formations hold only the share of people given in the note on each, and the rest arrive with mobilization. Every formation starts with 90 or 95% of the strength listed.", "",
-         "Borders come from Natural Earth's present-day provinces. The inner-German border therefore follows today's state borders, which differ from the 1985 line in a few places, the outline of West Berlin is approximate, and districts of East Germany that share a present-day state are divided by the nearest town. Their populations are those of the former districts."]
+         "Borders between countries and between provinces come from Natural Earth's present-day data. Where several regions share a province, in any country, the border between them was drawn by the map tool: land joins the town that is easiest to reach. Those borders were never administrative ones. Because the data is of today, the inner-German border follows today's state borders, which differ from the 1985 line in a few places, and the outline of West Berlin is approximate. The populations of East German regions add up to those of the former districts."]
 READ = set(FORCES["pagesRead"])
 SHOWN = dict(town="garrison", superior="command", personnel="people", tanks="tanks", armoredCarriers="vehicles", artillery="artillery")
 

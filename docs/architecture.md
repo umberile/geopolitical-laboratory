@@ -114,19 +114,20 @@ file, or your changes will be lost the next time it runs.
 The 1985 scenarios are built in two steps, and should not be edited by hand either:
 
 1. `tools/build_map.py` turns Natural Earth's borders, rivers and coasts into regions and connections. It
-   is not tied to one place. `data/central-europe` names the regions and the provinces that form them.
-   Provinces are drawn on a grid of 1 km cells first, so neighbours always share exactly the same border.
+   is not tied to one place. `data/central-europe` names the regions, the provinces that form them and the town at the heart of each.
+   Where regions share a province, land joins the town that is easiest to reach, so borders follow rivers.
+   It is drawn on a grid of 1 km cells first, so neighbours always share exactly the same border.
 2. `tools/build_1985.py` adds `forces.json`, `air.json` and `politics.json` (collected figures) and
    `theater.json` (the author's judgements), and writes both scenarios and [the list of sources](sources-1985.md).
 
-The map tool needs Python with NumPy, and three GeoJSON files from Natural Earth, named at the top of the script, that are not kept here.
+The map tool needs Python with NumPy, and four GeoJSON files from Natural Earth, named at the top of the script, that are not kept here.
 
 ## Risks and tradeoffs
 
 | Risk | Response |
 | --- | --- |
 | Integer maths is less convenient than floating point | Accepted. Exact replays are a core promise |
-| Command AI costs more as regions and countries multiply | Measured on generated worlds with `measure`. See the [roadmap](roadmap.md#7-the-whole-world) |
+| Command AI costs more as regions and countries multiply | Measured on generated worlds with `measure`. See the [roadmap](roadmap.md#8-the-whole-world) |
 | Combat values are estimates | They live in `RulesDef`, can be overridden per scenario, and are described as estimates |
 | Replaying from the start is slow for long runs | Checkpoints rebuild any hour quickly. Only the headless `check` command starts from the beginning |
 | A save made up on purpose can pass the checks and stop the game later | Accepted. Damage is refused, and the game closes with a message and a recovery save instead of continuing wrongly |

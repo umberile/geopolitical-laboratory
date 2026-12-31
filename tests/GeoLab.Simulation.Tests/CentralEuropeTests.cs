@@ -18,7 +18,7 @@ public class CentralEuropeTests
     public void TheTheaterHasTheSizeItPromises(string name)
     {
         var s = Load(name);
-        Assert.InRange(s.Regions.Count, 60, 80);
+        Assert.InRange(s.Regions.Count, 220, 280);
         Assert.True(s.Formations.Count >= 100);
         Assert.Equal(13, s.Countries.Count);
         Assert.NotEmpty(s.Sources);

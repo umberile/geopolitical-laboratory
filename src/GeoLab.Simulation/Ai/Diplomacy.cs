@@ -390,7 +390,7 @@ public static class Diplomacy
         var c = w.Countries[country];
         bool attacker = war.AttackerSide.Contains(country);
         var enemies = (attacker ? war.DefenderSide : war.AttackerSide).Where(e => w.AtWar[country, e]).Select(e => w.Countries[e]).ToList();
-        long quiet = (w.Tick - Math.Max(war.StartTick, w.LastControlTick.Max())) / Day;
+        long quiet = (w.Tick - LastMoved(w, war)) / Day;
         var step = enemies.Select(e => e.NuclearStep).DefaultIfEmpty(NuclearStep.None).Max();
         int devastation = PoliticsSystem.Devastation(w, c), occupied = PoliticsSystem.Occupied(w, country);
         long lost = c.CasualtiesInWar, casualties = c.InitialPersonnel == 0 ? 0 : Math.Min(Fx.One, lost * Fx.One / c.InitialPersonnel);
@@ -405,11 +405,28 @@ public static class Diplomacy
             new("Nuclear danger", step >= NuclearStep.Battlefield ? "The enemy has used nuclear weapons." : "The enemy has threatened to use nuclear weapons.", step switch { NuclearStep.None => 0, NuclearStep.Threat => 2000, NuclearStep.Battlefield => 4500, _ => 8000 }),
             new("Devastation", $"{Fx.Percent(devastation)} of the country is destroyed.", devastation),
             new("Goals reached", "It holds what it went to war for.", reached ? 3500 : 0),
-            new("Stalemate", $"No region has changed hands for {quiet} days.", (int)Math.Clamp((quiet - 20) * 60, 0, 3500)),
+            new("Stalemate", $"Hardly any land has changed hands for {quiet} days.", (int)Math.Clamp((quiet - 20) * 60, 0, 3500)),
             new("Unrest at home", $"Stability is {Fx.Percent(c.Stability)}.", Math.Max(0, 4500 - c.Stability) * 7 / 10),
         ];
         long willing = reasons.Sum(r => (long)r.Weight) - occupied * 2L / 10 - c.Aggression * 2L / 10;
         return ((int)Math.Clamp(willing, 0, 30_000), CombatModel.Strongest(reasons.Where(r => r.Weight > 0), 4));
+    }
+
+    /// <summary>
+    /// When the front last really moved: since then, less than a hundredth of the people in the countries at
+    /// war have changed hands. A district lost here and there does not end a stalemate, however small the regions.
+    /// </summary>
+    private static long LastMoved(World w, War war)
+    {
+        bool Involved(int country) => war.AttackerSide.Contains(country) || war.DefenderSide.Contains(country);
+        var land = w.Regions.Where(r => Involved(r.Owner) || Involved(r.Controller)).ToList();
+        long people = land.Sum(r => (long)r.Def.Population), moved = 0;
+        foreach (var r in land.Where(r => w.LastControlTick[r.Index] > war.StartTick).OrderByDescending(r => w.LastControlTick[r.Index]))
+        {
+            moved += r.Def.Population;
+            if (moved * 100 >= people) return w.LastControlTick[r.Index];
+        }
+        return war.StartTick;
     }
 
     private static void ConsiderPeace(World w)

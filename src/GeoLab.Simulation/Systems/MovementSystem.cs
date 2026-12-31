@@ -118,8 +118,11 @@ internal static class MovementSystem
 
         var victim = w.Countries[loser];
         int supportBefore = victim.WarSupport;
-        victim.WarSupport = Fx.Clamp(victim.WarSupport - (region.Def.Capital ? 1200 : region.Owner == loser ? 120 : 40));
-        w.Countries[winner].WarSupport = Fx.Clamp(w.Countries[winner].WarSupport + (liberated ? 120 : 40));
+        // Land counts for the people who live on it, so that a map of small regions weighs the same as one of large ones.
+        var home = w.Countries[region.Owner];
+        int worth = home.Population > 0 ? (int)(region.Def.Population * 3500L / home.Population) : 120;
+        victim.WarSupport = Fx.Clamp(victim.WarSupport - (region.Owner == loser ? Math.Max(worth, region.Def.Capital ? 1200 : 0) : region.Def.Capital ? 1200 : worth / 3));
+        w.Countries[winner].WarSupport = Fx.Clamp(w.Countries[winner].WarSupport + (liberated ? worth : worth / 3));
 
         var battle = w.BattleIn(regionIndex);
         if (battle is not null) f.Order.EventId = CombatSystem.Win(w, battle, f);
