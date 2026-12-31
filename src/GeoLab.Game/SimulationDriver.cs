@@ -13,7 +13,8 @@ internal sealed class SimulationDriver(Experiment experiment)
     private static readonly int[] HoursPerSecond = [2, 6, 24, 96];
     private static readonly TimeSpan UpdateBudget = TimeSpan.FromMilliseconds(10);
 
-    private double _owed;
+    private double _owed, _spent, _worst;
+    private int _steps;
 
     public const int SpeedCount = 4;
     public Experiment Experiment { get; } = experiment;
@@ -35,6 +36,14 @@ internal sealed class SimulationDriver(Experiment experiment)
         Paused = false;
     }
 
+    /// <summary>Describes the hours simulated since the last call.</summary>
+    public string TakeTimings()
+    {
+        string text = _steps == 0 ? "No hours simulated" : $"{_steps} hours simulated, {_spent / _steps:F2} ms each, worst {_worst:F0} ms";
+        (_steps, _spent, _worst) = (0, 0, 0);
+        return $"{text}. Speed {Speed}{(Paused ? ", paused" : "")}";
+    }
+
     public void Update(float seconds)
     {
         if (Paused)
@@ -48,7 +57,9 @@ internal sealed class SimulationDriver(Experiment experiment)
         {
             long before = Stopwatch.GetTimestamp();
             Experiment.Step();
-            StepMilliseconds += (Stopwatch.GetElapsedTime(before).TotalMilliseconds - StepMilliseconds) * 0.05;
+            double took = Stopwatch.GetElapsedTime(before).TotalMilliseconds;
+            StepMilliseconds += (took - StepMilliseconds) * 0.05;
+            (_steps, _spent, _worst) = (_steps + 1, _spent + took, Math.Max(_worst, took));
             _owed -= 1;
             // On a slow machine, run slower than asked instead of freezing the window.
             if (Stopwatch.GetElapsedTime(start) > UpdateBudget) _owed = Math.Min(_owed, 1);

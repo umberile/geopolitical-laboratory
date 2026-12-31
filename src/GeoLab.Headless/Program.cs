@@ -12,7 +12,7 @@ using GeoLab.Simulation.Timelines;
 const string usage = """
     Runs Geopolitical Laboratory without a window.
 
-      geolab-headless run     <scenario.json> [--seed N] [--days N] [--importance 1-3] [--why] [--forces]
+      geolab-headless run     <scenario.json> [--seed N] [--days N | --hours N] [--importance 1-3] [--why] [--forces]
       geolab-headless verify  <scenario.json> [--seed N] [--days N]
       geolab-headless check   <save.geolab>
       geolab-headless sweep   <scenario.json> [--seed N] [--days N] [--runs N]
@@ -56,7 +56,8 @@ static int Run(ScenarioFile scenario, Options o)
 {
     var sim = new Simulator(scenario, o.Seed);
     var clock = Stopwatch.StartNew();
-    sim.Run(o.Days * 24);
+    // Hours let a run stop exactly where a player's log says it was, to compare the state.
+    sim.Run(o.Hours > 0 ? o.Hours : o.Days * 24);
     clock.Stop();
     var w = sim.World;
     foreach (var e in w.Events.All.Where(e => e.Importance >= o.Importance))
@@ -68,7 +69,7 @@ static int Run(ScenarioFile scenario, Options o)
         if (e.CausedBy.Count > 0) Console.WriteLine($"                      follows  {string.Join(", ", e.CausedBy.Select(i => "#" + i))}");
     }
     Console.WriteLine();
-    Console.WriteLine($"{scenario.Name} after {o.Days} days, seed {o.Seed}");
+    Console.WriteLine($"{scenario.Name} after {(o.Hours > 0 ? $"{o.Hours} hours" : $"{o.Days} days")}, seed {o.Seed}");
     Console.WriteLine($"{"",-10}{"Regions",8}{"Formations",12}{"Losses",10}{"Support",9}{string.Concat(scenario.Supplies.Select(s => $"{s.Name + " t",14}"))}  Stance");
     foreach (var c in w.Countries)
     {
@@ -233,7 +234,7 @@ static int Measure(ScenarioFile scenario, Options o)
     return 0;
 }
 
-internal sealed record Options(ulong Seed, int Days, int Runs, int Importance, bool Why, bool Forces, int Regions = 3000, int Countries = 200, int Formations = 1500, int Wars = 12)
+internal sealed record Options(ulong Seed, int Days, int Runs, int Importance, bool Why, bool Forces, int Regions = 3000, int Countries = 200, int Formations = 1500, int Wars = 12, int Hours = 0)
 {
     public static Options Parse(ReadOnlySpan<string> args)
     {
@@ -260,13 +261,14 @@ internal sealed record Options(ulong Seed, int Days, int Runs, int Importance, b
             {
                 "--seed" => o with { Seed = value },
                 "--days" when value is >= 1 and <= 36_500 => o with { Days = (int)value },
+                "--hours" when value is >= 1 and <= 876_000 => o with { Hours = (int)value },
                 "--runs" when value is >= 1 and <= 100_000 => o with { Runs = (int)value },
                 "--importance" when value is >= 1 and <= 3 => o with { Importance = (int)value },
                 "--regions" when value is >= 4 and <= 20_000 => o with { Regions = (int)value },
                 "--countries" when value is >= 2 and <= 1000 => o with { Countries = (int)value },
                 "--formations" when value is <= 20_000 => o with { Formations = (int)value },
                 "--wars" when value is <= 1000 => o with { Wars = (int)value },
-                "--days" or "--runs" or "--importance" or "--regions" or "--countries" or "--formations" or "--wars" => throw new ArgumentException($"{name} {value} is out of range."),
+                "--days" or "--hours" or "--runs" or "--importance" or "--regions" or "--countries" or "--formations" or "--wars" => throw new ArgumentException($"{name} {value} is out of range."),
                 _ => throw new ArgumentException($"Unknown option {name}."),
             };
         }

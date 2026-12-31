@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Numerics;
+using GeoLab.Engine.Core;
 using GeoLab.Engine.Graphics;
 using GeoLab.Engine.Interface;
 using GeoLab.Engine.Platform;
@@ -33,14 +35,25 @@ internal sealed class GameApp : IGame
         else if (options.ScenarioPath is { } scenario) Begin(new Experiment(ScenarioLoader.LoadFile(scenario), options.Seed), null);
         else _menu = new MainMenu(_ui, library, Notify);
         _session?.Apply(options);
+        if (InsideZip) Notify("The game seems to be running from inside the zip file. Extract it first, or your saves and the log will be lost.");
+        else if (Log.FilePath is { } log && Path.GetDirectoryName(log) is { } at && !Same(at, AppContext.BaseDirectory)) Notify($"The log could not be written beside the game. It is in {at}.");
     }
+
+    /// <summary>Windows runs a program opened inside a zip file from a temporary folder.</summary>
+    private static bool InsideZip => OperatingSystem.IsWindows() && Path.GetFullPath(AppContext.BaseDirectory).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase);
+
+    private static bool Same(string a, string b) => string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)), StringComparison.OrdinalIgnoreCase);
 
     private void Begin(Experiment experiment, SaveEntry? source)
     {
         _menu = null;
         _ui.Reset();
         _noticeSeconds = 0; // It was about the simulation that was left.
+        long start = Stopwatch.GetTimestamp();
         _session = new Session(_window, _ui, _library, experiment, source, Notify);
+        var w = experiment.Simulator.World;
+        Log.Info($"{(source is null ? "Started" : "Opened a save of")} \"{experiment.Scenario.Name}\", seed {w.Seed}, hour {w.Tick}: "
+            + $"{w.Regions.Length} regions, {w.Countries.Length} countries, {w.Formations.Length} formations. Prepared in {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F0} ms.");
     }
 
     public void Update(float seconds) => _session?.Update(seconds);
@@ -72,6 +85,8 @@ internal sealed class GameApp : IGame
         RunUnattended();
     }
 
+    public string Status() => _session?.Status() ?? "In the main menu.";
+
     public bool MayClose() => _options.Unattended || _session is null || _session.MayClose();
 
     /// <summary>After a fault, writes the running simulation to a new save. Returns what to tell the player.</summary>
@@ -83,6 +98,7 @@ internal sealed class GameApp : IGame
 
     private void Notify(string message)
     {
+        Log.Info($"Told the player: {message}");
         _notice = message;
         _noticeSeconds = Math.Clamp(message.Length / 12f, 4, 10);
     }

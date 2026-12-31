@@ -54,6 +54,13 @@ internal sealed class Session
 
     private int _startZoom = 1;
 
+    /// <summary>
+    /// For the log. The state and the number of changes let a developer repeat the run elsewhere and check
+    /// that this computer reached exactly the same result.
+    /// </summary>
+    public string Status() => $"{_experiment.Scenario.Name}, seed {World.Seed}, hour {World.Tick}, state {_driver.Simulator.StateHash():X16}, "
+        + $"{_driver.Simulator.InterventionLog.Count} changes by the player, {_experiment.Timelines.Count} timelines. {_driver.TakeTimings()}. Map: {_map.Layer}, zoom {_map.Camera.Zoom:F3}.";
+
     /// <summary>Prepares a particular view, for command-line starts and visual checks.</summary>
     public void Apply(StartOptions o)
     {

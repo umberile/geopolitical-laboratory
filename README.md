@@ -35,12 +35,17 @@ To make one Windows program that runs on a PC without .NET:
 .\dev.cmd dotnet publish src/GeoLab.Game -c Release -r win-x64 -p:PublishSingleFile=true -o artifacts/single
 ```
 
-The fonts and scenarios are inside the file. It writes its saves, logs and screenshots in the folder it
+The fonts and scenarios are inside the file. It writes its saves, log and screenshots in the folder it
 is in, and unpacks SDL3 into your temporary folder when it starts. Scenarios in a `scenarios` folder
 beside it are added to the menu.
 
 The `dev` scripts keep downloaded packages, caches and temporary files inside this folder and turn
 off .NET telemetry. Plain `dotnet` commands work too.
+
+**Reporting a problem:** send `GeopoliticalLaboratory log.txt`, which lies beside the program. It holds the
+system, processor, graphics and displays, how smoothly the game ran, and any errors. Your user name is left out,
+but the names of your saves can appear. Nothing is sent by itself. If the game crashed and you started it again,
+send the file marked `(previous)` too.
 
 | Control | Action |
 | --- | --- |

@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using GeoLab.Engine.Core;
 using System.Globalization;
 using System.Numerics;
 using GeoLab.Engine.Graphics;
@@ -126,7 +128,9 @@ internal sealed partial class Hud
 
     private void GoTo(long tick)
     {
+        long from = Lab.Tick, start = Stopwatch.GetTimestamp();
         Lab.GoTo(tick);
+        Log.Info($"Went from hour {from} to {Lab.Tick} in {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F0} ms.");
         FollowJumps();
     }
 

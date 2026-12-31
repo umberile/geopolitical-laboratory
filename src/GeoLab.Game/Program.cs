@@ -1,10 +1,19 @@
 using System.Globalization;
+using System.Reflection;
 using GeoLab.Engine.Core;
 using GeoLab.Engine.Platform;
 using GeoLab.Game;
+using GeoLab.Simulation;
 
 string home = AppContext.BaseDirectory;
-Log.Open(Path.Combine(home, "logs", "game.log"));
+string person = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), name = Environment.UserName;
+Log.Hide(person, "(user folder)");
+foreach (char slash in "\\/") Log.Hide($"{slash}{name}{slash}", $"{slash}(user){slash}");
+Log.Open("GeopoliticalLaboratory log", home, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Geopolitical Laboratory"));
+Log.Info($"Geopolitical Laboratory {Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion}, simulation {Simulator.Version}, {DateTime.Now:yyyy-MM-dd}");
+Log.Info($"Running in {home}");
+AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Error($"Stopped by a fault: {e.ExceptionObject}");
+TaskScheduler.UnobservedTaskException += (_, e) => Log.Error($"A fault in the background: {e.Exception}");
 var options = new StartOptions();
 GameApp? game = null;
 try
@@ -15,6 +24,7 @@ try
     using var window = new GameWindow("Geopolitical Laboratory", options.Width, options.Height);
     game = new GameApp(window, options, new Library(Path.Combine(home, "scenarios"), saves));
     window.Run(game);
+    Log.Close();
     return 0;
 }
 catch (Exception e)

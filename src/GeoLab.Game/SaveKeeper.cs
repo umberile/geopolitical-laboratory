@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using GeoLab.Engine.Core;
 using GeoLab.Simulation.Timelines;
 
 namespace GeoLab.Game;
@@ -82,7 +84,9 @@ internal sealed class SaveKeeper
 
     private void Write(string path)
     {
+        long start = Stopwatch.GetTimestamp();
         SaveFile.Write(path, _experiment);
+        Log.Info($"Wrote a save of {new FileInfo(path).Length / 1000:N0} KB in {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F0} ms.");
         (_safe, _safeAt) = (_experiment.Revision, path);
     }
 }

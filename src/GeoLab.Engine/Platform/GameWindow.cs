@@ -23,6 +23,8 @@ public interface IGame
     void Draw(Canvas canvas, Input input, float seconds);
     /// <summary>Asked when the player wants to close the window. Returning false keeps it open.</summary>
     bool MayClose() => true;
+    /// <summary>What the game is doing, for the log. Asked about once a minute.</summary>
+    string Status() => "";
 }
 
 /// <summary>Owns the window and the main loop.</summary>
@@ -34,6 +36,7 @@ public sealed unsafe class GameWindow : IDisposable
 
     private readonly SDL_Window* _window;
     private readonly SDL_Renderer* _renderer;
+    private readonly FrameLog _frameLog = new();
     private readonly FixedStepClock _clock = new(1.0 / UpdatesPerSecond);
     private string? _screenshotPath;
     private Action<string>? _screenshotDone;
@@ -41,6 +44,8 @@ public sealed unsafe class GameWindow : IDisposable
 
     public GameWindow(string title, int width, int height)
     {
+        SystemReport.Listen();
+        SystemReport.Machine();
         if (!SDL_Init(SDL_InitFlags.SDL_INIT_VIDEO)) throw Failure("SDL could not start");
         var (wide, high) = FitToDisplay(width, height);
         _window = SDL_CreateWindow(title, wide, high, SDL_WindowFlags.SDL_WINDOW_RESIZABLE | SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY);
@@ -52,7 +57,8 @@ public sealed unsafe class GameWindow : IDisposable
         SDL_SetRenderDrawBlendMode(_renderer, SDL_BlendMode.SDL_BLENDMODE_BLEND);
         Canvas = new Canvas(_renderer);
         MeasureWindow();
-        Log.Info($"Window {Canvas.Size.X}x{Canvas.Size.Y} at scale {Canvas.Scale}, renderer {SDL_GetRendererName(_renderer)}");
+        Log.Info($"Window {Canvas.Size.X}x{Canvas.Size.Y} at scale {Canvas.Scale}");
+        SystemReport.Drawing(_renderer);
     }
 
     public Canvas Canvas { get; }
@@ -82,11 +88,15 @@ public sealed unsafe class GameWindow : IDisposable
     public void Run(IGame game)
     {
         long last = Stopwatch.GetTimestamp();
+        double work = 0;
         while (_open)
         {
             long now = Stopwatch.GetTimestamp();
             double elapsed = Stopwatch.GetElapsedTime(last, now).TotalSeconds;
             last = now;
+            if (Frames == 1) Log.Info($"First picture after {(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds:F0} ms.");
+            if (Frames > 0 && _frameLog.Add(elapsed * 1000, work) is { } remark) Log.Warn(remark);
+            if (_frameLog.Due) Report(game);
 
             Input.BeginFrame();
             PumpEvents();
@@ -104,11 +114,20 @@ public sealed unsafe class GameWindow : IDisposable
             Canvas.Begin();
             game.Draw(Canvas, Input, (float)Math.Min(elapsed, 0.25));
             Canvas.Flush();
-            FrameTimes.Add(Stopwatch.GetElapsedTime(now).TotalMilliseconds);
+            FrameTimes.Add(work = Stopwatch.GetElapsedTime(now).TotalMilliseconds);
             if (_screenshotPath is not null) Capture();
             SDL_RenderPresent(_renderer);
             Frames++;
         }
+        Report(game);
+    }
+
+    private void Report(IGame game)
+    {
+        Log.Info(_frameLog.Take());
+        Log.Info($"Window {Canvas.Size.X:F0}x{Canvas.Size.Y:F0} at scale {Canvas.Scale:F2}. {Canvas.Triangles:N0} triangles in {Canvas.DrawCalls} calls. "
+            + $"Memory {Environment.WorkingSet / 1_000_000:N0} MB, of which {GC.GetTotalMemory(false) / 1_000_000:N0} MB in use by the game. Power: {SystemReport.Power()}.");
+        if (game.Status() is { Length: > 0 } status) Log.Info(status);
     }
 
     private void MeasureWindow()
