@@ -51,7 +51,7 @@ send the file marked `(previous)` too.
 | --- | --- |
 | Space, 1 to 4 | Pause, set speed |
 | Drag, wheel, arrows or WASD | Move and zoom the map |
-| Click | Inspect a country, region, formation, air wing, headquarters or dispatch |
+| Click | Inspect a country, region, formation, battle, air wing, headquarters or event |
 | Home | Show the whole theater |
 | Esc | Clear the selection, or open the menu |
 | R | New run with other luck, keeping earlier ones |

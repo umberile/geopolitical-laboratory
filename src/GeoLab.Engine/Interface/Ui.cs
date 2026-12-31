@@ -9,12 +9,20 @@ public sealed record Theme
 {
     public required Font Text { get; init; }
     public required Font Strong { get; init; }
-    public Color Panel { get; init; } = Color.Parse("#12191F").WithAlpha(0.95f);
-    public Color Raised { get; init; } = Color.Parse("#1D272E");
-    public Color Edge { get; init; } = Color.Parse("#34424B");
-    public Color Ink { get; init; } = Color.Parse("#E6E1D3");
-    public Color Muted { get; init; } = Color.Parse("#93A0A6");
-    public Color Accent { get; init; } = Color.Parse("#E0A83C");
+    public required Color Panel { get; init; }
+    /// <summary>Controls and chosen rows on a panel.</summary>
+    public required Color Raised { get; init; }
+    public required Color Edge { get; init; }
+    public required Color Ink { get; init; }
+    public required Color Muted { get; init; }
+    public required Color Accent { get; init; }
+    /// <summary>Text on the accent colour.</summary>
+    public required Color OnAccent { get; init; }
+    /// <summary>The shadow under panels, and what dims the screen behind a dialog.</summary>
+    public required Color Shade { get; init; }
+    /// <summary>How round the corners of panels and of controls are.</summary>
+    public float PanelRadius { get; init; } = 12;
+    public float ControlRadius { get; init; } = 7;
 }
 
 /// <summary>
@@ -24,7 +32,7 @@ public sealed record Theme
 /// </summary>
 public sealed class Ui(Theme theme)
 {
-    private readonly Dictionary<string, float> _scroll = [];
+    private readonly Dictionary<string, float> _scroll = [], _heights = [];
     private readonly List<Rect> _panels = [];
     private readonly Stack<Rect> _views = [];
     private Canvas _canvas = null!;
@@ -69,8 +77,7 @@ public sealed class Ui(Theme theme)
         float x = Math.Min(_input.Mouse.X + 14, _canvas.Size.X - width - 6), y = _input.Mouse.Y + 18;
         if (y + height > _canvas.Size.Y - 6) y = _input.Mouse.Y - height - 8;
         var box = new Rect(x, y, width, height);
-        _canvas.FillRect(box, Theme.Raised);
-        _canvas.StrokeRect(box, Theme.Edge);
+        Card(box, Theme.Raised, 9);
         for (int i = 0; i < lines.Count; i++) _canvas.Text(Theme.Text, lines[i], new(x + 10, y + 6 + i * line), size, Theme.Ink);
     }
 
@@ -80,8 +87,32 @@ public sealed class Ui(Theme theme)
     public void Panel(Rect r)
     {
         _panels.Add(r);
-        _canvas.FillRect(r, Theme.Panel);
-        _canvas.StrokeRect(r, Theme.Edge);
+        _canvas.Shadow(r, Theme.PanelRadius, 14, Theme.Shade);
+        _canvas.Glass(r, Theme.PanelRadius, Theme.Panel);
+        _canvas.StrokeRound(r, Theme.PanelRadius, Theme.Ink.WithAlpha(0.16f));
+    }
+
+    /// <summary>A floating sheet with round corners, a soft shadow and a faint bright rim.</summary>
+    public void Card(Rect r, Color color, float radius)
+    {
+        _canvas.Shadow(r, radius, 14, Theme.Shade);
+        _canvas.FillRound(r, radius, color);
+        _canvas.StrokeRound(r, radius, Theme.Ink.WithAlpha(0.13f));
+    }
+
+    /// <summary>A sunken track that joins neighbouring buttons into one control.</summary>
+    public void Group(Rect r) => _canvas.FillRound(r, Theme.ControlRadius + 2, Theme.Shade);
+
+    /// <summary>The ground of a row in a list: chosen, under the pointer, or as given.</summary>
+    public void RowGround(Rect r, bool chosen = false, float rest = 0)
+    {
+        if (chosen)
+        {
+            _canvas.FillRound(r, Theme.ControlRadius, Theme.Raised.Mix(Theme.Accent, 0.08f));
+            _canvas.StrokeRound(r, Theme.ControlRadius, Theme.Accent.WithAlpha(0.8f));
+        }
+        else if (Hovers(r)) _canvas.FillRound(r, Theme.ControlRadius, Theme.Raised);
+        else if (rest > 0) _canvas.FillRound(r, Theme.ControlRadius, Theme.Raised.WithAlpha(rest));
     }
 
     public bool Hovers(Rect r) =>
@@ -94,13 +125,17 @@ public sealed class Ui(Theme theme)
         if (Hovers(r)) _tooltip = text;
     }
 
-    public bool Button(Rect r, string label, bool active = false, string? tooltip = null, float size = 15)
+    /// <summary>A tooltip for whatever is under the pointer, unless a control has one.</summary>
+    public void Hint(string text) => _tooltip = text;
+
+    /// <param name="grouped">Part of a <see cref="Group"/>, so it has no ground of its own at rest.</param>
+    public bool Button(Rect r, string label, bool active = false, string? tooltip = null, float size = 15, bool grouped = false)
     {
         bool hover = Hovers(r);
-        if (active) _canvas.FillRect(r, Theme.Accent);
-        else if (hover) _canvas.FillRect(r, Theme.Edge);
-        else _canvas.FillRect(r, Theme.Raised);
-        var ink = active ? Theme.Panel.WithAlpha(1) : Theme.Ink;
+        if (active) _canvas.FillRound(r, Theme.ControlRadius, hover ? Theme.Accent.Mix(Theme.Ink, 0.25f) : Theme.Accent);
+        else if (hover) _canvas.FillRound(r, Theme.ControlRadius, Theme.Edge);
+        else if (!grouped) _canvas.FillRound(r, Theme.ControlRadius, Theme.Raised);
+        var ink = active ? Theme.OnAccent : grouped && !hover ? Theme.Muted : Theme.Ink;
         var font = active ? Theme.Strong : Theme.Text;
         _canvas.Text(font, label, new(r.Center.X, r.Center.Y - font.LineHeight(size) / 2), size, ink, Align.Center);
         if (tooltip is not null) Tooltip(r, tooltip);
@@ -121,8 +156,9 @@ public sealed class Ui(Theme theme)
     /// <summary>A horizontal bar showing a share of a whole, from 0 to 1.</summary>
     public void Meter(Rect r, float share, Color color)
     {
-        _canvas.FillRect(r, Theme.Raised);
-        _canvas.FillRect(r with { Width = r.Width * Math.Clamp(share, 0, 1) }, color);
+        float radius = r.Height / 2, width = r.Width * Math.Clamp(share, 0, 1);
+        _canvas.FillRound(r, radius, Theme.Ink.WithAlpha(0.13f));
+        if (width > 0.5f) _canvas.FillRound(r with { Width = Math.Max(width, r.Height) }, radius, color);
     }
 
     /// <summary>
@@ -149,8 +185,15 @@ public sealed class Ui(Theme theme)
         if (active || done) share = _draft;
         Meter(r, share, color);
         float x = r.X + r.Width * Math.Clamp(share, 0, 1);
-        _canvas.FillRect(new Rect(x - 2, r.Y - 4, 4, r.Height + 8), active || Hovers(grip) ? Theme.Accent : Theme.Ink);
+        Knob(new(x, r.Center.Y), active || Hovers(grip));
         return done;
+    }
+
+    /// <summary>The round handle of something that can be dragged along a line.</summary>
+    public void Knob(Vector2 at, bool lively)
+    {
+        _canvas.FillEllipse(at + new Vector2(0, 1), 8.5f, 8.5f, Theme.Shade);
+        _canvas.FillEllipse(at, 7, 7, lively ? Theme.Accent : Theme.Ink);
     }
 
     /// <summary>
@@ -185,8 +228,8 @@ public sealed class Ui(Theme theme)
             if (_input.Pressed(Key.Escape)) text = _original;
             if (entered || _input.Pressed(Key.Escape)) _focus = null;
         }
-        _canvas.FillRect(r, Theme.Raised);
-        _canvas.StrokeRect(r, focused ? Theme.Accent : Theme.Edge);
+        _canvas.FillRound(r, Theme.ControlRadius, Theme.Shade);
+        _canvas.StrokeRound(r, Theme.ControlRadius, focused ? Theme.Accent : Theme.Edge, focused ? 1.5f : 1);
         float y = r.Center.Y - Theme.Text.LineHeight(size) / 2;
         _canvas.PushClip(r.Inset(6, 0));
         float width = Theme.Text.Measure(text, size);
@@ -203,6 +246,7 @@ public sealed class Ui(Theme theme)
     public void Reset()
     {
         _scroll.Clear();
+        _heights.Clear();
         _focus = _dragging = _dropped = null;
     }
 
@@ -210,7 +254,7 @@ public sealed class Ui(Theme theme)
     public void Dim()
     {
         var all = new Rect(0, 0, _canvas.Size.X, _canvas.Size.Y);
-        _canvas.FillRect(all, Color.Black.WithAlpha(0.55f));
+        _canvas.FillRect(all, Theme.Shade.WithAlpha(0.6f));
         _panels.Add(all);
     }
 
@@ -240,13 +284,22 @@ public sealed class Ui(Theme theme)
             if (!Enabled && _dragging == id) _dragging = null;
             if (_dragging == id) offset = (_input.Mouse.Y - view.Y - length / 2) / (view.Height - length) * limit;
             offset = Math.Clamp(offset, 0, limit);
-            _canvas.FillRect(new Rect(track.X + 1, view.Y + offset / limit * (view.Height - length), 3, length), Theme.Edge.Mix(Theme.Muted, 0.4f));
+            _canvas.FillRound(new Rect(track.X, view.Y + offset / limit * (view.Height - length), 4, length), 2, Theme.Muted.WithAlpha(0.45f));
         }
-        _scroll[id] = Math.Clamp(offset, 0, limit);
+        _scroll[id] = offset = Math.Clamp(offset, 0, limit);
+        _heights[id] = contentHeight;
+        // Where there is more to see, the list fades out instead of being cut.
+        const float fade = 26;
+        var strip = new Rect(view.X, view.Y, view.Width - 6, fade);
+        if (offset > 1) _canvas.GlassFade(strip, Theme.Panel, upward: false);
+        if (limit - offset > 1) _canvas.GlassFade(strip with { Y = view.Bottom - fade }, Theme.Panel, upward: true);
         _canvas.PopClip();
     }
 
     public void ResetScroll(string id) => _scroll.Remove(id);
+
+    /// <summary>How high the content of a scrolling area was when it was last drawn, so that a panel can be made to fit.</summary>
+    public float ContentHeight(string id) => _heights.GetValueOrDefault(id, float.MaxValue);
 
     /// <summary>Keeps scrolled content still when something is inserted above it.</summary>
     public void ShiftScroll(string id, float by)

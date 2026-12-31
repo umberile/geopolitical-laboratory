@@ -9,6 +9,7 @@ public readonly record struct Rect(float X, float Y, float Width, float Height)
     public Vector2 Center => new(X + Width / 2, Y + Height / 2);
     public bool Contains(Vector2 p) => p.X >= X && p.X < Right && p.Y >= Y && p.Y < Bottom;
     public Rect Inset(float by) => Inset(by, by);
+    public Rect Moved(Vector2 by) => this with { X = X + by.X, Y = Y + by.Y };
     public Rect Inset(float x, float y) => new(X + x, Y + y, Math.Max(0, Width - 2 * x), Math.Max(0, Height - 2 * y));
     public Rect Intersect(Rect o)
     {

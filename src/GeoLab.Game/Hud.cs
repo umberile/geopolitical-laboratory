@@ -9,25 +9,39 @@ using GeoLab.Simulation.Timelines;
 
 namespace GeoLab.Game;
 
-/// <summary>The command panels around the map: clock and layers, dispatches, timelines, and the inspector.</summary>
+/// <summary>The panels around the map: clock and layers, events, timelines, and the inspector.</summary>
 internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, Action<string> notify)
 {
-    private const float TopHeight = 52, LeftWidth = 316, RightWidth = 348, Gap = 10, Pad = 14, StripHeight = 74;
+    private const float TopHeight = 52, LeftWidth = 316, Gap = 10, Pad = 14, StripHeight = 74, ClosedHeight = 52;
     private const float Body = 15, Small = 13;
 
     private readonly World w = driver.Simulator.World;
     private readonly Theme _t = ui.Theme;
-    private readonly Color[] _countries = driver.Simulator.World.Countries.Select(c => Color.Parse(c.Def.Color).Mix(Color.White, 0.15f)).ToArray();
+    /// <summary>As on the map. Dots have a pale rim like the shields there, so even dark ones stand out.</summary>
+    private readonly Color[] _countries = driver.Simulator.World.Countries.Select(c => Color.Parse(c.Def.Color)).ToArray();
+    private readonly Color[] _bars = driver.Simulator.World.Countries.Select(c => Look.MarkOnPanel(Color.Parse(c.Def.Color))).ToArray();
+    private readonly Color[] _names = driver.Simulator.World.Countries.Select(c => Look.TextOnPanel(Color.Parse(c.Def.Color))).ToArray();
+    /// <summary>The same colours as they are on the map, for the tokens of armies.</summary>
+    private readonly Color[] _mapColors = driver.Simulator.World.Countries.Select(c => Color.Parse(c.Def.Color)).ToArray();
     private readonly Dictionary<string, List<string>> _headlines = new(StringComparer.Ordinal);
     private int _minimumImportance = 2, _seen = driver.Simulator.World.Events.All.Count;
     private bool _showTimelines;
+    /// <summary>Whether the events or timelines are open. In a small window they start closed, to leave room for the map.</summary>
+    private bool? _leftOpen;
     private Canvas _c = null!;
 
     public Selection Selected { get; private set; } = Selection.None;
 
+    private static bool Cramped(Vector2 size) => size.X < 1200;
+    private static float RightWidth(Vector2 size) => Cramped(size) ? 292 : 348;
+
     /// <summary>The space between the panels, where the map should be framed.</summary>
-    public static Rect MapArea(Vector2 size) =>
-        new(LeftWidth + Gap * 2, TopHeight + Gap * 2, size.X - LeftWidth - RightWidth - Gap * 4, size.Y - TopHeight - StripHeight - Gap * 4);
+    public static Rect MapArea(Vector2 size)
+    {
+        // In a small window the events only cover the map while they are open.
+        float left = Cramped(size) ? Gap : LeftWidth + Gap * 2;
+        return new(left, TopHeight + Gap * 2, size.X - left - RightWidth(size) - Gap * 2, size.Y - TopHeight - StripHeight - Gap * 4);
+    }
 
     /// <summary>True on the frame the player asked for the in-game menu.</summary>
     public bool MenuWanted { get; private set; }
@@ -56,40 +70,60 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         float height = canvas.Size.Y - TopHeight - Gap * 3;
         DrawTop(new Rect(Gap, Gap, canvas.Size.X - Gap * 2, TopHeight));
         var left = new Rect(Gap, TopHeight + Gap * 2, LeftWidth, height);
-        if (_showTimelines) DrawTimelines(left);
-        else DrawDispatches(left);
-        DrawStrip(new Rect(LeftWidth + Gap * 2, canvas.Size.Y - StripHeight - Gap, canvas.Size.X - LeftWidth - RightWidth - Gap * 4, StripHeight));
-        DrawInspector(new Rect(canvas.Size.X - RightWidth - Gap, TopHeight + Gap * 2, RightWidth, height));
+        var area = FreeArea;
+        DrawStrip(new Rect(area.X, canvas.Size.Y - StripHeight - Gap, area.Width, StripHeight));
+        if (!LeftOpen)
+        {
+            left = left with { Height = ClosedHeight }; // As wide as when it is open, so the tabs stay where they are.
+            ui.Panel(left);
+            DrawTabs(left);
+        }
+        else if (_showTimelines) DrawTimelines(Fitted(left, "timelines", 58));
+        else DrawEvents(Fitted(left, "events", 90));
+        float width = RightWidth(canvas.Size);
+        DrawInspector(Fitted(new Rect(canvas.Size.X - width - Gap, TopHeight + Gap * 2, width, height), "inspector", 20));
     }
+
+    /// <summary>What the panels leave free just now.</summary>
+    private Rect FreeArea
+    {
+        get
+        {
+            var area = MapArea(_c.Size);
+            float left = LeftOpen ? LeftWidth + Gap * 2 : area.X;
+            return area with { X = left, Width = area.Right - left };
+        }
+    }
+
+    private bool LeftOpen => _leftOpen ?? !Cramped(_c.Size);
+
+    /// <summary>A panel no higher than what is in it needs.</summary>
+    private Rect Fitted(Rect most, string id, float around) => most with { Height = Math.Min(most.Height, ui.ContentHeight(id) + around) };
 
     // ---- Clock and layers -------------------------------------------------------------------
 
     private void DrawTop(Rect r)
     {
-        ui.Panel(r);
-        float y = r.Y + 10;
-        if (ui.Button(new Rect(r.X + 10, y, 60, 32), "Menu", tooltip: "Save, open or leave (Esc)")) MenuWanted = true;
-        _c.Text(_t.Strong, _t.Strong.Truncate(w.Scenario.Name, 18, r.Center.X - 210 - r.X - 94), new(r.X + 82, y - 3), 18, _t.Ink);
-        string banner = w.Scenario.Presentation.Banner;
-        _c.Text(_t.Text, _t.Text.Truncate(banner, 11, r.Center.X - 210 - r.X - 94 - banner.Length * 0.8f), new(r.X + 82, y + 19), 11, _t.Accent, tracking: 0.8f);
+        var layers = Enum.GetValues<MapLayer>().Where(l => l != MapLayer.Relations || w.HasPolitics).ToArray();
+        bool small = Cramped(_c.Size);
+        float padding = small ? 14 : 20, size = small ? 14 : Body;
+        float Width(MapLayer layer) => _t.Strong.Measure(layer.ToString(), size) + padding;
+        float choices = layers.Sum(Width) + 20;
+        var right = new Rect(r.Right - choices, r.Y, choices, r.Height);
+        string date = w.Now.ToDisplay();
+        float clock = Math.Max(150, _t.Strong.Measure(date, 20) + 8), controls = 108 + SimulationDriver.SpeedCount * SpeedWidth + clock;
+        // The clock stands over the middle of the map, or as near as the other two cards allow.
+        float least = r.X + (small ? 262 : 220) + Gap;
+        float middle = Math.Clamp(MapArea(_c.Size).Center.X - controls / 2, least, Math.Max(least, right.X - Gap - controls));
+        var left = new Rect(r.X, r.Y, Math.Min(LeftWidth, middle - Gap - r.X), r.Height);
+        DrawScenario(left);
+        DrawClock(new Rect(middle, r.Y, Math.Min(controls, right.X - Gap - middle), r.Height), date);
 
-        float x = r.Center.X - 210;
-        if (ui.Button(new Rect(x, y, 74, 32), driver.Paused ? "Run" : "Pause", active: driver.Paused, tooltip: "Space")) driver.Paused = !driver.Paused;
-        x += 80;
-        for (int i = 1; i <= SimulationDriver.SpeedCount; i++, x += 32)
+        ui.Panel(right);
+        ui.Group(right.Inset(7, 8));
+        float x = right.X + 10;
+        foreach (var layer in layers)
         {
-            if (ui.Button(new Rect(x, y, 29, 32), i.ToString(), !driver.Paused && driver.Speed == i, $"{SimulationDriver.Describe(i)} (key {i})")) driver.SetSpeed(i);
-        }
-        x += 14;
-        _c.Text(_t.Strong, w.Now.ToDisplay().ToUpperInvariant(), new(x, y - 4), 20, _t.Ink);
-        float clock = x;
-
-        x = r.Right - Pad;
-        foreach (var layer in Enum.GetValues<MapLayer>().Reverse())
-        {
-            if (layer == MapLayer.Relations && !w.HasPolitics) continue;
-            float width = _t.Strong.Measure(layer.ToString(), Body) + (r.Width < 1200 ? 10 : 22);
-            x -= width;
             string tip = layer switch
             {
                 MapLayer.Control => "Who holds each region",
@@ -98,98 +132,157 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
                 MapLayer.Relations => "One country's allies, and how tense it is with the others",
                 _ => "What one country believes about its enemies",
             };
-            if (ui.Button(new Rect(x, y, width, 32), layer.ToString(), map.Layer == layer, tip)) map.Layer = layer;
-            x -= 4;
+            if (ui.Button(new Rect(x, right.Y + 11, Width(layer), 30), layer.ToString(), map.Layer == layer, tip, size, grouped: true)) map.Layer = layer;
+            x += Width(layer);
         }
-        string time = $"{w.Now.Hour:00}:00   Day {w.Tick / 24 + 1}", full = $"{time}   Seed {w.Seed}";
-        float room = x - clock - 6;
-        // Part of a seed is worse than none, because it looks like a whole one.
-        _c.Text(_t.Text, _t.Text.Measure(full, Small) <= room ? full : time, new(clock, y + 18), Small, _t.Muted);
-        ui.Tooltip(new Rect(clock, y - 2, room, 38), $"Day {w.Tick / 24 + 1} of this simulation. Seed {w.Seed}");
 
-        if (map.Layer is MapLayer.Supply or MapLayer.Intelligence or MapLayer.Relations) DrawPerspective(r);
+        float below = r.Bottom + Gap + (LeftOpen ? 0 : ClosedHeight + Gap);
+        if (map.Layer is MapLayer.Supply or MapLayer.Intelligence or MapLayer.Relations) below = DrawPerspective(below);
+        DrawLegend(below);
     }
 
-    private void DrawPerspective(Rect top)
+    private void DrawScenario(Rect r)
     {
-        var area = MapArea(_c.Size);
-        // As many rows as it takes to keep the country codes readable.
-        int inRow = Math.Clamp((int)((area.Width - 90) / 36), 1, w.Countries.Length), rows = (w.Countries.Length + inRow - 1) / inRow;
-        inRow = (w.Countries.Length + rows - 1) / rows;
-        float chip = Math.Clamp((area.Width - 90) / inRow - 4, 32, 58);
-        float width = inRow * (chip + 4) + 90;
-        var r = new Rect(area.Center.X - width / 2, top.Bottom + Gap, width, 8 + rows * 30);
         ui.Panel(r);
-        _c.Text(_t.Text, "As seen by", new(r.X + 12, r.Y + 10), Small, _t.Muted);
+        if (ui.Button(new Rect(r.X + 10, r.Y + 10, 58, 32), "Menu", tooltip: "Save, open or leave (Esc)")) MenuWanted = true;
+        float x = r.X + 80, room = r.Right - x - 10;
+        string banner = w.Scenario.Presentation.Banner;
+        _c.Text(_t.Strong, _t.Strong.Truncate(w.Scenario.Name, 17, room), new(x, r.Y + 6), 17, _t.Ink);
+        _c.Text(_t.Text, _t.Text.Truncate(banner, Small, room), new(x, r.Y + 27), Small, _t.Muted);
+        ui.Tooltip(new Rect(x, r.Y + 6, room, 40), $"{w.Scenario.Name}. {banner}");
+    }
+
+    private float SpeedWidth => Cramped(_c.Size) ? 25 : 31;
+
+    private void DrawClock(Rect r, string date)
+    {
+        ui.Panel(r);
+        float x = r.X + 10, y = r.Y + 10;
+        if (ui.Button(new Rect(x, y, 68, 32), driver.Paused ? "Run" : "Pause", active: driver.Paused, tooltip: "Space")) driver.Paused = !driver.Paused;
+        x += 76;
+        ui.Group(new Rect(x, y - 2, SimulationDriver.SpeedCount * SpeedWidth + 4, 36));
+        for (int i = 1; i <= SimulationDriver.SpeedCount; i++)
+        {
+            if (ui.Button(new Rect(x + 2 + (i - 1) * SpeedWidth, y, SpeedWidth, 32), i.ToString(), !driver.Paused && driver.Speed == i, $"{SimulationDriver.Describe(i)} (key {i})", grouped: true)) driver.SetSpeed(i);
+        }
+        x += SimulationDriver.SpeedCount * SpeedWidth + 16;
+        float room = r.Right - x - 6;
+        _c.Text(_t.Strong, date, new(x, r.Y + 4), 20, _t.Ink);
+        string time = $"{w.Now.Hour:00}:00   Day {w.Tick / 24 + 1}", full = $"{time}   Seed {w.Seed}";
+        // Part of a seed is worse than none, because it looks like a whole one.
+        _c.Text(_t.Text, _t.Text.Measure(full, Small) <= room ? full : time, new(x, r.Y + 28), Small, _t.Muted);
+        ui.Tooltip(new Rect(x, r.Y + 6, room, 40), $"Day {w.Tick / 24 + 1} of this simulation. Seed {w.Seed}");
+    }
+
+    /// <summary>Whose eyes the layer is seen through. Returns where the next card can go.</summary>
+    private float DrawPerspective(float top)
+    {
+        var area = FreeArea;
+        // As many rows as it takes to keep the country codes readable.
+        int inRow = Math.Clamp((int)((area.Width - 104) / 38), 1, w.Countries.Length), rows = (w.Countries.Length + inRow - 1) / inRow;
+        inRow = (w.Countries.Length + rows - 1) / rows;
+        float chip = Math.Clamp((area.Width - 104) / inRow - 4, 34, 58);
+        float width = inRow * (chip + 4) + 100;
+        var r = new Rect(area.Center.X - width / 2, top, width, 12 + rows * 32);
+        ui.Panel(r);
+        _c.Text(_t.Text, "As seen by", new(r.X + 14, r.Y + 12), Small, _t.Muted);
         foreach (var country in w.Countries)
         {
-            var b = new Rect(r.X + 80 + country.Index % inRow * (chip + 4), r.Y + 6 + country.Index / inRow * 30, chip, 26);
-            if (ui.Button(b, country.Def.Code, map.Perspective == country.Index, country.Name, Small)) map.Perspective = country.Index;
-            _c.FillRect(new Rect(b.X, b.Bottom - 3, b.Width, 3), _countries[country.Index]);
+            var b = new Rect(r.X + 90 + country.Index % inRow * (chip + 4), r.Y + 8 + country.Index / inRow * 32, chip, 28);
+            bool chosen = map.Perspective == country.Index;
+            if (ui.Button(b with { Height = 25 }, country.Def.Code, chosen, country.Name, Small, grouped: !chosen)) map.Perspective = country.Index;
+            _c.FillRound(new Rect(b.X + 6, b.Bottom - 2, b.Width - 12, 3), 1.5f, _bars[country.Index]);
         }
-        if (map.Layer != MapLayer.Relations) return;
-        var legend = map.RelationLegend;
-        float wide = 16 + legend.Sum(l => _t.Text.Measure(l.Label, Small) + 32);
-        var key = new Rect(area.Center.X - wide / 2, r.Bottom + 4, wide, 26);
-        ui.Panel(key);
-        float x = key.X + 12;
-        foreach (var (label, color) in legend)
+        return r.Bottom + 6;
+    }
+
+    private void DrawLegend(float top)
+    {
+        var legend = map.Legend;
+        if (legend.Length == 0) return;
+        float room = FreeArea.Width - 14, wide = 0;
+        // As many lines as it takes.
+        var places = new List<Vector2>();
+        var next = new Vector2(14, 0);
+        foreach (var (label, _) in legend)
         {
-            _c.FillRect(new Rect(x, key.Y + 7, 12, 12), color);
-            _c.Text(_t.Text, label, new(x + 18, key.Y + 5), Small, _t.Ink);
-            x += _t.Text.Measure(label, Small) + 32;
+            float width = _t.Text.Measure(label, Small) + 30;
+            if (next.X > 14 && next.X + width > room) next = new Vector2(14, next.Y + 22);
+            places.Add(next);
+            next.X += width;
+            wide = Math.Max(wide, next.X);
+        }
+        var key = new Rect(FreeArea.Center.X - wide / 2, top, wide, 30 + next.Y);
+        ui.Panel(key);
+        for (int i = 0; i < legend.Length; i++)
+        {
+            var at = new Vector2(key.X, key.Y) + places[i];
+            var (label, color) = legend[i];
+            if (color == Look.Self) _c.StrokeEllipse(at + new Vector2(4, 15), 4.5f, 4.5f, color, 2);
+            else Dot(at + new Vector2(4, 15), color, 5);
+            _c.Text(_t.Text, label, at + new Vector2(14, 7), Small, _t.Ink);
         }
     }
 
-    // ---- Dispatches -------------------------------------------------------------------------
+    /// <summary>A round mark in a country's colour.</summary>
+    private void Dot(Vector2 at, Color color, float radius = 4)
+    {
+        _c.FillEllipse(at, radius + 1.2f, radius + 1.2f, Look.MapHalo);
+        _c.FillEllipse(at, radius, radius, color);
+    }
 
-    private void DrawDispatches(Rect r)
+    // ---- Events -----------------------------------------------------------------------------
+
+    private void DrawEvents(Rect r)
     {
         ui.Panel(r);
         DrawTabs(r);
-        float x = r.Right - Pad;
-        foreach (var (label, level, tip) in new[]
+        var filters = new[]
                  {
                      ("All", 1, "Every recorded event"), ("Notable", 2, "Battles, captures and encirclements"), ("Major", 3, "National decisions and lost formations"),
-                 }.Reverse())
+                 };
+        float x = r.X + Pad + 8;
+        _c.Text(_t.Text, "Show", new(x, r.Y + 53), Small, _t.Muted);
+        x += _t.Text.Measure("Show", Small) + 8;
+        foreach (var (label, level, tip) in filters)
         {
-            float width = _t.Strong.Measure(label, Small) + 14;
-            x -= width;
-            if (ui.Button(new Rect(x, r.Y + 47, width, 22), label, _minimumImportance == level, tip, Small))
+            float width = _t.Strong.Measure(label, Small) + 16;
+            if (ui.Button(new Rect(x, r.Y + 50, width, 23), label, _minimumImportance == level, tip, Small, grouped: true))
             {
                 _minimumImportance = level;
-                ui.ResetScroll("dispatches");
+                ui.ResetScroll("events");
             }
-            x -= 3;
+            x += width + 2;
         }
 
-        var view = new Rect(r.X + 1, r.Y + 76, r.Width - 4, r.Height - 78);
-        const float line = 18;
+        var view = new Rect(r.X + 1, r.Y + 80, r.Width - 5, r.Height - 88);
+        const float line = 19;
         var events = w.Events.All;
         // Text is wrapped once per headline. Doing it every frame would grow slower as history does.
         List<string> Lines(int i) => _headlines.TryGetValue(events[i].Headline, out var known) ? known
-            : _headlines[events[i].Headline] = _t.Text.Wrap(events[i].Headline, Body, view.Width - 40);
-        float Height(int i) => Lines(i).Count * line + 26;
-        for (; _seen < events.Count; _seen++) if (events[_seen].Importance >= _minimumImportance) ui.ShiftScroll("dispatches", Height(_seen));
-        float top = ui.BeginScroll("dispatches", view), y = top;
+            : _headlines[events[i].Headline] = _t.Text.Wrap(events[i].Headline, Body, view.Width - 48);
+        float Height(int i) => Lines(i).Count * line + 29;
+        for (; _seen < events.Count; _seen++) if (events[_seen].Importance >= _minimumImportance) ui.ShiftScroll("events", Height(_seen));
+        float top = ui.BeginScroll("events", view), y = top;
         for (int i = events.Count - 1; i >= 0; i--)
         {
             var e = events[i];
             if (e.Importance < _minimumImportance) continue;
             var lines = Lines(i);
-            var row = new Rect(view.X, y, view.Width - 6, Height(i));
-            y += row.Height;
+            var row = new Rect(view.X + 8, y, view.Width - 16, Height(i) - 2);
+            y += Height(i);
             if (row.Bottom < view.Y || row.Y > view.Bottom) continue;
 
             bool chosen = Selected.Is(SelectionKind.Event, e.Id);
-            if (chosen || ui.Hovers(row)) _c.FillRect(row, chosen ? _t.Raised.Mix(_t.Accent, 0.16f) : _t.Raised);
-            if (e.Countries.Count > 0) _c.FillRect(new Rect(row.X + 10, row.Y + 7, 3, row.Height - 13), _countries[e.Countries[0]]);
-            _c.Text(_t.Text, Stamp(e.Tick), new(row.X + 22, row.Y + 3), 12, _t.Muted);
+            ui.RowGround(row, chosen);
+            if (e.Countries.Count > 0) Dot(new(row.X + 12, row.Y + 13), _countries[e.Countries[0]]);
+            _c.Text(_t.Text, Stamp(e.Tick), new(row.X + 24, row.Y + 5), 12, _t.Muted);
             var font = e.Importance == 3 ? _t.Strong : _t.Text;
-            for (int k = 0; k < lines.Count; k++) _c.Text(font, lines[k], new(row.X + 22, row.Y + 18 + k * line), Body, _t.Ink);
+            for (int k = 0; k < lines.Count; k++) _c.Text(font, lines[k], new(row.X + 24, row.Y + 20 + k * line), Body, _t.Ink);
             if (ui.Clicks(row)) Select(new Selection(SelectionKind.Event, e.Id), center: true);
         }
-        ui.EndScroll("dispatches", y - top + 8);
+        if (y == top) _c.Text(_t.Text, "Nothing to report yet", new(view.X + 32, y + 6), Body, _t.Muted);
+        ui.EndScroll("events", Math.Max(34, y - top) + 14);
     }
 
     /// <summary>Names the year only once the run has crossed into another one.</summary>
@@ -208,7 +301,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
     private void DrawInspector(Rect r)
     {
         ui.Panel(r);
-        var view = new Rect(r.X + 1, r.Y + 8, r.Width - 4, r.Height - 12);
+        var view = new Rect(r.X + 1, r.Y + 10, r.Width - 5, r.Height - 20);
         float top = ui.BeginScroll("inspector", view);
         _x = view.X + Pad - 1;
         _y = top;
@@ -224,12 +317,12 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
             case SelectionKind.Event: ShowEvent(w.Events.All[Selected.Index]); break;
             default: ShowOverview(); break;
         }
-        ui.EndScroll("inspector", _y - top + 10);
+        ui.EndScroll("inspector", _y - top + 14);
     }
 
     private void ShowOverview()
     {
-        Title("Situation", null);
+        Title("The world now", null);
         ShowWarsAndCrises();
         if (w.Wars.Count + w.Crises.Count == 0) Paragraph(w.Scenario.Description, _t.Muted);
         Space(6);
@@ -238,13 +331,13 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
             bool fights = w.IsAtWar(c.Index);
             float high = fights ? 66 : 50;
             var row = new Rect(_x - 6, _y, _width + 12, high);
-            if (ui.Hovers(row)) _c.FillRect(row, _t.Raised);
-            _c.FillRect(new Rect(_x, _y + 8, 3, high - 16), _countries[c.Index]);
-            _c.Text(_t.Strong, c.Name, new(_x + 12, _y + 5), 17, _t.Ink);
+            ui.RowGround(row);
+            Dot(new(_x + 6, _y + 16), _countries[c.Index], 5);
+            _c.Text(_t.Strong, c.Name, new(_x + 20, _y + 5), 16, _t.Ink);
             _c.Text(_t.Text, StanceName(c), new(_x + _width, _y + 7), Small, _t.Muted, Align.Right);
             int regions = w.Regions.Count(r => r.Controller == c.Index), formations = w.Formations.Count(f => f.Country == c.Index && !f.Destroyed);
-            _c.Text(_t.Text, $"{Count(regions, "region")}, {Count(formations, "formation")}, {c.Casualties:N0} lost", new(_x + 12, _y + 27), Small, _t.Muted);
-            if (fights) ui.Meter(new Rect(_x + 12, _y + 51, _width - 12, 4), c.WarSupport / 10_000f, _countries[c.Index]);
+            _c.Text(_t.Text, $"{Count(regions, "region")}, {Count(formations, "formation")}, {c.Casualties:N0} lost", new(_x + 20, _y + 27), Small, _t.Muted);
+            if (fights) ui.Meter(new Rect(_x + 20, _y + 51, _width - 20, 4), c.WarSupport / 10_000f, _bars[c.Index]);
             if (fights) ui.Tooltip(row, $"War support {Fx.Percent(c.WarSupport)}. {c.StanceReason}");
             if (ui.Clicks(row)) Select(new Selection(SelectionKind.Country, c.Index));
             _y += high + 2;
@@ -253,7 +346,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         foreach (var (key, what) in new[]
                  {
                      ("Space, 1 to 4", "Pause, set speed"), ("Drag, wheel", "Move and zoom the map"), ("Arrows or WASD", "Move the map"),
-                     ("Home", "Show the whole theater"), ("Esc", "Clear selection, open the menu"), ("R", "New run with other luck"), ("F5", "Save"), ("F3", "Performance details"),
+                     ("Home", "Show the whole map"), ("Esc", "Clear selection, open the menu"), ("R", "New run with other luck"), ("F5", "Save"), ("F3", "Performance details"),
                      ("F11, F12", "Full screen, screenshot"),
                  }) Row(key, what);
     }
@@ -407,7 +500,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
         if (e.Causes.Count > 0) Heading("Why it happened");
         foreach (var cause in e.Causes)
         {
-            _c.Text(_t.Strong, cause.Factor, new(_x, _y), Body, _t.Accent);
+            _c.Text(_t.Strong, cause.Factor, new(_x, _y), Body, _t.Ink);
             _y += 19;
             Paragraph(cause.Detail, _t.Ink);
             Space(4);
@@ -436,30 +529,31 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
 
     private void Title(string text, Color? stripe, string? subtitle = null)
     {
-        var lines = _t.Strong.Wrap(text, 21, _width - 34);
+        float indent = stripe is null ? 0 : 20;
+        var lines = _t.Strong.Wrap(text, 21, _width - 34 - indent);
         float start = _y;
+        if (stripe is { } color) Dot(new(_x + 6, _y + 15), color, 6);
         foreach (string line in lines)
         {
-            _c.Text(_t.Strong, line, new(_x, _y), 21, _t.Ink);
+            _c.Text(_t.Strong, line, new(_x + indent, _y), 21, _t.Ink);
             _y += 26;
         }
         if (Selected.Kind != SelectionKind.None && ui.Button(new Rect(_x + _width - 26, start, 26, 26), "×", tooltip: "Back to the overview (Esc)", size: 18)) Select(Selection.None);
-        if (stripe is { } color) _c.FillRect(new Rect(_x, _y + 2, 44, 3), color);
-        _y += stripe is null ? 2 : 10;
+        _y += 2;
         if (subtitle is not null)
         {
-            _c.Text(_t.Text, subtitle, new(_x, _y), Body, _t.Muted);
-            _y += 24;
+            _c.Text(_t.Text, subtitle, new(_x + indent, _y), Body, _t.Muted);
+            _y += 28;
         }
     }
 
     private void Heading(string text)
     {
-        _y += 12;
-        _c.Text(_t.Strong, text, new(_x, _y), 16, _t.Ink);
-        _y += 22;
-        _c.FillRect(new Rect(_x, _y, _width, 1), _t.Edge);
-        _y += 7;
+        _y += 14;
+        _c.FillRect(new Rect(_x, _y, _width, 1), _t.Edge.WithAlpha(0.7f));
+        _y += 11;
+        _c.Text(_t.Strong, text, new(_x, _y), 16, _t.Accent);
+        _y += 25;
     }
 
     private void Paragraph(string text, Color color)
@@ -476,8 +570,12 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
     private void Row(string label, string value, Color? color = null)
     {
         _c.Text(_t.Text, label, new(_x, _y), Body, _t.Muted);
-        _c.Text(_t.Text, value, new(_x + _width, _y), Body, color ?? _t.Ink, Align.Right);
-        _y += 21;
+        if (_t.Text.Measure(label, Body) + _t.Text.Measure(value, Body) + 8 > _width) _y += 19;
+        foreach (string line in _t.Text.Wrap(value, Body, _width))
+        {
+            _c.Text(_t.Text, line, new(_x + _width, _y), Body, color ?? _t.Ink, Align.Right);
+            _y += 21;
+        }
     }
 
     private void MeterRow(string label, int bps, Color color, string? tooltip = null)
@@ -493,7 +591,7 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
     {
         _c.Text(_t.Text, label, new(_x, _y), Body, _t.Muted);
         string name = w.Countries[country].Name;
-        if (ui.Link(new(_x + _width - _t.Text.Measure(name, Body), _y), name, Body, _countries[country], _width)) Select(new Selection(SelectionKind.Country, country));
+        if (ui.Link(new(_x + _width - _t.Text.Measure(name, Body), _y), name, Body, _names[country], _width)) Select(new Selection(SelectionKind.Country, country));
         _y += 22;
     }
 
@@ -508,23 +606,34 @@ internal sealed partial class Hud(Ui ui, SimulationDriver driver, MapView map, A
 
     private void FormationRow(Formation f)
     {
-        var row = new Rect(_x - 6, _y, _width + 12, 34);
-        if (ui.Hovers(row)) _c.FillRect(row, _t.Raised);
-        CounterArt.Draw(_c, new Rect(_x, _y + 4, 38, 25), f, _countries[f.Country], false, f.Destroyed);
-        _c.Text(_t.Text, _t.Text.Truncate(f.Name, Body, _width - 120), new(_x + 48, _y + 8), Body, _t.Ink);
-        _c.Text(_t.Text, f.Destroyed ? "Destroyed" : f.InBattle ? "In battle" : f.Order.Kind.ToString(), new(_x + _width, _y + 9), Small, _t.Muted, Align.Right);
+        var lines = _t.Text.Wrap(f.Name, Body, _width - 40);
+        float high = 26 + lines.Count * 18;
+        var row = new Rect(_x - 6, _y, _width + 12, high);
+        ui.RowGround(row);
+        CounterArt.Draw(_c, new Rect(_x, _y + (high - 30) / 2, 30, 30), [f], _mapColors[f.Country], false, _t.Strong, true);
+        for (int i = 0; i < lines.Count; i++) _c.Text(_t.Text, lines[i], new(_x + 40, _y + 3 + i * 18), Body, _t.Ink);
+        _c.Text(_t.Text, f.Destroyed ? "Destroyed" : f.InBattle ? "In battle" : f.Order.Kind.ToString(), new(_x + 40, _y + high - 21), Small, _t.Muted);
         if (ui.Clicks(row)) Select(new Selection(SelectionKind.Formation, f.Index), center: true);
-        _y += 36;
+        _y += high + 3;
     }
 
+    /// <summary>The whole headline, on as many lines as it takes, under its date or what it means here.</summary>
     private void EventLink(string? label, int id)
     {
         var e = w.Events.All[id];
-        string prefix = label is null ? Stamp(e.Tick) : label;
-        _c.Text(_t.Text, prefix, new(_x, _y + 1), Small, _t.Muted);
-        float indent = Math.Max(label is null ? 92 : 62, _t.Text.Measure(prefix, Small) + 12);
-        if (ui.Link(new(_x + indent, _y), e.Headline, Body, _t.Ink, _width - indent)) Select(new Selection(SelectionKind.Event, id));
-        _y += 23;
+        if (label is not null) _y += 6;
+        _c.Text(_t.Text, label ?? Stamp(e.Tick), new(_x, _y), 12, _t.Muted);
+        _y += 15;
+        var lines = _t.Text.Wrap(e.Headline, Body, _width);
+        var area = new Rect(_x, _y, _width, lines.Count * 19);
+        bool hover = ui.Hovers(area);
+        foreach (string line in lines)
+        {
+            _c.Text(_t.Text, line, new(_x, _y), Body, hover ? _t.Accent : _t.Ink);
+            _y += 19;
+        }
+        if (ui.Clicks(area)) Select(new Selection(SelectionKind.Event, id));
+        _y += 7;
     }
 
     private void History(Func<SimEvent, bool> about)

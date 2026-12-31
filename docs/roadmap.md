@@ -96,6 +96,15 @@ Limits that remain:
 
 The full scenario editor, repeated experiments from inside the game, and tools to compare outcomes.
 
+Also a full country card, as easy to reach as a region's. Today clicking the map only ever opens a region, a
+fight or an army. A country's panel exists, but it opens only from the list of countries or a link, and it
+is one long column.
+
+- Clicking a country's name on the map opens its card, and so does one more click on a selected region.
+- The country as a whole first: land held, lost and occupied, population, industry, forces and losses.
+- Then its politics, economy, relations, forces and headquarters in sections, instead of one long column.
+- How its main figures have changed since the start, which comparing outcomes needs as well.
+
 ## 7. Revolts and secession
 
 Today unrest is one number for a whole country, and the list of countries is fixed when a simulation starts.

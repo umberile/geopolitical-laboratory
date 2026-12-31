@@ -50,7 +50,7 @@ internal sealed partial class Hud
             map.Snap();
             if (Selected.Kind == SelectionKind.Event && (Selected.Index >= events.Count || (events[Selected.Index].Tick, events[Selected.Index].Headline) != _event)) Select(Selection.None);
             _seen = events.Count;
-            ui.ResetScroll("dispatches");
+            ui.ResetScroll("events");
         }
         if (_timeline != Lab.Current.Id && _other == Lab.Current) _other = null;
         (_jumps, _timeline, _comparedAt, _judgedAt) = (Lab.Jumps, Lab.Current.Id, Never, Never);
@@ -60,9 +60,19 @@ internal sealed partial class Hud
     private void DrawTabs(Rect r)
     {
         float half = (r.Width - Pad * 2 - 4) / 2;
-        if (ui.Button(new Rect(r.X + Pad, r.Y + 10, half, 28), "Dispatches", !_showTimelines)) _showTimelines = false;
+        ui.Group(new Rect(r.X + Pad - 3, r.Y + 9, r.Width - Pad * 2 + 6, 34));
+        if (ui.Button(new Rect(r.X + Pad, r.Y + 12, half, 28), "Events", LeftOpen && !_showTimelines, Hint("What has happened", timelines: false), grouped: true)) Open(timelines: false);
         string label = Lab.Timelines.Count == 1 ? "Timelines" : $"Timelines ({Lab.Timelines.Count})";
-        if (ui.Button(new Rect(r.X + Pad + half + 4, r.Y + 10, half, 28), label, _showTimelines)) _showTimelines = true;
+        if (ui.Button(new Rect(r.X + Pad + half + 4, r.Y + 12, half, 28), label, LeftOpen && _showTimelines, Hint("Other runs of the same simulation", timelines: true), grouped: true)) Open(timelines: true);
+    }
+
+    private string Hint(string what, bool timelines) => LeftOpen && _showTimelines == timelines ? what + ". Click again to close" : what;
+
+    /// <summary>Opens one of the two lists, or closes the one that is open.</summary>
+    private void Open(bool timelines)
+    {
+        _leftOpen = !LeftOpen || _showTimelines != timelines;
+        _showTimelines = timelines;
     }
 
     // ---- Time strip -------------------------------------------------------------------------
@@ -76,7 +86,7 @@ internal sealed partial class Hud
         if (ui.Button(new Rect(x - 92, r.Y + 8, 92, 24), "Branch here", tooltip: "Start a new timeline from this hour and leave this one as it is", size: Small))
         {
             var branch = Lab.Branch();
-            _showTimelines = true;
+            (_showTimelines, _leftOpen) = (true, true);
             notify($"Started '{branch.Name}'. '{line.Name}' is kept as it was.");
             return;
         }
@@ -97,8 +107,7 @@ internal sealed partial class Hud
         var track = new Rect(r.X + Pad, r.Y + 48, r.Width - Pad * 2, 6);
         long end = Math.Max(1, line.End);
         float At(long tick) => track.X + track.Width * tick / end;
-        _c.FillRect(track, _t.Raised);
-        _c.FillRect(track with { Width = At(w.Tick) - track.X }, _t.Edge.Mix(_t.Muted, 0.5f));
+        ui.Meter(track, (float)w.Tick / end, _t.Accent.Mix(_t.Edge, 0.35f));
         float last = -10;
         foreach (var e in line.Events)
         {
@@ -108,17 +117,16 @@ internal sealed partial class Hud
             bool change = e.Kind is EventKind.Intervention or EventKind.WarBegan or EventKind.PeaceMade or EventKind.CrisisBegan;
             if (!change && mark - last < 3) continue;
             last = mark;
-            var color = e.Kind == EventKind.NuclearStrike ? CounterArt.Condition(0) : change || e.Countries.Count == 0 ? _t.Accent : _countries[e.Countries[0]];
-            _c.FillRect(new Rect(mark - 1, track.Y - (change ? 9 : 5), 2, change ? 9 : 5), color.WithAlpha(e.Tick > w.Tick ? 0.45f : 1));
+            var color = e.Kind == EventKind.NuclearStrike ? CounterArt.Condition(0) : change || e.Countries.Count == 0 ? Look.Fair : _bars[e.Countries[0]];
+            _c.FillEllipse(new(mark, track.Y - (change ? 9 : 6)), change ? 3.4f : 2.2f, change ? 3.4f : 2.2f, color.WithAlpha(e.Tick > w.Tick ? 0.45f : 1));
         }
         foreach (var t in Lab.Timelines)
         {
-            if (t.Parent == line.Id && t.BranchTick <= line.End) _c.FillRect(new Rect(At(t.BranchTick) - 1, track.Bottom, 2, 7), _t.Ink);
+            if (t.Parent == line.Id && t.BranchTick <= line.End) _c.FillRound(new Rect(At(t.BranchTick) - 1, track.Bottom + 2, 2, 7), 1, _t.Ink);
         }
-        float head = At(w.Tick);
-        _c.FillRect(new Rect(head - 2, track.Y - 6, 4, track.Height + 12), _t.Accent);
-
         var grip = track.Inset(-6, -10);
+        ui.Knob(new(At(w.Tick), track.Center.Y), ui.Hovers(grip));
+
         if (line.End > 0 && ui.Drag("strip", grip, track, out float share))
         {
             driver.Paused = true;
@@ -128,6 +136,7 @@ internal sealed partial class Hud
 
     private void GoTo(long tick)
     {
+        if (tick == Lab.Tick) return; // Asked in every frame while the marker is held.
         long from = Lab.Tick, start = Stopwatch.GetTimestamp();
         Lab.GoTo(tick);
         Log.Info($"Went from hour {from} to {Lab.Tick} in {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F0} ms.");
@@ -140,7 +149,7 @@ internal sealed partial class Hud
     {
         ui.Panel(r);
         DrawTabs(r);
-        var view = new Rect(r.X + 1, r.Y + 46, r.Width - 4, r.Height - 48);
+        var view = new Rect(r.X + 1, r.Y + 50, r.Width - 5, r.Height - 58);
         float top = ui.BeginScroll("timelines", view);
         _x = view.X + Pad - 1;
         _y = top + 4;
@@ -150,10 +159,9 @@ internal sealed partial class Hud
         {
             bool current = t == Lab.Current;
             var row = new Rect(_x - 4, _y, _width + 8, 84);
-            _c.FillRect(row, current ? _t.Raised.Mix(_t.Accent, 0.13f) : _t.Raised.WithAlpha(0.55f));
+            ui.RowGround(row, current, 0.55f);
             if (current)
             {
-                _c.FillRect(row with { Width = 3 }, _t.Accent);
                 string name = _drafts.GetValueOrDefault("timeline", t.Name);
                 bool typing = ui.TextField("timeline", new Rect(row.X + 10, row.Y + 6, row.Width - 18, 26), ref name, Experiment.NameLimit);
                 _drafts["timeline"] = name;
@@ -276,8 +284,8 @@ internal sealed partial class Hud
         _y += 20;
         foreach (var n in c.Countries)
         {
-            _c.FillRect(new Rect(_x, _y + 4, 3, 13), _countries[n.Country]);
-            _c.Text(_t.Text, _t.Text.Truncate(w.Countries[n.Country].Name, Body, _width - 170), new(_x + 9, _y), Body, _t.Ink);
+            Dot(new(_x + 3, _y + 10), _countries[n.Country]);
+            _c.Text(_t.Text, _t.Text.Truncate(w.Countries[n.Country].Name, Body, _width - 170), new(_x + 14, _y), Body, _t.Ink);
             _c.Text(_t.Text, $"{n.RegionsHere} / {n.RegionsThere}", new(_x + _width - 100, _y), Body, n.RegionsHere == n.RegionsThere ? _t.Muted : _t.Accent, Align.Right);
             _c.Text(_t.Text, $"{Thousands(n.CasualtiesHere)} / {Thousands(n.CasualtiesThere)}", new(_x + _width, _y), Body, n.CasualtiesHere == n.CasualtiesThere ? _t.Muted : _t.Ink, Align.Right);
             _y += 21;
@@ -320,7 +328,7 @@ internal sealed partial class Hud
         {
             if (c.Index == self) continue;
             bool war = w.Hostile(self, c.Index), allied = w.Friendly(self, c.Index);
-            _c.Text(_t.Text, _t.Text.Truncate(c.Name, Body, _width - 190), new(_x, _y + 4), Body, _countries[c.Index]);
+            _c.Text(_t.Text, _t.Text.Truncate(c.Name, Body, _width - 190), new(_x, _y + 4), Body, _names[c.Index]);
             if (allied) _c.Text(_t.Text, "Allied", new(_x + _width, _y + 4), Body, _t.Muted, Align.Right);
             else
             {
@@ -351,12 +359,12 @@ internal sealed partial class Hud
         }
         _c.Text(_t.Text, field.Label, new(_x, _y + 5), Body, _t.Ink);
         string text = _drafts.GetValueOrDefault(field.Name, value.ToString(CultureInfo.InvariantCulture)), before = text;
-        bool entered = ui.TextField(field.Name, new Rect(_x + _width - 158, _y, 100, 28), ref text, 12);
+        bool entered = ui.TextField(field.Name, new Rect(_x + _width - 146, _y, 90, 28), ref text, 12);
         // Text that matches the world is not an edit, and must keep following the world.
         if (text == value.ToString(CultureInfo.InvariantCulture)) _drafts.Remove(field.Name);
         else if (text != before) _drafts[field.Name] = text;
         bool changed = text != value.ToString(CultureInfo.InvariantCulture);
-        if ((ui.Button(new Rect(_x + _width - 52, _y, 52, 28), "Set", changed, size: Small) || entered) && changed)
+        if ((ui.Button(new Rect(_x + _width - 50, _y, 50, 28), "Set", changed, size: Small) || entered) && changed)
         {
             if (long.TryParse(text, NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out long amount)) Change(field.Kind, id, field.Name, amount);
             else notify($"{field.Label} must be a whole number.");

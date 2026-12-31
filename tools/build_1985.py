@@ -257,7 +257,7 @@ connections = [dict(a=c["a"], b=c["b"], lengthKm=max(15, round(c["straightKm"] *
 # ---- The two scenarios ----------------------------------------------------------------------
 
 SHARED = dict(
-    presentation=dict(banner="", water="#0C1318", land="#2A3236", ink="#E8E2D0", accent="#D9A441", backdrop=MAP["backdrop"]),
+    presentation=dict(banner="", backdrop=MAP["backdrop"]),
     # The regions are small, so a headquarters looks one further around itself. Many stand empty, and troops
     # feel their way through undefended enemy land instead of racing across it.
     rules=dict(commandReach=3, hostileTerritorySpeed=3500),
@@ -286,9 +286,9 @@ def mobilized(f):
     return f | dict(readiness=ready, organization=min(9500, max(f["organization"], ready)), supply=10000)
 
 
-scenario("1985-peace", "1985, at peace", "1985-07-01T04:00:00", "CENTRAL EUROPE, 1985",
+scenario("1985-peace", "1985, at peace", "1985-07-01T04:00:00", "Central Europe, 1985",
          f"The two alliances face each other across the inner-German border. Everyone stands in their peacetime garrisons, and their reserves are at home. Leaders weigh war and peace every day. Usually peace holds. {LIMITS}", [], formations)
-scenario("1985-war", "1985, war begins", "1985-07-15T04:00:00", "CENTRAL EUROPE, 1985 // HYPOTHETICAL",
+scenario("1985-war", "1985, war begins", "1985-07-15T04:00:00", "Central Europe, 1985. Hypothetical",
          f"A hypothetical war. After ten days of open mobilization the Warsaw Pact attacks, with everyone still at their garrisons. The Pact starts much stronger on the ground. How far it gets is not decided anywhere. {LIMITS}",
          [dict(attacker="ussr", defender="frg")], [mobilized(f) for f in formations], called=10)
 

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using GeoLab.Simulation.Core;
 using GeoLab.Simulation.Model;
 
@@ -44,10 +45,11 @@ public sealed record ScenarioFile
 public sealed record PresentationDef
 {
     public string Banner { get; init; } = "";
-    public string Water { get; init; } = "#0E151B";
-    public string Land { get; init; } = "#2B343A";
-    public string Ink { get; init; } = "#E4E0D2";
-    public string Accent { get; init; } = "#E0A83C";
+    // Colours of the program's first look. Files and saves from then still carry them. They have no effect.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Water { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Land { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Ink { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Accent { get; init; }
     public BackdropDef Backdrop { get; init; } = new();
 }
 

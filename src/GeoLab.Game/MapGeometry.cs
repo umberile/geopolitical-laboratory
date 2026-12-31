@@ -18,8 +18,6 @@ internal sealed class MapGeometry
 {
     public RegionShape[] Regions { get; }
     public List<Border> Borders { get; } = [];
-    /// <summary>Closed, softened shorelines, one per landmass.</summary>
-    public List<Vector2[]> Coasts { get; } = [];
     public Patch[] Backdrop { get; }
     public Vector2[][] Rivers { get; }
     public Rect Bounds { get; }
@@ -42,7 +40,6 @@ internal sealed class MapGeometry
         // With every ring wound the same way, a neighbour lists the shared segment in reverse.
         int Across(Vector2 a, Vector2 b) => owners.TryGetValue((b, a), out int other) ? other : -1;
 
-        var coast = new List<(Vector2 A, Vector2 B)>();
         foreach (var r in w.Regions)
         {
             var ring = Regions[r.Index].Ring;
@@ -58,14 +55,11 @@ internal sealed class MapGeometry
                 {
                     chain.Add(ring[(start + ++i) % n]);
                 }
-                if (other < 0) for (int k = 1; k < chain.Count; k++) coast.Add((chain[k - 1], chain[k]));
                 if (other >= 0 && other < r.Index) continue;
                 bool river = other >= 0 && w.ConnectionBetween(r.Index, other) is { Def.River: true };
                 Borders.Add(new Border(r.Index, other, river, [.. chain], Normals(chain)));
             }
         }
-        LinkCoasts(coast);
-        foreach (var island in Regions.SelectMany(r => r.Islands)) Coasts.Add(Smooth(island.Ring));
 
         var all = Regions.SelectMany(s => s.Ring.Concat(s.Islands.SelectMany(i => i.Ring))).ToList();
         float x0 = all.Min(p => p.X), y0 = all.Min(p => p.Y), x1 = all.Max(p => p.X), y1 = all.Max(p => p.Y);
@@ -136,34 +130,5 @@ internal sealed class MapGeometry
             normals[i] = Vector2.Normalize(new Vector2(-along.Y, along.X));
         }
         return normals;
-    }
-
-    /// <summary>Rounds off small inlets so wide shoreline echoes stay smooth.</summary>
-    private static Vector2[] Smooth(Vector2[] loop)
-    {
-        int n = loop.Length;
-        for (int pass = 0; pass < 12; pass++)
-        {
-            var next = new Vector2[n];
-            for (int i = 0; i < n; i++) next[i] = (loop[(i + n - 1) % n] + 2 * loop[i] + loop[(i + 1) % n]) / 4;
-            loop = next;
-        }
-        return loop;
-    }
-
-    private void LinkCoasts(List<(Vector2 A, Vector2 B)> segments)
-    {
-        var from = segments.GroupBy(s => s.A).ToDictionary(g => g.Key, g => new Queue<Vector2>(g.Select(s => s.B)));
-        foreach (var (start, _) in segments)
-        {
-            var loop = new List<Vector2>();
-            var at = start;
-            while (from.TryGetValue(at, out var next) && next.Count > 0)
-            {
-                loop.Add(at);
-                at = next.Dequeue();
-            }
-            if (loop.Count > 2) Coasts.Add(Smooth([.. loop]));
-        }
     }
 }

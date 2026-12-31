@@ -40,7 +40,7 @@ internal sealed class SaveBrowser(Ui ui, Library library)
             var row = new Rect(view.X, y, view.Width - 10, 64);
             y += 68;
             if (row.Bottom < view.Y || row.Y > view.Bottom) continue;
-            c.FillRect(row, t.Raised.WithAlpha(ui.Hovers(row) ? 1 : 0.55f));
+            ui.RowGround(row, rest: 0.55f);
             bool loses = risky == save.Path, sure = _deleting.Asked == save.Path;
             c.Text(t.Strong, t.Strong.Truncate(save.Name, 16, row.Width - (loses ? 204 : 170)), new(row.X + 12, row.Y + 9), 16, t.Ink);
             string detail = save.Problem.Length > 0 ? save.Problem

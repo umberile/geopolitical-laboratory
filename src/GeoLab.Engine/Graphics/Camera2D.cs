@@ -6,7 +6,7 @@ namespace GeoLab.Engine.Graphics;
 public sealed class Camera2D
 {
     private Vector2 _targetCenter;
-    private float _targetZoom = 1;
+    private float _targetZoom = 1, _fit = 1;
 
     public Vector2 Center { get; private set; }
     /// <summary>Screen units per world unit.</summary>
@@ -16,6 +16,8 @@ public sealed class Camera2D
     public Rect Bounds { get; set; }
     public float MinZoom { get; set; } = 0.01f;
     public float MaxZoom { get; set; } = 100;
+    /// <summary>How much closer the view is than when the bounds just fit.</summary>
+    public float Closeness => Zoom / _fit;
 
     public Vector2 ToScreen(Vector2 world) => (world - Center) * Zoom + Viewport.Center;
     public Vector2 ToWorld(Vector2 screen) => (screen - Viewport.Center) / Zoom + Center;
@@ -39,6 +41,7 @@ public sealed class Camera2D
         float fit = Math.Min(Viewport.Width / Bounds.Width, Viewport.Height / Bounds.Height) * margin;
         MinZoom = fit * 0.7f;
         MaxZoom = fit * 8;
+        _fit = fit;
         return fit;
     }
 

@@ -86,8 +86,8 @@ the first. `Diplomacy.PeaceMood` and `NuclearSystem.Weigh` work the same way.
 
 ## Engine
 
-- Drawing is immediate. Shapes and text go into one triangle batch that shares one texture, so a
-  full frame takes about four draw calls.
+- Drawing is immediate. Shapes and text go into one triangle batch that shares one texture.
+  Painted pictures, such as the land, have textures of their own. A full frame takes about 25 draw calls.
 - SDL's renderer has no smoothing for geometry. Lines and ellipses fade over their outermost pixel
   instead.
 - Glyphs are rasterized at the exact pixel size on first use, which keeps text sharp at any display
@@ -98,6 +98,25 @@ the first. `Diplomacy.PeaceMood` and `NuclearSystem.Weigh` work the same way.
 SDL's 2D renderer was chosen over its lower-level GPU interface because it needs no shaders and works
 through Direct3D, Vulkan, Metal, OpenGL or software. If a future map outgrows it, `Canvas` is the only
 class to replace.
+
+## The look
+
+Every colour of the interface and the land is in `Look`. Scenarios choose the colours of their countries and
+nothing else. Nothing in the interface belongs to one era. Files from the first look also name colours for
+sea, land, names and selection. They still open, and those colours have no effect.
+
+- `Landscape` paints the land in the background and keeps the last one, so the menu's preview and scenarios
+  on the same map share it.
+- `Relief` is that painting of land and sea, made from the shape and terrain type of each region. Hills
+  and woods look natural but are invented: the simulation knows one terrain type per region.
+- `Realms` keeps the coloured bands along borders. When land changes hands it repaints them in the
+  background, from copies, so the simulation never waits for it.
+- `Crowd` finds room for armies and fights. From afar, neighbouring armies of one country share a shield with
+  their number. A shield can stand slightly beside its true place, but not on enemy land. `Crowd` remembers
+  where shields stood, so they stay still while nothing changes, and seldom move otherwise.
+- `CounterArt` draws armies as shields. The marks on them come from the scenario's formation types.
+- Panels blur the map behind them, which is first drawn into a picture of its own. Without support for
+  that, they are plain tinted panels.
 
 Audio and a scenario editor interface do not exist yet. They will be added when a milestone needs them.
 

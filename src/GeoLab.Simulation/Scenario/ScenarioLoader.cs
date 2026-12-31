@@ -139,10 +139,6 @@ public static class ScenarioLoader
         }
 
         var look = s.Presentation;
-        foreach (var (name, color) in new[] { ("water", look.Water), ("land", look.Land), ("ink", look.Ink), ("accent", look.Accent) })
-        {
-            Check(IsColor(color), $"presentation {name} '{color}' is not #RRGGBB.");
-        }
         foreach (int[] land in look.Backdrop.Land) CheckOutline(land, 3, "A piece of backdrop land");
         foreach (int[] river in look.Backdrop.Rivers) CheckOutline(river, 2, "A backdrop river");
 

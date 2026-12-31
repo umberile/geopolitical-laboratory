@@ -4,7 +4,7 @@
   "frg": {
    "name": "West Germany",
    "code": "FRG",
-   "color": "#7D8F5E",
+   "color": "#E5A72C",
    "warSupport": 78,
    "casualtyTolerance": 50,
    "aggression": 35,
@@ -24,7 +24,7 @@
   "usa": {
    "name": "United States",
    "code": "USA",
-   "color": "#5F86B3",
+   "color": "#35A7E6",
    "warSupport": 72,
    "casualtyTolerance": 50,
    "aggression": 40,
@@ -45,7 +45,7 @@
   "gbr": {
    "name": "United Kingdom",
    "code": "UK",
-   "color": "#4F6FA3",
+   "color": "#23357F",
    "warSupport": 72,
    "casualtyTolerance": 50,
    "aggression": 38,
@@ -65,7 +65,7 @@
   "can": {
    "name": "Canada",
    "code": "CAN",
-   "color": "#8FA9C4",
+   "color": "#A6E0EE",
    "warSupport": 68,
    "casualtyTolerance": 45,
    "aggression": 32,
@@ -81,7 +81,7 @@
   "fra": {
    "name": "France",
    "code": "FRA",
-   "color": "#6E7FC4",
+   "color": "#3D5BD9",
    "warSupport": 70,
    "casualtyTolerance": 50,
    "aggression": 38,
@@ -98,7 +98,7 @@
   "bel": {
    "name": "Belgium",
    "code": "BEL",
-   "color": "#A79A5A",
+   "color": "#EE7B30",
    "warSupport": 64,
    "casualtyTolerance": 38,
    "aggression": 25,
@@ -114,7 +114,7 @@
   "nld": {
    "name": "Netherlands",
    "code": "NLD",
-   "color": "#C08B52",
+   "color": "#0FA08A",
    "warSupport": 66,
    "casualtyTolerance": 40,
    "aggression": 28,
@@ -130,7 +130,7 @@
   "lux": {
    "name": "Luxembourg",
    "code": "LUX",
-   "color": "#8A9AA0",
+   "color": "#8892A0",
    "warSupport": 60,
    "casualtyTolerance": 35,
    "aggression": 10,
@@ -145,7 +145,7 @@
   "dnk": {
    "name": "Denmark",
    "code": "DNK",
-   "color": "#9C7F93",
+   "color": "#C2528F",
    "warSupport": 68,
    "casualtyTolerance": 40,
    "aggression": 22,
@@ -161,7 +161,7 @@
   "ussr": {
    "name": "Soviet Union",
    "code": "SOV",
-   "color": "#B04A3E",
+   "color": "#C1223C",
    "warSupport": 70,
    "casualtyTolerance": 70,
    "aggression": 75,
@@ -189,7 +189,7 @@
   "gdr": {
    "name": "East Germany",
    "code": "GDR",
-   "color": "#B98A45",
+   "color": "#8A4FA8",
    "warSupport": 56,
    "casualtyTolerance": 50,
    "aggression": 60,
@@ -214,7 +214,7 @@
   "pol": {
    "name": "Poland",
    "code": "POL",
-   "color": "#B86F72",
+   "color": "#EE86A6",
    "warSupport": 45,
    "casualtyTolerance": 40,
    "aggression": 50,
@@ -235,7 +235,7 @@
   "csk": {
    "name": "Czechoslovakia",
    "code": "CSK",
-   "color": "#A8693C",
+   "color": "#8C5430",
    "warSupport": 48,
    "casualtyTolerance": 40,
    "aggression": 52,

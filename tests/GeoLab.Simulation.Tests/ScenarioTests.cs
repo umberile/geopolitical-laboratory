@@ -36,12 +36,20 @@ public class ScenarioTests
         Assert.Equal("", All(duel));
         ScenarioFile Look(Func<PresentationDef, PresentationDef> change) => duel with { Presentation = change(duel.Presentation) };
         ScenarioFile First(Func<RegionDef, RegionDef> change) => duel with { Regions = [change(duel.Regions[0]), .. duel.Regions.Skip(1)] };
-        Assert.Contains("presentation ink 'blue' is not #RRGGBB", All(Look(p => p with { Ink = "blue" })));
         Assert.Contains("backdrop land needs at least three", All(Look(p => p with { Backdrop = p.Backdrop with { Land = [[1, 2]] } })));
         Assert.Contains("center lies outside its polygon", All(First(r => r with { Center = [5000, 5000] })));
         Assert.Contains("beyond 1,000,000", All(First(r => r with { Islands = [[0, 0, 2_000_000, 0, 0, 5]] })));
         HeadquartersDef Staff(string id, string country, string? above) => new() { Id = id, Name = id, ShortName = id, Country = country, Superior = above };
         Assert.Contains("neither its country nor an ally", All(duel with { Headquarters = [Staff("a", "red", null), Staff("b", "blue", "a")] }));
+    }
+
+    [Fact]
+    public void FilesWithColoursOfTheFirstLookStillOpen()
+    {
+        string json = ScenarioLoader.Serialize(TestWorlds.Duel());
+        Assert.DoesNotContain("\"water\"", json);
+        int at = json.IndexOf("\"banner\"", StringComparison.Ordinal);
+        ScenarioLoader.Parse(json.Insert(at, "\"water\": \"#0C1318\", \"land\": \"#2A3236\", \"ink\": \"#E8E2D0\", \"accent\": \"#D9A441\", "));
     }
 
     [Theory]

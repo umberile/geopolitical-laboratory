@@ -5,18 +5,14 @@
  "description": "A fictional theater used to prove the simulation. Two loose alliances meet along the river Sarn, with a neutral state to the south.",
  "start": "2000-05-01T04:00:00",
  "presentation": {
-  "banner": "TEST THEATER // FICTIONAL",
-  "water": "#0D141A",
-  "land": "#2C353A",
-  "ink": "#E6E1D3",
-  "accent": "#E0A83C"
+  "banner": "Test theater. Fictional"
  },
  "countries": [
   {
    "id": "varn",
    "name": "Varn",
    "code": "VAR",
-   "color": "#5B8DB8",
+   "color": "#2F7FD0",
    "warSupport": 7500,
    "casualtyTolerance": 5000,
    "aggression": 5500,
@@ -58,7 +54,7 @@
    "id": "halden",
    "name": "Halden",
    "code": "HAL",
-   "color": "#6FA8A0",
+   "color": "#12A08E",
    "warSupport": 7000,
    "casualtyTolerance": 3500,
    "aggression": 2500,
@@ -96,7 +92,7 @@
    "id": "korvia",
    "name": "Korvia",
    "code": "KOR",
-   "color": "#B5564A",
+   "color": "#CF3B35",
    "warSupport": 6800,
    "casualtyTolerance": 6500,
    "aggression": 7500,
@@ -142,7 +138,7 @@
    "id": "drosk",
    "name": "Drosk",
    "code": "DRO",
-   "color": "#C08A4E",
+   "color": "#F0A02B",
    "warSupport": 5200,
    "casualtyTolerance": 3500,
    "aggression": 5000,
@@ -180,7 +176,7 @@
    "id": "lethe",
    "name": "Lethe",
    "code": "LET",
-   "color": "#8C8A7A",
+   "color": "#8B7FB0",
    "warSupport": 3000,
    "supplyStock": {
     "ammo": 5000,

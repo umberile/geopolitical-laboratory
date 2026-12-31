@@ -33,11 +33,11 @@ internal sealed class Session
     private readonly Consent _leaving = new(), _replacing = new();
     private const string ToMenu = "menu", ToQuit = "quit";
 
-    public Session(GameWindow window, Ui ui, Library library, Experiment experiment, SaveEntry? source, Action<string> notify)
+    public Session(GameWindow window, Ui ui, Library library, Experiment experiment, SaveEntry? source, Landscape land, Action<string> notify)
     {
         (_window, _ui, _experiment, _notify) = (window, ui, experiment, notify);
         _driver = new SimulationDriver(experiment);
-        _map = new MapView(World, new MapGeometry(World), ui.Theme.Text, ui.Theme.Strong);
+        _map = new MapView(World, land, ui.Theme.Text, ui.Theme.Strong);
         _hud = new Hud(ui, _driver, _map, notify);
         _saves = new SaveBrowser(ui, library);
         _keeper = new SaveKeeper(library, experiment, source);
@@ -53,6 +53,7 @@ internal sealed class Session
     private World World => _experiment.Simulator.World;
 
     private int _startZoom = 1;
+    private bool _hints = true;
 
     /// <summary>
     /// For the log. The state and the number of changes let a developer repeat the run elsewhere and check
@@ -65,10 +66,12 @@ internal sealed class Session
     public void Apply(StartOptions o)
     {
         for (int i = 0; i < o.Hours; i++) _experiment.Step();
+        if (o.Hours > 0) _map.CatchUp();
         _map.Layer = o.Layer;
         if (o.Select is { } target) _hud.Select(Find(target));
         if (o.Speed > 0) _driver.SetSpeed(o.Speed);
         _startZoom = o.Zoom;
+        _hints = !o.Unattended; // A picture must not depend on where the pointer happens to be.
     }
 
     public void Update(float seconds)
@@ -97,9 +100,13 @@ internal sealed class Session
         if (!_ui.Typing && !_menuOpen) MoveCamera(input, seconds);
         _map.Camera.Update(seconds);
 
+        canvas.BeginScene();
         _map.Draw(canvas, _hud.Selected, seconds);
+        canvas.EndScene();
+        bool onMap = !_ui.PointerTaken; // Asked before the panels of the last frame are forgotten.
         _ui.Begin(canvas, input);
         _ui.Enabled = !_menuOpen;
+        if (_hints && onMap && !_dragging && !_menuOpen && _map.Describe(input.Mouse) is { } crowd) _ui.Hint(crowd);
         _hud.Draw(canvas, seconds);
         if (_hud.MenuWanted) OpenMenu();
         if (_debug) DrawDebug(canvas);
@@ -188,8 +195,8 @@ internal sealed class Session
         // A press that barely moves is a click, not a drag.
         if (_pressedOnMap && Vector2.Distance(_pressedAt, input.Mouse) >= 5) _dragging = true;
         if (_pressedOnMap && _dragging) _map.Camera.Hold(_grabbed, input.Mouse);
-        if (_pressedOnMap && input.Released(MouseButton.Left) && !_dragging) _hud.Select(_map.Pick(input.Mouse));
-        if (!input.Down(MouseButton.Left)) _pressedOnMap = false;
+        if (_pressedOnMap && input.Released(MouseButton.Left) && !_dragging) _hud.Select(_map.Pick(input.Mouse, _hud.Selected));
+        if (!input.Down(MouseButton.Left)) _pressedOnMap = _dragging = false;
     }
 
     // ---- In-game menu -----------------------------------------------------------------------
@@ -279,7 +286,7 @@ internal sealed class Session
         var area = Hud.MapArea(canvas.Size);
         var lines = _ui.Theme.Text.Wrap(text, 13, area.Width - 16);
         float top = area.Bottom - lines.Count * 18 - 6;
-        canvas.FillRect(new Rect(area.X, top, area.Width, area.Bottom - top), Color.Black.WithAlpha(0.75f));
+        canvas.FillRound(new Rect(area.X, top, area.Width, area.Bottom - top), 9, _ui.Theme.Panel);
         for (int i = 0; i < lines.Count; i++) canvas.Text(_ui.Theme.Text, lines[i], new(area.X + 8, top + 3 + i * 18), 13, _ui.Theme.Ink);
     }
 

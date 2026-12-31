@@ -39,7 +39,7 @@ internal sealed partial class Hud
         if (w.Wars.Count + w.Crises.Count == 0) return;
         Heading("Wars and crises");
         foreach (var war in w.Wars) EventRow($"War, day {(w.Tick - war.StartTick) / 24 + 1}", $"{Names(Fighting(war.Attackers, war.Defenders))} against {Names(Fighting(war.Defenders, war.Attackers))}", war.StartEvent, CounterArt.Condition(0));
-        foreach (var k in w.Crises) EventRow($"Crisis, tension {Fx.Percent(w.Tension(k.A, k.B))}", $"{w.Countries[k.A].Name} and {w.Countries[k.B].Name}", k.LastEvent, _t.Accent);
+        foreach (var k in w.Crises) EventRow($"Crisis, tension {Fx.Percent(w.Tension(k.A, k.B))}", $"{w.Countries[k.A].Name} and {w.Countries[k.B].Name}", k.LastEvent, Look.Fair);
     }
 
     /// <summary>Those of one side who have not left the war.</summary>
@@ -114,8 +114,8 @@ internal sealed partial class Hud
     {
         Space(6);
         int pros = a.For.Sum(x => x.Weight), cons = a.Against.Sum(x => x.Weight);
-        Scale("For war", pros, pros, cons, _t.Accent);
-        foreach (var x in a.For.Where(x => x.Weight >= 100).Take(5)) Weighed(x, _t.Accent);
+        Scale("For war", pros, pros, cons, Look.Fair);
+        foreach (var x in a.For.Where(x => x.Weight >= 100).Take(5)) Weighed(x, Look.Fair);
         Space(4);
         Scale("Against war", cons, pros, cons, CounterArt.Condition(Fx.One));
         foreach (var x in a.Against.Where(x => x.Weight >= 100).Take(6)) Weighed(x, CounterArt.Condition(Fx.One));
@@ -132,8 +132,9 @@ internal sealed partial class Hud
     private void Weighed(EventCause x, Color color)
     {
         float top = _y;
-        ui.Meter(new Rect(_x + _width - 98, _y + 7, 60, 4), Math.Min(1, x.Weight / 9000f), color.WithAlpha(0.75f));
-        _c.Text(_t.Text, _t.Text.Truncate(x.Factor, Body, _width - 106), new(_x + 8, _y), Body, _t.Ink);
+        // The name matters more than the small meter, which only repeats the number.
+        if (_t.Text.Measure(x.Factor, Body) < _width - 110) ui.Meter(new Rect(_x + _width - 98, _y + 7, 60, 4), Math.Min(1, x.Weight / 9000f), color.WithAlpha(0.75f));
+        _c.Text(_t.Text, _t.Text.Truncate(x.Factor, Body, _width - 40), new(_x + 8, _y), Body, _t.Ink);
         _c.Text(_t.Text, (x.Weight / 100).ToString(), new(_x + _width, _y), Small, _t.Muted, Align.Right);
         _y += 20;
         ui.Tooltip(new Rect(_x, top, _width, 20), x.Detail);
@@ -152,12 +153,12 @@ internal sealed partial class Hud
         foreach (var o in w.Countries.Where(o => o != c).OrderByDescending(o => w.Tension(c.Index, o.Index)).ThenBy(o => w.Opinion(c.Index, o.Index)).ThenBy(o => o.Index))
         {
             var row = new Rect(_x - 6, _y, _width + 12, 22);
-            if (ui.Hovers(row)) _c.FillRect(row, _t.Raised);
-            _c.FillRect(new Rect(_x, _y + 4, 3, 13), _countries[o.Index]);
+            ui.RowGround(row);
+            Dot(new(_x + 3, _y + 11), _countries[o.Index]);
             string note = w.Hostile(c.Index, o.Index) ? "at war" : w.Friendly(c.Index, o.Index) ? "ally" : w.Sanctions(c.Index, o.Index) || w.Sanctions(o.Index, c.Index) ? "sanctions" : w.InTruce(c.Index, o.Index) ? "armistice" : "";
-            string name = _t.Text.Truncate(o.Name, Body, _width - 190);
-            _c.Text(_t.Text, name, new(_x + 9, _y + 1), Body, _t.Ink);
-            _c.Text(_t.Text, note, new(_x + 17 + _t.Text.Measure(name, Body), _y + 3), 12, note == "at war" ? CounterArt.Condition(0) : _t.Muted);
+            string name = _t.Text.Truncate(o.Name, Body, _width - 120 - _t.Text.Measure(note, 12));
+            _c.Text(_t.Text, name, new(_x + 14, _y + 1), Body, _t.Ink);
+            _c.Text(_t.Text, note, new(_x + 21 + _t.Text.Measure(name, Body), _y + 3), 12, note == "at war" ? CounterArt.Condition(0) : _t.Muted);
             int opinion = w.Opinion(c.Index, o.Index), tension = w.Tension(c.Index, o.Index);
             _c.Text(_t.Text, Fx.Percent(opinion), new(_x + _width - 62, _y + 1), Body, CounterArt.Condition(opinion), Align.Right);
             _c.Text(_t.Text, Fx.Percent(tension), new(_x + _width, _y + 1), Body, CounterArt.Condition(Fx.One - tension), Align.Right);
@@ -229,13 +230,16 @@ internal sealed partial class Hud
 
     private void WingRow(AirWing a)
     {
-        var row = new Rect(_x - 6, _y, _width + 12, 26);
-        if (ui.Hovers(row)) _c.FillRect(row, _t.Raised);
+        string status = a.Destroyed ? "Lost" : a.Mission == AirMission.None ? $"{a.Aircraft} aircraft" : Mission(a.Mission);
+        var lines = _t.Text.Wrap(a.Name, Body, _width - 38 - _t.Text.Measure(status, Small));
+        float high = 8 + lines.Count * 18;
+        var row = new Rect(_x - 6, _y, _width + 12, high);
+        ui.RowGround(row);
         CounterArt.Plane(_c, new Vector2(_x + 9, _y + 13), 8, _countries[a.Country].WithAlpha(a.Destroyed ? 0.4f : 1));
-        _c.Text(_t.Text, _t.Text.Truncate(a.Name, Body, _width - 118), new(_x + 26, _y + 4), Body, _t.Ink);
-        _c.Text(_t.Text, a.Destroyed ? "Lost" : a.Mission == AirMission.None ? $"{a.Aircraft} aircraft" : Mission(a.Mission), new(_x + _width, _y + 5), Small, _t.Muted, Align.Right);
+        for (int i = 0; i < lines.Count; i++) _c.Text(_t.Text, lines[i], new(_x + 26, _y + 4 + i * 18), Body, _t.Ink);
+        _c.Text(_t.Text, status, new(_x + _width, _y + 5), Small, _t.Muted, Align.Right);
         if (ui.Clicks(row)) Select(new Selection(SelectionKind.Wing, a.Index), center: true);
-        _y += 26;
+        _y += high;
     }
 
     private void ShowWing(AirWing a)

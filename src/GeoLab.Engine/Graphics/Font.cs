@@ -10,11 +10,14 @@ public sealed class Font
     private readonly Dictionary<int, int> _glyphs = [];
     private readonly Dictionary<int, int> _advances = [];
     private readonly int _ascent, _descent;
+    private readonly float _stretch;
 
     internal int Id { get; } = _nextId++;
 
-    public Font(byte[] data)
+    /// <param name="stretch">Widens every letter by this factor.</param>
+    public Font(byte[] data, float stretch = 1)
     {
+        _stretch = stretch;
         _info = StbTrueType.CreateFont(data, 0) ?? throw new InvalidDataException("This is not a usable font.");
         unsafe
         {
@@ -51,20 +54,20 @@ public sealed class Font
             }
             _advances[codepoint] = advance;
         }
-        return advance * ScaleFor(size);
+        return advance * ScaleFor(size) * _stretch;
     }
 
     /// <summary>Rasterizes a glyph at an exact pixel size, as 8-bit coverage.</summary>
     internal unsafe (byte[] Coverage, int Width, int Height, int OffsetX, int OffsetY) Rasterize(int codepoint, float size)
     {
         int glyph = Glyph(codepoint);
-        float scale = ScaleFor(size);
+        float scale = ScaleFor(size), across = scale * _stretch;
         int x0, y0, x1, y1;
-        StbTrueType.stbtt_GetGlyphBitmapBox(_info, glyph, scale, scale, &x0, &y0, &x1, &y1);
+        StbTrueType.stbtt_GetGlyphBitmapBox(_info, glyph, across, scale, &x0, &y0, &x1, &y1);
         int width = x1 - x0, height = y1 - y0;
         if (width <= 0 || height <= 0) return ([], 0, 0, 0, 0);
         var coverage = new byte[width * height];
-        fixed (byte* output = coverage) StbTrueType.stbtt_MakeGlyphBitmap(_info, output, width, height, width, scale, scale, glyph);
+        fixed (byte* output = coverage) StbTrueType.stbtt_MakeGlyphBitmap(_info, output, width, height, width, across, scale, glyph);
         return (coverage, width, height, x0, y0);
     }
 
